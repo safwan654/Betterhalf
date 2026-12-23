@@ -335,9 +335,9 @@ export default function CycleTracker() {
     return (
       <div className={`glass-panel p-5 rounded-3xl transition-all duration-300 flex flex-col gap-3.5 shadow-sm ${
         periodActive 
-          ? "border border-rose-300 dark:border-rose-900/60 bg-gradient-to-br from-rose-50 via-pink-50/50 to-white dark:from-rose-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md shadow-rose-500/5"
+          ? "border border-rose-300 dark:border-rose-900/60 bg-gradient-to-br from-rose-50 via-pink-50/50 to-white dark:from-rose-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md"
           : isFertileNow
-          ? "border border-purple-300 dark:border-purple-900/60 bg-gradient-to-br from-purple-50 via-pink-50/30 to-white dark:from-purple-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md shadow-purple-500/5"
+          ? "border border-purple-300 dark:border-purple-900/60 bg-gradient-to-br from-purple-50 via-pink-50/30 to-white dark:from-purple-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md"
           : "border border-slate-200/60 dark:border-zinc-800 bg-gradient-to-br from-slate-50/50 via-white to-purple-50/20 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900"
       }`}>
         
@@ -346,9 +346,9 @@ export default function CycleTracker() {
           <div className="flex items-center gap-2.5">
             <div className={`p-2.5 rounded-2xl shadow-sm ${
               periodActive 
-                ? "bg-rose-500 text-white shadow-rose-500/20" 
+                ? "bg-rose-500 text-white" 
                 : isFertileNow
-                ? "bg-purple-600 text-white shadow-purple-500/20"
+                ? "bg-purple-600 text-white"
                 : "bg-purple-500/10 text-purple-600 dark:text-purple-400"
             }`}>
               {periodActive ? (
@@ -360,7 +360,7 @@ export default function CycleTracker() {
               )}
             </div>
             <div className="flex flex-col">
-              <span className={`text-[10px] font-black uppercase tracking-wider ${
+              <span className={`text-[11px] font-black uppercase tracking-wider ${
                 periodActive 
                   ? "text-rose-500" 
                   : isFertileNow 
@@ -374,12 +374,12 @@ export default function CycleTracker() {
                   ? `🌸 Period Active · Day ${currentCycleDay}` 
                   : cycleInfo 
                   ? `${cycleInfo.phaseTitle} · Day ${currentCycleDay}` 
-                  : `${wifeName}&apos;s Cycle Preview`}
+                  : `${wifeName}'s Cycle Preview`}
               </h4>
             </div>
           </div>
 
-          <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
+          <span className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
             periodActive 
               ? "text-rose-600 bg-rose-500/10 border border-rose-200 dark:border-rose-900/40" 
               : isFertileNow
@@ -396,13 +396,13 @@ export default function CycleTracker() {
 
         {/* Dynamic Contextual Guidance for Husband */}
         <div className="p-3 rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-slate-100 dark:border-zinc-800 flex flex-col gap-1 text-xs">
-          <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed font-medium">
+          <p className="text-[12px] text-slate-600 dark:text-zinc-300 leading-relaxed font-medium">
             {cycleInfo?.husbandAdvice || "Keeping her supported, healthy & loved throughout her cycle ✨"}
           </p>
           
           {/* Quick Upcoming Forecast for Husband */}
           {cycleInfo && !periodActive && (
-            <div className="flex items-center gap-3 pt-1 text-[10px] text-slate-500 dark:text-zinc-400 border-t border-slate-100/60 dark:border-zinc-800/60">
+            <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-500 dark:text-zinc-400 border-t border-slate-100/60 dark:border-zinc-800/60">
               <span>🌟 Next Ovulation: <strong>{cycleInfo.daysUntilOvulation > 0 ? `In ~${cycleInfo.daysUntilOvulation} days (${format(cycleInfo.ovulationDate, "MMM d")})` : "Today"}</strong></span>
               <span>•</span>
               <span>🌸 Next Period: <strong>{cycleInfo.daysUntilNextPeriod > 0 ? `In ~${cycleInfo.daysUntilNextPeriod} days` : "Due soon"}</strong></span>
@@ -412,15 +412,15 @@ export default function CycleTracker() {
 
         {/* Care Action Header & Multi-Option Trigger */}
         <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-zinc-800">
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+          <span className="text-[12px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
             <HeartIcon className="h-3.5 w-3.5 text-rose-500 fill-rose-500" /> Send attentiveness &amp; care
           </span>
           <button
             onClick={() => setShowHusbandCareSheet(true)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all active:scale-95 flex items-center gap-1.5 ${
               periodActive 
-                ? "bg-rose-500 hover:bg-rose-600 shadow-rose-500/20" 
-                : "bg-purple-600 hover:bg-purple-700 shadow-purple-500/20"
+                ? "bg-rose-500 hover:bg-rose-600" 
+                : "bg-purple-600 hover:bg-purple-700"
             }`}
           >
             <SparklesIcon className="h-3.5 w-3.5" /> Send Care Note
@@ -428,7 +428,7 @@ export default function CycleTracker() {
         </div>
 
         {confirmToast && (
-          <span className="text-[10px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl animate-in fade-in">
+          <span className="text-[11px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl animate-in fade-in">
             {confirmToast}
           </span>
         )}
@@ -439,7 +439,7 @@ export default function CycleTracker() {
             <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-200">
               <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-2.5 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500">Love &amp; Care</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">Love &amp; Care</span>
                   <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
                     Send Care Note to {wifeName}
                   </h3>
@@ -461,7 +461,7 @@ export default function CycleTracker() {
                   <span className="text-lg">💌</span>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-rose-900 dark:text-rose-200">Send Love Note</span>
-                    <span className="text-[10px] text-rose-600 dark:text-rose-400">&ldquo;Hope you&apos;re resting comfortably my love 🤍&rdquo;</span>
+                    <span className="text-[11px] text-rose-600 dark:text-rose-400">&ldquo;Hope you&apos;re resting comfortably my love 🤍&rdquo;</span>
                   </div>
                 </button>
 
@@ -472,7 +472,7 @@ export default function CycleTracker() {
                   <span className="text-lg">🍵</span>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-amber-900 dark:text-amber-200">Warm Tea &amp; Rest Check-in</span>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400">&ldquo;Drink some warm tea and take it easy ✨&rdquo;</span>
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400">&ldquo;Drink some warm tea and take it easy ✨&rdquo;</span>
                   </div>
                 </button>
 
@@ -483,7 +483,7 @@ export default function CycleTracker() {
                   <span className="text-lg">🍫</span>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-purple-900 dark:text-purple-200">Offer Comfort Food / Treats</span>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400">&ldquo;Would you like me to order your favorite treats? 🍓&rdquo;</span>
+                    <span className="text-[11px] text-purple-600 dark:text-purple-400">&ldquo;Would you like me to order your favorite treats? 🍓&rdquo;</span>
                   </div>
                 </button>
 
@@ -494,14 +494,14 @@ export default function CycleTracker() {
                   <span className="text-lg">💧</span>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-blue-900 dark:text-blue-200">Stay Hydrated Reminder</span>
-                    <span className="text-[10px] text-blue-600 dark:text-blue-400">&ldquo;Stay healthy, hydrated &amp; rest well 💧🤍&rdquo;</span>
+                    <span className="text-[11px] text-blue-600 dark:text-blue-400">&ldquo;Stay healthy, hydrated &amp; rest well 💧🤍&rdquo;</span>
                   </div>
                 </button>
               </div>
 
               {/* Custom Note Input */}
               <div className="flex flex-col gap-1.5 pt-1 border-t border-slate-100 dark:border-zinc-800">
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Or write a custom message</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase">Or write a custom message</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
@@ -535,9 +535,9 @@ export default function CycleTracker() {
   return (
     <div className={`glass-panel p-5 rounded-3xl transition-all duration-300 flex flex-col gap-4 shadow-sm ${
       periodActive 
-        ? "border border-rose-300 dark:border-rose-800/60 bg-gradient-to-br from-rose-50/90 via-pink-50/40 to-white dark:from-rose-950/30 dark:via-zinc-900 dark:to-zinc-900 ring-1 ring-rose-400/20 shadow-md shadow-rose-500/5"
+        ? "border border-rose-300 dark:border-rose-800/60 bg-gradient-to-br from-rose-50/90 via-pink-50/40 to-white dark:from-rose-950/30 dark:via-zinc-900 dark:to-zinc-900 ring-1 ring-rose-400/20 shadow-md"
         : cycleInfo?.phase === "FERTILE_WINDOW" || cycleInfo?.phase === "OVULATION_DAY"
-        ? "border border-purple-300 dark:border-purple-800/60 bg-gradient-to-br from-purple-50/90 via-pink-50/30 to-white dark:from-purple-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md shadow-purple-500/5"
+        ? "border border-purple-300 dark:border-purple-800/60 bg-gradient-to-br from-purple-50/90 via-pink-50/30 to-white dark:from-purple-950/30 dark:via-zinc-900 dark:to-zinc-900 shadow-md"
         : "border border-slate-200/80 dark:border-zinc-800 bg-gradient-to-br from-slate-50/70 via-white to-purple-50/30 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900"
     }`}>
       
@@ -546,11 +546,11 @@ export default function CycleTracker() {
         <div className="flex items-center gap-2.5">
           <div className={`p-2.5 rounded-2xl shadow-sm transition-all ${
             periodActive 
-              ? "bg-rose-500 text-white shadow-rose-500/30 animate-pulse" 
+              ? "bg-rose-500 text-white animate-pulse" 
               : cycleInfo?.phase === "OVULATION_DAY"
-              ? "bg-amber-500 text-white shadow-amber-500/30 animate-bounce"
+              ? "bg-amber-500 text-white animate-bounce"
               : cycleInfo?.phase === "FERTILE_WINDOW"
-              ? "bg-purple-600 text-white shadow-purple-500/30"
+              ? "bg-purple-600 text-white"
               : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           }`}>
             {periodActive ? (
@@ -565,7 +565,7 @@ export default function CycleTracker() {
           </div>
           
           <div className="flex flex-col">
-            <span className={`text-[10px] font-black uppercase tracking-wider flex items-center gap-1 ${
+            <span className={`text-[11px] font-black uppercase tracking-wider flex items-center gap-1 ${
               periodActive 
                 ? "text-rose-600 dark:text-rose-400" 
                 : cycleInfo?.phase === "FERTILE_WINDOW" || cycleInfo?.phase === "OVULATION_DAY"
@@ -604,7 +604,7 @@ export default function CycleTracker() {
           ) : (
             <button
               onClick={openStartModal}
-              className="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md shadow-rose-500/25 transition-all active:scale-95 flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-all active:scale-95 flex items-center gap-1.5"
             >
               <SparklesIcon className="h-3.5 w-3.5 fill-white/30" /> Mark Period Start
             </button>
@@ -621,13 +621,13 @@ export default function CycleTracker() {
             </span>
             {periodStartDate && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
                   Started: {format(parseISO(periodStartDate), "MMM d, h:mm a")}
                 </span>
                 {periodCycles[0] && (
                   <button
                     onClick={() => openEditModal(periodCycles[0])}
-                    className="text-[10px] text-rose-700 dark:text-rose-300 underline font-bold"
+                    className="text-[11px] text-rose-700 dark:text-rose-300 underline font-bold"
                   >
                     Edit
                   </button>
@@ -635,7 +635,7 @@ export default function CycleTracker() {
               </div>
             )}
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
+          <p className="text-[12px] text-slate-600 dark:text-zinc-300 leading-relaxed">
             Your prayers during this window are automatically marked as <strong>Exempt (رخصة)</strong>. Streaks will not break, and missed prayers do not need to be made up.
           </p>
         </div>
@@ -645,17 +645,17 @@ export default function CycleTracker() {
           {/* Ovulation Forecast Card */}
           <div className="p-3 rounded-2xl bg-white/80 dark:bg-zinc-850/80 border border-purple-100 dark:border-purple-900/30 flex flex-col gap-1 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1">
                 <FlameIcon className="h-3 w-3" /> Ovulation Forecast
               </span>
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300">
+              <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300">
                 {cycleInfo ? cycleInfo.fertilityBadge : "—"}
               </span>
             </div>
             <span className="text-xs font-extrabold text-slate-800 dark:text-zinc-100">
               {cycleInfo ? format(cycleInfo.ovulationDate, "MMMM d, yyyy") : "Add cycle data"}
             </span>
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
               {cycleInfo 
                 ? cycleInfo.daysUntilOvulation > 0 
                   ? `Estimated in ~${cycleInfo.daysUntilOvulation} days` 
@@ -669,17 +669,17 @@ export default function CycleTracker() {
           {/* Fertile Window Card */}
           <div className="p-3 rounded-2xl bg-white/80 dark:bg-zinc-850/80 border border-slate-100 dark:border-zinc-800 flex flex-col gap-1 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
                 <BabyIcon className="h-3 w-3 text-rose-400" /> Fertile Window
               </span>
-              <span className="text-[9px] font-bold text-slate-500 dark:text-zinc-400">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400">
                 6-Day Window
               </span>
             </div>
             <span className="text-xs font-extrabold text-slate-800 dark:text-zinc-100">
               {cycleInfo ? cycleInfo.fertileWindowStr : "—"}
             </span>
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
               {cycleInfo ? `Next Period: ~${format(cycleInfo.nextPeriodDate, "MMM d")}` : "Set in preferences"}
             </span>
           </div>
@@ -690,14 +690,14 @@ export default function CycleTracker() {
       <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-slate-50/90 dark:bg-zinc-850/60 border border-slate-100 dark:border-zinc-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1">
               <ActivityIcon className="h-3.5 w-3.5 text-amber-500" />
               Cycle Map (Day {currentCycleDay} of {totalDays})
             </span>
           </div>
 
           {/* Legend indicator */}
-          <div className="flex items-center gap-2 text-[9px] font-bold">
+          <div className="flex items-center gap-2 text-[11px] font-bold">
             <span className="flex items-center gap-1 text-rose-500">
               <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Period
             </span>
@@ -741,10 +741,10 @@ export default function CycleTracker() {
                 }`}
                 title={`Day ${dayNum}: ${isPeriodDay ? "Period" : isOvulationDay ? "Ovulation Peak" : isFertileDay ? "Fertile Window" : "Luteal / Follicular"}`}
               >
-                <span className="text-[10px] font-bold leading-none">{dayNum}</span>
-                {isOvulationDay && <span className="text-[8px] leading-none">🌟</span>}
-                {isPeriodDay && !isOvulationDay && <span className="text-[8px] leading-none">🌸</span>}
-                {isFertileDay && !isOvulationDay && <span className="text-[8px] leading-none">✨</span>}
+                <span className="text-[11px] font-bold leading-none">{dayNum}</span>
+                {isOvulationDay && <span className="text-[10px] leading-none">🌟</span>}
+                {isPeriodDay && !isOvulationDay && <span className="text-[10px] leading-none">🌸</span>}
+                {isFertileDay && !isOvulationDay && <span className="text-[10px] leading-none">✨</span>}
                 
                 {isCurrentDay && (
                   <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-amber-500 animate-ping" />
@@ -761,7 +761,7 @@ export default function CycleTracker() {
               <span className="font-bold text-slate-800 dark:text-zinc-100">
                 Cycle Day {selectedMapDay} Analysis
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+              <span className="text-[12px] text-slate-500 dark:text-zinc-400">
                 {selectedMapDay <= (cycleSettings?.periodDuration || 5) 
                   ? "🌸 Menstrual Phase · Exemption Active" 
                   : selectedMapDay === (totalDays - (cycleSettings?.lutealLength || 14) + 1)
@@ -794,7 +794,7 @@ export default function CycleTracker() {
           </div>
           <button
             onClick={() => openDailyLogModal(globalSelectedDate || format(new Date(), "yyyy-MM-dd"))}
-            className="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-purple-500 hover:bg-purple-600 text-white shadow-xs active:scale-95 transition-all flex items-center gap-1"
+            className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-500 hover:bg-purple-600 text-white shadow-xs active:scale-95 transition-all flex items-center gap-1"
           >
             <PlusIcon className="h-3 w-3" /> Log Today
           </button>
@@ -802,7 +802,7 @@ export default function CycleTracker() {
 
         {/* Current Logged Status Display */}
         {currentLoggedFertility ? (
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             {currentLoggedFertility.lhTest && currentLoggedFertility.lhTest !== "NOT_TESTED" && (
               <span className={`px-2 py-0.5 rounded-md font-bold ${
                 currentLoggedFertility.lhTest === "PEAK" 
@@ -840,7 +840,7 @@ export default function CycleTracker() {
             )}
           </div>
         ) : (
-          <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+          <p className="text-[12px] text-slate-400 dark:text-zinc-500">
             No symptoms or ovulation test logged for this date. Tap &ldquo;Log Today&rdquo; to track LH surge, cervical fluid, BBT, or cramps.
           </p>
         )}
@@ -850,15 +850,15 @@ export default function CycleTracker() {
       {cycleInfo && (
         <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50/50 via-slate-50/50 to-white dark:from-zinc-900 dark:to-zinc-850 border border-slate-100 dark:border-zinc-800 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1">
               <SunIcon className="h-3.5 w-3.5" /> Phase Guidance &amp; Nutrition
             </span>
-            <span className="text-[10px] font-bold text-slate-500">
+            <span className="text-[11px] font-bold text-slate-500">
               {cycleInfo.phaseSubtitle}
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-[10px]">
+          <div className="grid grid-cols-3 gap-2 text-[11px]">
             <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-slate-100 dark:border-zinc-700 flex flex-col gap-0.5">
               <span className="font-extrabold text-slate-700 dark:text-zinc-200">⚡ Physical</span>
               <p className="text-slate-500 dark:text-zinc-400 leading-tight line-clamp-3">{cycleInfo.tips.physical}</p>
@@ -877,7 +877,7 @@ export default function CycleTracker() {
 
       {/* 6. Privacy & Sync Toggle */}
       <div className="flex items-center justify-between pt-1">
-        <label className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 flex items-center gap-1.5 cursor-pointer">
+        <label className="text-[12px] font-bold text-slate-600 dark:text-zinc-300 flex items-center gap-1.5 cursor-pointer">
           <ShieldIcon className="h-3.5 w-3.5 text-slate-400" /> Share status with Husband for Care Mode
         </label>
         <input
@@ -902,7 +902,7 @@ export default function CycleTracker() {
 
           <button
             onClick={() => setShowAddPastModal(true)}
-            className="border border-dashed border-slate-300 dark:border-zinc-700 hover:border-rose-400 bg-slate-50/70 hover:bg-rose-50/50 dark:bg-zinc-850 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 shadow-2xs active:scale-95"
+            className="border border-dashed border-slate-300 dark:border-zinc-700 hover:border-rose-400 bg-slate-50/70 hover:bg-rose-50/50 dark:bg-zinc-850 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-rose-600 text-[11px] font-bold px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 shadow-2xs active:scale-95"
           >
             <CalendarPlusIcon className="h-3 w-3 text-slate-400" /> Add Past Period
           </button>
@@ -912,7 +912,7 @@ export default function CycleTracker() {
         {showHistory && (
           <div className="flex flex-col gap-2 mt-1 animate-in fade-in">
             {periodCycles.length === 0 ? (
-              <span className="text-[11px] text-slate-400 italic text-center py-2">
+              <span className="text-[12px] text-slate-400 italic text-center py-2">
                 No past cycles recorded. Tap &ldquo;Add Past Period&rdquo; to backfill historical dates.
               </span>
             ) : (
@@ -932,17 +932,17 @@ export default function CycleTracker() {
                           {startFormatted} – {endFormatted}
                         </span>
                         {isCurrentActive ? (
-                          <span className="text-[9px] font-extrabold text-rose-600 bg-rose-500/10 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] font-extrabold text-rose-600 bg-rose-500/10 px-1.5 py-0.5 rounded">
                             Active
                           </span>
                         ) : (
-                          <span className="text-[9px] font-semibold text-slate-400">
+                          <span className="text-[11px] font-semibold text-slate-400">
                             {cycle.durationDays || 5} days
                           </span>
                         )}
                       </div>
                       {(cycle.startTime || cycle.endTime) && (
-                        <span className="text-[10px] text-slate-400 mt-0.5">
+                        <span className="text-[11px] text-slate-400 mt-0.5">
                           {cycle.startTime && `Start: ${cycle.startTime}`} {cycle.endTime && `· End: ${cycle.endTime}`}
                         </span>
                       )}
@@ -973,7 +973,7 @@ export default function CycleTracker() {
       </div>
 
       {confirmToast && (
-        <span className="text-[10px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl animate-in fade-in">
+        <span className="text-[11px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl animate-in fade-in">
           {confirmToast}
         </span>
       )}
@@ -986,7 +986,7 @@ export default function CycleTracker() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">
                   {startEndModal === "START" ? "Start Cycle" : "End Cycle"}
                 </span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
@@ -1017,13 +1017,13 @@ export default function CycleTracker() {
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
-                    <ClockIcon className="h-4 w-4 text-rose-500" /> Time <span className="text-[10px] font-normal text-slate-400">(Optional)</span>
+                    <ClockIcon className="h-4 w-4 text-rose-500" /> Time <span className="text-[11px] font-normal text-slate-400">(Optional)</span>
                   </label>
                   {selectedTime && (
                     <button
                       type="button"
                       onClick={() => setSelectedTime("")}
-                      className="text-[10px] text-slate-400 hover:text-rose-500"
+                      className="text-[11px] text-slate-400 hover:text-rose-500"
                     >
                       Clear time
                     </button>
@@ -1049,7 +1049,7 @@ export default function CycleTracker() {
               <button
                 type="button"
                 onClick={handleConfirmStartEnd}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-md shadow-rose-500/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
               >
                 <CheckIcon className="h-4 w-4" /> Confirm
               </button>
@@ -1067,7 +1067,7 @@ export default function CycleTracker() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">Edit Cycle Dates</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500">Edit Cycle Dates</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
                   Modify Period Dates
                 </h3>
@@ -1103,7 +1103,7 @@ export default function CycleTracker() {
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">
-                  Period End Date &amp; Time <span className="text-[10px] font-normal text-slate-400">(Leave empty if active)</span>
+                  Period End Date &amp; Time <span className="text-[11px] font-normal text-slate-400">(Leave empty if active)</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -1151,7 +1151,7 @@ export default function CycleTracker() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500">Historical Backfill</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">Historical Backfill</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
                   Log Past Period
                 </h3>
@@ -1234,7 +1234,7 @@ export default function CycleTracker() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Settings</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Settings</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
                   <SlidersIcon className="h-4 w-4 text-purple-500" /> Cycle &amp; Ovulation Preferences
                 </h3>
@@ -1261,7 +1261,7 @@ export default function CycleTracker() {
                   onChange={(e) => setTempCycleLength(parseInt(e.target.value))}
                   className="w-full accent-purple-600 h-2 bg-slate-100 dark:bg-zinc-800 rounded-lg cursor-pointer"
                 />
-                <span className="text-[10px] text-slate-400">Typical range: 24 to 35 days (default: 28 days)</span>
+                <span className="text-[11px] text-slate-400">Typical range: 24 to 35 days (default: 28 days)</span>
               </div>
 
               <div className="flex flex-col gap-1">
@@ -1277,7 +1277,7 @@ export default function CycleTracker() {
                   onChange={(e) => setTempPeriodDuration(parseInt(e.target.value))}
                   className="w-full accent-rose-500 h-2 bg-slate-100 dark:bg-zinc-800 rounded-lg cursor-pointer"
                 />
-                <span className="text-[10px] text-slate-400">Typical duration: 4 to 7 days (default: 5 days)</span>
+                <span className="text-[11px] text-slate-400">Typical duration: 4 to 7 days (default: 5 days)</span>
               </div>
 
               <div className="flex flex-col gap-1">
@@ -1293,7 +1293,7 @@ export default function CycleTracker() {
                   onChange={(e) => setTempLutealLength(parseInt(e.target.value))}
                   className="w-full accent-amber-500 h-2 bg-slate-100 dark:bg-zinc-800 rounded-lg cursor-pointer"
                 />
-                <span className="text-[10px] text-slate-400">Time from ovulation to period (standard: 14 days)</span>
+                <span className="text-[11px] text-slate-400">Time from ovulation to period (standard: 14 days)</span>
               </div>
 
               <div className="flex items-center gap-2 pt-2">
@@ -1325,7 +1325,7 @@ export default function CycleTracker() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[88vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Daily Health Check-in</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Daily Health Check-in</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
                   <ThermometerIcon className="h-4 w-4 text-purple-500" /> Log Fertility &amp; Symptoms
                 </h3>
@@ -1367,7 +1367,7 @@ export default function CycleTracker() {
                       key={opt.key}
                       type="button"
                       onClick={() => setTempLhTest(opt.key as any)}
-                      className={`py-2 rounded-xl text-[10px] font-bold border transition-all ${
+                      className={`py-2 rounded-xl text-[11px] font-bold border transition-all ${
                         tempLhTest === opt.key 
                           ? "bg-purple-600 text-white border-purple-600 shadow-xs scale-102" 
                           : "bg-slate-50 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400"
@@ -1396,7 +1396,7 @@ export default function CycleTracker() {
                       key={opt.key}
                       type="button"
                       onClick={() => setTempCervicalMucus(opt.key as any)}
-                      className={`py-2 px-1 rounded-xl text-[10px] font-bold border transition-all ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition-all ${
                         tempCervicalMucus === opt.key 
                           ? "bg-blue-600 text-white border-blue-600 shadow-xs" 
                           : "bg-slate-50 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400"
@@ -1411,7 +1411,7 @@ export default function CycleTracker() {
               {/* BBT & Intimacy */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1">
+                  <label className="text-[12px] font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1">
                     <ThermometerIcon className="h-3 w-3 text-amber-500" /> BBT Temp (°C/°F)
                   </label>
                   <input
@@ -1449,7 +1449,7 @@ export default function CycleTracker() {
                         key={sym}
                         type="button"
                         onClick={() => toggleSymptom(sym)}
-                        className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-all ${
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
                           isSelected 
                             ? "bg-rose-500 text-white border-rose-500 shadow-xs" 
                             : "bg-slate-50 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400"

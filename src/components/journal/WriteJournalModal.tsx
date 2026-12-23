@@ -61,24 +61,24 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
 
   const modalContent = (
     <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] border-2 border-[#FFE2D1] bg-[#FFF8F3] p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-line bg-surface p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto no-scrollbar">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#FFE2D1] pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <span className="text-xl">🍒</span>
             <div>
-              <h3 className="text-sm font-black text-[#44342B] flex items-center gap-1.5">
-                <span className="highlight-pink font-black">Shared Diary</span> Note
+              <h3 className="text-sm font-black text-ink flex items-center gap-1.5">
+                <span className="font-black">Shared Diary</span> Note
               </h3>
-              <p className="text-[10px] font-bold text-[#826F66]">
+              <p className="text-[11px] font-bold text-muted-ink">
                 {dateStr === format(new Date(), "yyyy-MM-dd") ? "Today's Entry" : dateStr} • Written by {myName}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-[#826F66] hover:bg-rose-100/60 transition-colors"
+            className="rounded-full p-2 text-muted-ink hover:bg-brand-100/60 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -86,8 +86,8 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
 
         {/* 1. Mood Picker */}
         <div className="flex flex-col gap-2">
-          <label className="text-[11px] font-black text-[#44342B] uppercase tracking-wider flex items-center gap-1.5">
-            <Smile className="h-3.5 w-3.5 text-rose-500" />
+          <label className="text-[12px] font-black text-ink uppercase tracking-wider flex items-center gap-1.5">
+            <Smile className="h-3.5 w-3.5 text-brand-500" />
             Pick Your Mood Avatar
           </label>
           <div className="grid grid-cols-5 gap-2">
@@ -101,12 +101,12 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
                   onClick={() => setSelectedMood(m.id)}
                   className={`flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all text-center ${
                     isSelected
-                      ? "border-rose-400 bg-white shadow-md scale-105 ring-2 ring-rose-300"
-                      : "border-[#FFE2D1] bg-white/70 hover:bg-white text-[#826F66]"
+                      ? "border-brand-400 bg-white shadow-md scale-105 ring-2 ring-brand-300"
+                      : "border-line bg-white/70 hover:bg-white text-muted-ink"
                   }`}
                 >
                   <span className="text-xl leading-none">{m.emoji}</span>
-                  <span className="text-[9px] font-extrabold truncate w-full">{m.label.split(" ")[0]}</span>
+                  <span className="text-[11px] font-extrabold truncate w-full">{m.label.split(" ")[0]}</span>
                 </button>
               );
             })}
@@ -121,7 +121,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
                 <Flame className="h-4 w-4 text-red-500 fill-red-500 animate-pulse" />
                 Spicy Chemistry Level
               </span>
-              <span className="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black">
+              <span className="bg-red-500 text-white text-[11px] px-2 py-0.5 rounded-full font-black">
                 Level {spicyScore} / 5 🔥
               </span>
             </div>
@@ -133,7 +133,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
               onChange={(e) => setSpicyScore(Number(e.target.value))}
               className="w-full accent-red-500 cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] font-bold text-red-600">
+            <div className="flex justify-between text-[11px] font-bold text-red-600">
               <span>Flirty Wink 😉</span>
               <span>Hot Teasing 🔥</span>
               <span>Wild Reunion 💋🔥</span>
@@ -143,22 +143,22 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
 
         {/* 3. Diary Text Area */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-black text-[#44342B] uppercase tracking-wider flex items-center justify-between">
+          <label className="text-[12px] font-black text-ink uppercase tracking-wider flex items-center justify-between">
             <span>What&apos;s on your heart today?</span>
-            <span className="text-[10px] text-rose-500 font-bold lowercase">secret until both write 🔒</span>
+            <span className="text-[11px] text-brand-500 font-bold lowercase">secret until both write 🔒</span>
           </label>
           <textarea
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={`Write a sweet thought, spicy confession, or daily memory for ${partnerName}...`}
-            className="w-full rounded-2xl border border-[#FFE2D1] bg-white p-3.5 text-xs font-semibold text-[#44342B] placeholder:text-[#826F66]/60 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200 shadow-2xs resize-none"
+            className="w-full rounded-2xl border border-line bg-white p-3.5 text-xs font-semibold text-ink placeholder:text-muted-ink/60 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200 shadow-2xs resize-none"
           />
         </div>
 
         {/* 4. Quick Tags */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-black text-[#826F66] uppercase tracking-wider flex items-center gap-1">
+          <label className="text-[11px] font-black text-muted-ink uppercase tracking-wider flex items-center gap-1">
             <Tag className="h-3 w-3" /> Quick Tags
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -169,10 +169,10 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
                   key={tag}
                   type="button"
                   onClick={() => toggleTag(tag)}
-                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                     active
-                      ? "bg-rose-500 text-white border-rose-500 shadow-2xs"
-                      : "bg-white text-[#826F66] border-[#FFE2D1] hover:border-rose-300"
+                      ? "bg-brand-500 text-white border-brand-500 shadow-2xs"
+                      : "bg-white text-muted-ink border-line hover:border-brand-300"
                   }`}
                 >
                   {tag}
@@ -186,7 +186,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
         <button
           onClick={handleSave}
           disabled={!text.trim() || isSaving}
-          className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
+          className="w-full py-3.5 rounded-2xl bg-brand-600 text-white text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
         >
           {isSaving ? (
             <Sparkles className="h-4 w-4 animate-spin" />

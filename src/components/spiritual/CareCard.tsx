@@ -37,7 +37,7 @@ export default function CareCard() {
             <Heart className="h-5 w-5 fill-rose-500" />
           </div>
           <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase tracking-wider text-rose-500">
+            <span className="text-[11px] font-black uppercase tracking-wider text-rose-500">
               Care Mode · Day {cycleDay}
             </span>
             <h4 className="text-sm font-extrabold text-slate-800 dark:text-zinc-100">
@@ -45,7 +45,7 @@ export default function CareCard() {
             </h4>
           </div>
         </div>
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
           Cycle Active
         </span>
       </div>
@@ -56,7 +56,7 @@ export default function CareCard() {
 
       {/* Preset Quick Notes */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
           Quick Care Messages:
         </span>
         <div className="grid grid-cols-1 gap-1.5">
@@ -93,7 +93,7 @@ export default function CareCard() {
       </div>
 
       {sentToast && (
-        <span className="text-[10px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl animate-in fade-in">
+        <span className="text-[11px] font-bold text-center text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl animate-in fade-in">
           {sentToast}
         </span>
       )}

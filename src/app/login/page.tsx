@@ -29,11 +29,11 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm flex flex-col gap-8 bg-white dark:bg-zinc-900 p-8 rounded-[2rem] shadow-xl border border-slate-100 dark:border-zinc-800">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm flex flex-col gap-8 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-slate-100 dark:border-zinc-800">
         
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20 mb-2">
+          <div className="h-16 w-16 rounded-full bg-brand-600 flex items-center justify-center mb-2">
             <Heart className="h-8 w-8 text-white fill-current" />
           </div>
           <h1 className="text-2xl font-black tracking-tight text-slate-800 dark:text-zinc-100">BetterHalf OS</h1>
@@ -44,7 +44,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">Who is logging in?</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">Who is logging in?</span>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -80,20 +80,21 @@ export default function Login() {
                 value={pin}
                 onChange={(e) => { setPin(e.target.value); setError(false); }}
                 maxLength={4}
-                className="w-full bg-slate-50 dark:bg-zinc-950 border-2 border-slate-100 dark:border-zinc-800 rounded-2xl pl-12 pr-4 py-4 text-center text-lg font-black tracking-[0.5em] focus:outline-none focus:border-rose-500/50 transition-colors"
+                inputMode="numeric"
+                className="w-full bg-slate-50 dark:bg-zinc-950 border-2 border-slate-100 dark:border-zinc-800 rounded-2xl pl-12 pr-4 py-4 text-center text-lg font-black tracking-[0.5em] placeholder:text-base placeholder:font-medium placeholder:tracking-normal focus:outline-none focus:border-brand-500 transition-colors"
               />
             </div>
-            {error && <span className="text-[10px] font-bold text-rose-500 text-center animate-pulse">Invalid credentials or user not selected.</span>}
+            {error && <span className="text-[11px] font-bold text-rose-500 text-center animate-pulse">Invalid credentials or user not selected.</span>}
           </div>
 
           <button
             type="submit"
-            className="w-full bg-slate-800 hover:bg-slate-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 mt-2"
+            className="w-full bg-brand-600 hover:bg-brand-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 mt-2"
           >
             Access Household
           </button>
           
-          <div className="text-center text-[10px] font-medium text-slate-400 dark:text-zinc-500">
+          <div className="text-center text-[11px] font-medium text-slate-400 dark:text-zinc-500">
             Enter ANY 4-digit PIN to Create or Join a Household
           </div>
         </form>

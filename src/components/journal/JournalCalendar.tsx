@@ -42,7 +42,7 @@ export default function JournalCalendar() {
     reactToJournalEntry 
   } = useGlobal();
 
-  const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 8, 25)); // Sep 2026
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [viewMode, setViewMode] = useState<"CALENDAR" | "LIST">("CALENDAR");
   const [isWriteModalOpen, setIsWriteModalOpen] = useState(false);
   const [selectedDayDetail, setSelectedDayDetail] = useState<JournalDayEntry | null>(null);
@@ -76,41 +76,41 @@ export default function JournalCalendar() {
     <div className="relative flex flex-col gap-4">
       
       {/* 1. Cute Illustration Banner & Title */}
-      <div className="relative overflow-hidden rounded-[32px] border-2 border-[#FFE2D1] bg-gradient-to-b from-[#FFF0E5] via-[#FFF8F3] to-white p-5 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-sunk via-surface to-white p-5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-rose-500 flex items-center gap-1.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-brand-500 flex items-center gap-1.5">
               <span>🍒</span> A Shared Journal Just for Two
             </span>
-            <h2 className="text-lg font-black text-[#44342B] leading-tight">
-              <span className="highlight-pink font-black">Our Daily Heartbeat</span> &amp; Moods
+            <h2 className="text-lg font-black text-ink leading-tight">
+              <span className="font-black">Our Daily Heartbeat</span> &amp; Moods
             </h2>
-            <p className="text-[11px] font-semibold text-[#826F66]">
+            <p className="text-[12px] font-semibold text-muted-ink">
               Express your feelings, spicy moods &amp; sweet memories together
             </p>
           </div>
 
           {/* Cute Cherry Badge */}
-          <div className="shrink-0 flex items-center justify-center h-12 w-12 rounded-2xl bg-rose-500/10 border border-rose-200 shadow-2xs">
-            <span className="text-2xl animate-bounce">🍒</span>
+          <div className="shrink-0 flex items-center justify-center h-12 w-12 rounded-2xl bg-brand-500/10 border border-brand-200 shadow-2xs">
+            <span className="text-2xl ">🍒</span>
           </div>
         </div>
 
         {/* 2. Month Selector & Mode Switch */}
-        <div className="mt-4 flex items-center justify-between border-t border-[#FFE2D1] pt-3.5">
-          <div className="flex items-center gap-1.5 bg-white/90 px-3 py-1.5 rounded-2xl border border-[#FFE2D1] shadow-2xs">
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
+          <div className="flex items-center gap-0.5 bg-white/90 px-1.5 py-1.5 rounded-2xl border border-line shadow-2xs">
             <button
               onClick={handlePrevMonth}
-              className="p-1 rounded-xl text-[#826F66] hover:bg-rose-50 hover:text-rose-600 transition-colors"
+              className="p-1 rounded-xl text-muted-ink hover:bg-brand-50 hover:text-brand-600 transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-xs font-black text-[#44342B] min-w-[85px] text-center">
-              {format(currentDate, "MM/yyyy")}
+            <span className="text-xs font-black text-ink min-w-[108px] text-center">
+              {format(currentDate, "MMMM yyyy")}
             </span>
             <button
               onClick={handleNextMonth}
-              className="p-1 rounded-xl text-[#826F66] hover:bg-rose-50 hover:text-rose-600 transition-colors"
+              className="p-1 rounded-xl text-muted-ink hover:bg-brand-50 hover:text-brand-600 transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -118,17 +118,17 @@ export default function JournalCalendar() {
 
           <button
             onClick={() => setViewMode(viewMode === "CALENDAR" ? "LIST" : "CALENDAR")}
-            className="flex items-center gap-1.5 text-xs font-black text-rose-600 bg-rose-50 hover:bg-rose-100/80 px-3.5 py-1.5 rounded-2xl border border-rose-200 transition-all shadow-2xs"
+            className="flex items-center gap-1.5 whitespace-nowrap text-xs font-black text-brand-600 bg-brand-50 hover:bg-brand-100/80 px-3.5 py-1.5 rounded-2xl border border-brand-200 transition-all shadow-2xs"
           >
             {viewMode === "CALENDAR" ? (
               <>
                 <BookOpen className="h-3.5 w-3.5" />
-                All Diaries &gt;
+                All diaries
               </>
             ) : (
               <>
                 <CalendarIcon className="h-3.5 w-3.5" />
-                Calendar View &gt;
+                Calendar
               </>
             )}
           </button>
@@ -137,12 +137,12 @@ export default function JournalCalendar() {
 
       {/* 3. Calendar Grid View */}
       {viewMode === "CALENDAR" ? (
-        <div className="rounded-[32px] border-2 border-[#FFE2D1] bg-white/95 p-4 shadow-sm flex flex-col gap-3">
+        <div className="rounded-3xl border border-line bg-white/95 p-4 shadow-sm flex flex-col gap-3">
           
           {/* Day of Week Headers */}
           <div className="grid grid-cols-7 gap-1 text-center">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((dayName, idx) => (
-              <span key={idx} className="text-[10px] font-black text-[#826F66] uppercase">
+              <span key={idx} className="text-[11px] font-black text-muted-ink uppercase">
                 {dayName}
               </span>
             ))}
@@ -152,7 +152,7 @@ export default function JournalCalendar() {
           <div className="grid grid-cols-7 gap-1.5">
             {/* Blank leading slots */}
             {Array.from({ length: startDayOfWeek }).map((_, i) => (
-              <div key={`blank-${i}`} className="min-h-[72px] rounded-2xl bg-[#FFFBF8]/50 border border-dashed border-[#FFE2D1]/40 opacity-40" />
+              <div key={`blank-${i}`} className="min-h-[72px] rounded-2xl bg-sunk/50 border border-dashed border-line/40 opacity-40" />
             ))}
 
             {/* Month Days */}
@@ -177,19 +177,19 @@ export default function JournalCalendar() {
                   onClick={() => openDayDetail(dateStr)}
                   className={`min-h-[76px] rounded-2xl border p-1.5 flex flex-col items-center justify-between transition-all relative group active:scale-95 ${
                     isCurrentDay
-                      ? "border-rose-400 bg-rose-50/40 shadow-xs ring-2 ring-rose-200"
+                      ? "border-brand-400 bg-brand-50/40 shadow-xs ring-2 ring-brand-200"
                       : entry
-                      ? "border-[#FFE2D1] bg-[#FFF9F4] hover:bg-white hover:border-rose-300 shadow-2xs"
-                      : "border-[#FFE2D1]/60 bg-white/70 hover:bg-[#FFF9F4]"
+                      ? "border-line bg-sunk hover:bg-white hover:border-brand-300 shadow-2xs"
+                      : "border-line/60 bg-white/70 hover:bg-sunk"
                   }`}
                 >
                   {/* Day Number Pill */}
-                  <div className={`text-[10px] font-black px-2 py-0.5 rounded-full transition-all ${
+                  <div className={`text-[11px] font-black px-2 py-0.5 rounded-full transition-all ${
                     entry
                       ? "bg-sky-100 text-sky-800 border border-sky-200"
                       : isCurrentDay
-                      ? "bg-rose-500 text-white shadow-2xs"
-                      : "text-[#826F66]"
+                      ? "bg-brand-500 text-white shadow-2xs"
+                      : "text-muted-ink"
                   }`}>
                     {dayNumber}
                   </div>
@@ -203,7 +203,7 @@ export default function JournalCalendar() {
                           {wifeMoodConfig?.emoji || "👧"}
                         </span>
                       ) : (
-                        <span className="text-[9px] text-[#826F66]/30">•</span>
+                        <span className="text-[11px] text-muted-ink/30">•</span>
                       )}
                     </div>
 
@@ -214,7 +214,7 @@ export default function JournalCalendar() {
                           {husbandMoodConfig?.emoji || "👦"}
                         </span>
                       ) : (
-                        <span className="text-[9px] text-[#826F66]/30">•</span>
+                        <span className="text-[11px] text-muted-ink/30">•</span>
                       )}
                     </div>
                   </div>
@@ -229,7 +229,7 @@ export default function JournalCalendar() {
                   {/* Spicy indicator */}
                   {(entry?.wife?.mood === "SPICY" || entry?.husband?.mood === "SPICY") && (
                     <div className="absolute -bottom-1 -right-1">
-                      <span className="text-[10px]">🔥</span>
+                      <span className="text-[11px]">🔥</span>
                     </div>
                   )}
                 </button>
@@ -247,11 +247,11 @@ export default function JournalCalendar() {
               <div
                 key={entry.date}
                 onClick={() => openDayDetail(entry.date)}
-                className="cursor-pointer rounded-[26px] border border-[#FFE2D1] bg-white p-4 shadow-sm hover:border-rose-300 transition-all flex flex-col gap-3"
+                className="cursor-pointer rounded-3xl border border-line bg-white p-4 shadow-sm hover:border-brand-300 transition-all flex flex-col gap-3"
               >
-                <div className="flex items-center justify-between border-b border-[#FFE2D1]/60 pb-2">
-                  <span className="text-xs font-black text-[#44342B] flex items-center gap-1.5">
-                    <CalendarIcon className="h-3.5 w-3.5 text-rose-500" />
+                <div className="flex items-center justify-between border-b border-line/60 pb-2">
+                  <span className="text-xs font-black text-ink flex items-center gap-1.5">
+                    <CalendarIcon className="h-3.5 w-3.5 text-brand-500" />
                     {entry.date}
                   </span>
                   <div className="flex items-center gap-1">
@@ -265,8 +265,8 @@ export default function JournalCalendar() {
                   <div className="flex items-start gap-2.5 bg-rose-50/60 p-3 rounded-2xl border border-rose-100">
                     <span className="text-lg">👧</span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] font-black text-rose-700">{wifeName}</span>
-                      <p className="text-xs font-semibold text-[#44342B] line-clamp-2">{entry.wife?.text}</p>
+                      <span className="text-[11px] font-black text-rose-700">{wifeName}</span>
+                      <p className="text-xs font-semibold text-ink line-clamp-2">{entry.wife?.text}</p>
                     </div>
                   </div>
                 )}
@@ -276,8 +276,8 @@ export default function JournalCalendar() {
                   <div className="flex items-start gap-2.5 bg-amber-50/60 p-3 rounded-2xl border border-amber-100">
                     <span className="text-lg">👦</span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] font-black text-amber-700">{husbandName}</span>
-                      <p className="text-xs font-semibold text-[#44342B] line-clamp-2">{entry.husband?.text}</p>
+                      <span className="text-[11px] font-black text-amber-700">{husbandName}</span>
+                      <p className="text-xs font-semibold text-ink line-clamp-2">{entry.husband?.text}</p>
                     </div>
                   </div>
                 )}
@@ -291,7 +291,7 @@ export default function JournalCalendar() {
       <button
         onClick={() => openWriteToday()}
         title="Write Today's Diary Entry"
-        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 text-white shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
+        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-brand-600 text-white shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
       >
         <Pencil className="h-6 w-6 stroke-[2.5]" />
       </button>
@@ -346,24 +346,24 @@ function DayDetailModal({
 
   const modalContent = (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-md rounded-[32px] border-2 border-[#FFE2D1] bg-[#FFF8F3] p-5 shadow-2xl flex flex-col gap-4 max-h-[88vh] overflow-y-auto no-scrollbar">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-5 shadow-2xl flex flex-col gap-4 max-h-[88vh] overflow-y-auto no-scrollbar">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#FFE2D1] pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <span className="text-xl">📖</span>
             <div>
-              <h3 className="text-sm font-black text-[#44342B] flex items-center gap-1.5">
-                <span className="highlight-pink font-black">Diary for</span> {entry.date}
+              <h3 className="text-sm font-black text-ink flex items-center gap-1.5">
+                <span className="font-black">Diary for</span> {entry.date}
               </h3>
-              <p className="text-[10px] font-bold text-[#826F66]">
+              <p className="text-[11px] font-bold text-muted-ink">
                 {bothWrote ? "Both notes unlocked ✨" : "Private until both write"}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-[#826F66] hover:bg-rose-100/60 transition-colors"
+            className="rounded-full p-2 text-muted-ink hover:bg-brand-100/60 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -377,7 +377,7 @@ function DayDetailModal({
               <span className="text-xs font-black text-rose-700">{wifeName}&apos;s Note</span>
             </div>
             {wifeMood && (
-              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center gap-1">
+              <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center gap-1">
                 <span>{wifeMood.emoji}</span>
                 <span>{wifeMood.label}</span>
               </span>
@@ -386,13 +386,13 @@ function DayDetailModal({
 
           {hasWife ? (
             <div className="flex flex-col gap-2 mt-1">
-              <p className="text-xs font-semibold text-[#44342B] leading-relaxed">
+              <p className="text-xs font-semibold text-ink leading-relaxed">
                 &ldquo;{entry.wife?.text}&rdquo;
               </p>
               {entry.wife?.tags && entry.wife.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {entry.wife.tags.map(t => (
-                    <span key={t} className="text-[9px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                    <span key={t} className="text-[11px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                       {t}
                     </span>
                   ))}
@@ -401,7 +401,7 @@ function DayDetailModal({
             </div>
           ) : (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <p className="text-[11px] font-bold text-[#826F66]">
+              <p className="text-[12px] font-bold text-muted-ink">
                 {wifeName} has not written for this day yet.
               </p>
             </div>
@@ -416,7 +416,7 @@ function DayDetailModal({
               <span className="text-xs font-black text-amber-700">{husbandName}&apos;s Note</span>
             </div>
             {husbandMood && (
-              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+              <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
                 <span>{husbandMood.emoji}</span>
                 <span>{husbandMood.label}</span>
               </span>
@@ -425,13 +425,13 @@ function DayDetailModal({
 
           {hasHusband ? (
             <div className="flex flex-col gap-2 mt-1">
-              <p className="text-xs font-semibold text-[#44342B] leading-relaxed">
+              <p className="text-xs font-semibold text-ink leading-relaxed">
                 &ldquo;{entry.husband?.text}&rdquo;
               </p>
               {entry.husband?.tags && entry.husband.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {entry.husband.tags.map(t => (
-                    <span key={t} className="text-[9px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                    <span key={t} className="text-[11px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                       {t}
                     </span>
                   ))}
@@ -440,7 +440,7 @@ function DayDetailModal({
             </div>
           ) : (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <p className="text-[11px] font-bold text-[#826F66]">
+              <p className="text-[12px] font-bold text-muted-ink">
                 {husbandName} has not written for this day yet.
               </p>
             </div>
@@ -448,8 +448,8 @@ function DayDetailModal({
         </div>
 
         {/* Reaction Bar */}
-        <div className="flex items-center justify-between rounded-2xl border border-[#FFE2D1] bg-white p-3 shadow-2xs">
-          <span className="text-[10px] font-black text-[#826F66] uppercase">React:</span>
+        <div className="flex items-center justify-between rounded-2xl border border-line bg-white p-3 shadow-2xs">
+          <span className="text-[11px] font-black text-muted-ink uppercase">React:</span>
           <div className="flex items-center gap-1.5">
             {reactions.map((emoji) => (
               <button
@@ -466,7 +466,7 @@ function DayDetailModal({
         {/* Write / Edit Button */}
         <button
           onClick={onWriteClick}
-          className="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-2xl bg-brand-600 text-white text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
         >
           <Pencil className="h-4 w-4" />
           {((isHusband && hasHusband) || (!isHusband && hasWife)) ? "Edit My Entry ✍️" : "Write My Entry ✍️"}

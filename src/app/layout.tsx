@@ -1,10 +1,13 @@
 import "./globals.css";
+import { Albert_Sans } from "next/font/google";
 import { GlobalProvider } from "@/context/GlobalContext";
 import EntryAnimation from "@/components/animations/EntryAnimation";
 import NotificationAlert from "@/components/animations/NotificationAlert";
 import AuthGuard from "@/components/layout/auth-guard";
 
 import type { Metadata, Viewport } from 'next';
+
+const sans = Albert_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "BetterHalf OS",
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f43f5e",
+  themeColor: "#ffffff",
   maximumScale: 1,
   userScalable: false,
 };
@@ -29,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={sans.variable}>
+      <body className="font-sans">
         <GlobalProvider>
           <AuthGuard>
             {children}

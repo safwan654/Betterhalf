@@ -222,15 +222,15 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen pb-36 text-[#44342B] dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       
-      <header className="sticky top-0 z-40 w-full border-b border-[#FFE2D1]/80 bg-[#FFF8F3]/90 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+      <header className="sticky top-0 z-40 w-full border-b border-line/80 bg-surface/90 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
         <div className="mx-auto flex h-14 max-w-md items-center px-4 gap-3">
-          <button onClick={() => router.back()} className="text-xs font-black text-[#826F66] hover:text-[#44342B] dark:hover:text-zinc-300 p-1 rounded-lg hover:bg-rose-50">
+          <button onClick={() => router.back()} className="text-xs font-black text-muted-ink hover:text-ink dark:hover:text-zinc-300 p-1 rounded-lg hover:bg-brand-50">
             ← Back
           </button>
-          <h1 className="text-sm font-black tracking-tight text-[#44342B] dark:text-zinc-100">
-            <span className="highlight-pink font-black">Profile &amp; Settings</span>
+          <h1 className="text-sm font-black tracking-tight text-ink dark:text-zinc-100">
+            <span className="font-black">Profile &amp; Settings</span>
           </h1>
         </div>
       </header>
@@ -240,11 +240,11 @@ export default function Settings() {
         {/* Dual Profile DP Cards & Name Editors */}
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-[10px] font-black uppercase tracking-wider text-[#826F66]">
+            <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-ink">
               Profile Display Pictures (DP) &amp; Names
             </h3>
             {photoToast && (
-              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 animate-in fade-in">
+              <span className="text-[11px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 animate-in fade-in">
                 {photoToast}
               </span>
             )}
@@ -252,9 +252,9 @@ export default function Settings() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* 1. Husband DP Card */}
-            <div className="glass-panel rounded-[26px] p-4 shadow-sm border border-[#FFE2D1] flex items-center gap-3.5 bg-gradient-to-br from-amber-50/50 via-white to-[#FFF9F4]">
+            <div className="glass-panel rounded-3xl p-4 shadow-sm border border-line flex items-center gap-3.5 bg-gradient-to-br from-amber-50/50 via-white to-sunk">
               <div className="relative group shrink-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center shadow-md shadow-amber-500/20 text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
+                <div className="h-16 w-16 rounded-full overflow-hidden bg-amber-500 flex items-center justify-center shadow-md text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
                   {localHusbandPhoto ? (
                     <img src={localHusbandPhoto} alt="Husband DP" className="h-full w-full object-cover" />
                   ) : (
@@ -280,14 +280,14 @@ export default function Settings() {
 
               <div className="flex flex-col flex-1 gap-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                     Husband
                   </span>
                   {localHusbandPhoto && (
                     <button
                       type="button"
                       onClick={handleRemoveHusbandPhoto}
-                      className="text-[10px] text-slate-400 hover:text-rose-500 font-bold"
+                      className="text-[11px] text-slate-400 hover:text-brand-500 font-bold"
                     >
                       Remove
                     </button>
@@ -306,7 +306,7 @@ export default function Settings() {
             {/* 2. Wife DP Card */}
             <div className="glass-panel rounded-3xl p-4 shadow-sm border border-slate-100/60 dark:border-zinc-850 flex items-center gap-3.5 bg-gradient-to-br from-rose-50/40 via-white to-slate-50 dark:from-rose-950/10 dark:via-zinc-900 dark:to-zinc-900">
               <div className="relative group shrink-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center shadow-md shadow-rose-500/20 text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
+                <div className="h-16 w-16 rounded-full overflow-hidden bg-rose-500 flex items-center justify-center shadow-md text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
                   {localWifePhoto ? (
                     <img src={localWifePhoto} alt="Wife DP" className="h-full w-full object-cover" />
                   ) : (
@@ -332,14 +332,14 @@ export default function Settings() {
 
               <div className="flex flex-col flex-1 gap-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                     Wife
                   </span>
                   {localWifePhoto && (
                     <button
                       type="button"
                       onClick={handleRemoveWifePhoto}
-                      className="text-[10px] text-slate-400 hover:text-rose-500 font-bold"
+                      className="text-[11px] text-slate-400 hover:text-rose-500 font-bold"
                     >
                       Remove
                     </button>
@@ -359,13 +359,13 @@ export default function Settings() {
 
         {/* Global Settings */}
         <section className="flex flex-col gap-3">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">Household Preferences</h3>
+          <h3 className="text-[12px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">Household Preferences</h3>
           
           <div className="glass-panel rounded-3xl p-5 shadow-sm border border-slate-100/50 dark:border-zinc-850 flex flex-col gap-5">
             
             <div className="flex flex-col gap-2">
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
-                <HeartHandshake className="h-4 w-4 text-rose-500" /> Relationship Mode
+                <HeartHandshake className="h-4 w-4 text-brand-500" /> Relationship Mode
               </label>
               <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-zinc-900 p-1 rounded-xl border border-slate-100 dark:border-zinc-800">
                 <button
@@ -396,14 +396,14 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-amber-500" /> Anniversary / Love Journey Start Date
               </label>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500">
                 This date powers the live milestone counter ("Days Together") on your home dashboard.
               </p>
               <input
                 type="date"
                 value={localRelationshipStartDate}
                 onChange={(e) => setLocalRelationshipStartDate(e.target.value)}
-                className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs rounded-xl px-3 py-2 font-bold focus:outline-none focus:border-rose-400 transition-colors"
+                className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs rounded-xl px-3 py-2 font-bold focus:outline-none focus:border-brand-400 transition-colors"
               />
             </div>
 
@@ -413,12 +413,12 @@ export default function Settings() {
                 <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                   <Globe className="h-4 w-4 text-amber-500" /> Timezone Setup
                 </label>
-                <p className="text-[9px] text-slate-400 dark:text-zinc-500 mb-1">
+                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mb-1">
                   Select your respective global timezones. When LDR mode is active, the dashboard clocks will sync to these locations automatically.
                 </p>
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{localHusbandName || "Husband"}'s Location</span>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{localHusbandName || "Husband"}'s Location</span>
                     <select 
                       value={localHusbandTimezone}
                       onChange={(e) => setLocalHusbandTimezone(e.target.value)}
@@ -428,7 +428,7 @@ export default function Settings() {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1.5 mt-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{localWifeName || "Wife"}'s Location</span>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{localWifeName || "Wife"}'s Location</span>
                     <select 
                       value={localWifeTimezone}
                       onChange={(e) => setLocalWifeTimezone(e.target.value)}
@@ -445,7 +445,7 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 Household Currency
               </label>
-              <p className="text-[9px] text-slate-400 dark:text-zinc-500 mb-1">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500 mb-1">
                 Select the primary currency for your shared finance tracker.
               </p>
               <select 
@@ -470,7 +470,7 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Bell className="h-4 w-4 text-amber-500" /> Phone Push Notifications
               </label>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500">
                 Receive system notifications on your phone's lock screen when your partner sends a hug, kiss, prayer update, or task assignment.
               </p>
 
@@ -478,13 +478,13 @@ export default function Settings() {
               <div className="grid grid-cols-2 gap-2 my-1 p-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <div className={`h-2.5 w-2.5 rounded-full ${globalContext.hasHusbandPush ? "bg-emerald-500 animate-pulse" : "bg-slate-300 dark:bg-zinc-700"}`} />
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-zinc-300 truncate">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 truncate">
                     {globalContext.husbandName}: {globalContext.hasHusbandPush ? "Active ✅" : "Disabled ❌"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className={`h-2.5 w-2.5 rounded-full ${globalContext.hasWifePush ? "bg-emerald-500 animate-pulse" : "bg-slate-300 dark:bg-zinc-700"}`} />
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-zinc-300 truncate">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 truncate">
                     {globalContext.wifeName}: {globalContext.hasWifePush ? "Active ✅" : "Disabled ❌"}
                   </span>
                 </div>
@@ -495,7 +495,7 @@ export default function Settings() {
                   type="button"
                   onClick={handleEnablePush}
                   disabled={isSubscribing}
-                  className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 active:scale-95 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 bg-brand-600 active:scale-95 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
                 >
                   <Bell className="h-4 w-4" />
                   {isSubscribing ? "Subscribing Phone..." : "1. Enable Push Notifications on this Phone"}
@@ -510,7 +510,7 @@ export default function Settings() {
                 </button>
               </div>
               {pushStatus && (
-                <span className={`text-[10px] font-bold mt-1.5 p-2.5 rounded-xl block ${pushStatus.startsWith("SUCCESS") ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" : pushStatus.startsWith("ERROR") ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"}`}>
+                <span className={`text-[11px] font-bold mt-1.5 p-2.5 rounded-xl block ${pushStatus.startsWith("SUCCESS") ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" : pushStatus.startsWith("ERROR") ? "bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20" : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"}`}>
                   {pushStatus}
                 </span>
               )}
@@ -521,7 +521,7 @@ export default function Settings() {
 
         {/* Spiritual & Prayer Preferences */}
         <section className="flex flex-col gap-3">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
+          <h3 className="text-[12px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
             Spiritual & Prayer Settings
           </h3>
           <div className="glass-panel rounded-3xl p-5 shadow-sm border border-slate-100/50 dark:border-zinc-850 flex flex-col gap-5">
@@ -530,14 +530,14 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Bell className="h-4 w-4 text-amber-500" /> Prayer Reminder Tone
               </label>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500">
                 Choose the wording style for prayer reminders sent to your partner.
               </p>
               <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-zinc-900 p-1 rounded-xl border border-slate-100 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setLocalReminderTone("GENTLE")}
-                  className={`py-2 px-1 text-[11px] font-bold rounded-lg transition-all ${
+                  className={`py-2 px-1 text-[12px] font-bold rounded-lg transition-all ${
                     localReminderTone === "GENTLE" 
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-slate-800 dark:text-zinc-100" 
                       : "text-slate-400 dark:text-zinc-500 hover:text-slate-600"
@@ -548,7 +548,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setLocalReminderTone("DIRECT")}
-                  className={`py-2 px-1 text-[11px] font-bold rounded-lg transition-all ${
+                  className={`py-2 px-1 text-[12px] font-bold rounded-lg transition-all ${
                     localReminderTone === "DIRECT" 
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-slate-800 dark:text-zinc-100" 
                       : "text-slate-400 dark:text-zinc-500 hover:text-slate-600"
@@ -559,7 +559,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setLocalReminderTone("PLAYFUL")}
-                  className={`py-2 px-1 text-[11px] font-bold rounded-lg transition-all ${
+                  className={`py-2 px-1 text-[12px] font-bold rounded-lg transition-all ${
                     localReminderTone === "PLAYFUL" 
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-slate-800 dark:text-zinc-100" 
                       : "text-slate-400 dark:text-zinc-500 hover:text-slate-600"
@@ -568,7 +568,7 @@ export default function Settings() {
                   ✨🤍 Playful
                 </button>
               </div>
-              <span className="text-[9px] text-slate-400 italic">
+              <span className="text-[11px] text-slate-400 italic">
                 {localReminderTone === "GENTLE" && 'Preview: "Warm reminder from [Name]: Time for prayer 🌿"'}
                 {localReminderTone === "DIRECT" && 'Preview: "[Name]: Time for prayer 🕌"'}
                 {localReminderTone === "PLAYFUL" && 'Preview: "Hey love! [Name] is checking in: don\'t forget prayer! ✨🤍"'}
@@ -580,14 +580,14 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Clock className="h-4 w-4 text-emerald-500" /> Asr Calculation (Madhhab)
               </label>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500">
                 Determines how Asr prayer start time is calculated for your household.
               </p>
               <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-zinc-900 p-1 rounded-xl border border-slate-100 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setLocalMadhhab("STANDARD")}
-                  className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
+                  className={`py-2 text-[12px] font-bold rounded-lg transition-all ${
                     localMadhhab === "STANDARD" 
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-slate-800 dark:text-zinc-100" 
                       : "text-slate-400 dark:text-zinc-500 hover:text-slate-600"
@@ -598,7 +598,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setLocalMadhhab("HANAFI")}
-                  className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
+                  className={`py-2 text-[12px] font-bold rounded-lg transition-all ${
                     localMadhhab === "HANAFI" 
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-slate-800 dark:text-zinc-100" 
                       : "text-slate-400 dark:text-zinc-500 hover:text-slate-600"
@@ -614,13 +614,13 @@ export default function Settings() {
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                 <Globe className="h-4 w-4 text-blue-500" /> Independent Prayer Locations
               </label>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <p className="text-[11px] text-slate-400 dark:text-zinc-500">
                 Prayer times & reminders are calculated independently for each partner using their local city coordinates and calculation method.
               </p>
 
               {/* Husband Location Selector */}
               <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                   {localHusbandName || "Husband"}'s City
                 </span>
                 <select
@@ -638,7 +638,7 @@ export default function Settings() {
                     <option key={cityName} value={cityName}>{cityName}</option>
                   ))}
                 </select>
-                <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
                   <span>TZ: {localHusbandLocation.timezone}</span>
                   <span>Method: {localHusbandLocation.method}</span>
                 </div>
@@ -646,7 +646,7 @@ export default function Settings() {
 
               {/* Wife Location Selector */}
               <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                   {localWifeName || "Wife"}'s City
                 </span>
                 <select
@@ -658,13 +658,13 @@ export default function Settings() {
                       setLocalWifeTimezone(preset.timezone);
                     }
                   }}
-                  className="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs rounded-xl px-2.5 py-2 font-bold focus:outline-none focus:border-rose-500/50"
+                  className="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs rounded-xl px-2.5 py-2 font-bold focus:outline-none focus:border-brand-500/50"
                 >
                   {Object.keys(CITY_PRESETS).map(cityName => (
                     <option key={cityName} value={cityName}>{cityName}</option>
                   ))}
                 </select>
-                <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
                   <span>TZ: {localWifeLocation.timezone}</span>
                   <span>Method: {localWifeLocation.method}</span>
                 </div>
@@ -679,8 +679,8 @@ export default function Settings() {
           disabled={isSaving || isSaved}
           className={`w-full mt-2 flex items-center justify-center gap-2 font-bold text-sm py-4 rounded-2xl transition-all shadow-lg active:scale-95 ${
             isSaved 
-              ? "bg-emerald-500 text-white shadow-emerald-500/20" 
-              : "bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-zinc-900 shadow-slate-900/20"
+              ? "bg-emerald-500 text-white" 
+              : "bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-zinc-900"
           }`}
         >
           {isSaving ? (
@@ -700,7 +700,7 @@ export default function Settings() {
         <section className="flex flex-col gap-3 mt-4">
           <button 
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-500 font-bold text-sm py-4 rounded-2xl transition-all border border-rose-200 dark:border-rose-500/20"
+            className="w-full flex items-center justify-center gap-2 bg-brand-50 hover:bg-brand-100 text-brand-600 dark:bg-brand-500/10 dark:hover:bg-brand-500/20 dark:text-brand-500 font-bold text-sm py-4 rounded-2xl transition-all border border-brand-200 dark:border-brand-500/20"
           >
             <LogOut className="h-4 w-4" /> Logout of Household
           </button>

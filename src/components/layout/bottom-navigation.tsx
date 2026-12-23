@@ -17,8 +17,8 @@ export default function BottomNavigation() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#FFE2D1]/80 bg-[#FFF8F3]/90 backdrop-blur-xl dark:border-zinc-800/60 dark:bg-zinc-950/90 pt-2 pb-[max(env(safe-area-inset-bottom,18px),18px)] shadow-[0_-4px_25px_rgba(255,140,140,0.06)]">
-      <div className="mx-auto flex max-w-md items-center justify-around px-3">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-surface pb-[max(env(safe-area-inset-bottom,10px),10px)]">
+      <div className="mx-auto flex max-w-md items-center px-2">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -26,19 +26,15 @@ export default function BottomNavigation() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 py-0.5 text-[10px] font-extrabold transition-all active:scale-90",
+                "flex flex-1 flex-col items-center gap-1 border-t-2 pt-2.5 pb-1 text-[11px] transition-colors",
                 isActive
-                  ? "text-rose-500 font-black"
-                  : "text-[#826F66] hover:text-[#44342B] dark:text-zinc-500 dark:hover:text-zinc-300"
+                  ? "border-brand-600 font-bold text-brand-600"
+                  : "border-transparent font-semibold text-muted-ink hover:text-ink"
               )}
             >
-              <div className={cn(
-                "rounded-2xl px-3.5 py-1 transition-all duration-200",
-                isActive ? "bg-rose-500/15 text-rose-600 dark:bg-rose-500/20 scale-105 shadow-2xs" : ""
-              )}>
-                <Icon className={cn("h-5 w-5 transition-transform", isActive ? "stroke-[2.5]" : "stroke-[1.75]")} />
-              </div>
+              <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.25]" : "stroke-[1.75]")} />
               <span className="leading-tight">{item.label}</span>
             </Link>
           );

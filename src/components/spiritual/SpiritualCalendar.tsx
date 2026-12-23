@@ -307,28 +307,28 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
         <div className="glass-panel p-3.5 rounded-3xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent flex flex-col items-center justify-center text-center shadow-sm">
           <div className="flex items-center gap-1 text-amber-500 mb-1">
             <Flame className="h-4 w-4 fill-amber-500" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Current</span>
+            <span className="text-[11px] font-black uppercase tracking-wider">Current</span>
           </div>
           <span className="text-xl font-black text-slate-800 dark:text-zinc-100">{currentStreak}</span>
-          <span className="text-[9px] font-semibold text-slate-400">days streak</span>
+          <span className="text-[11px] font-semibold text-slate-400">days streak</span>
         </div>
 
         <div className="glass-panel p-3.5 rounded-3xl border border-purple-500/20 bg-gradient-to-br from-purple-500/10 to-transparent flex flex-col items-center justify-center text-center shadow-sm">
           <div className="flex items-center gap-1 text-purple-500 mb-1">
             <Trophy className="h-4 w-4" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Best</span>
+            <span className="text-[11px] font-black uppercase tracking-wider">Best</span>
           </div>
           <span className="text-xl font-black text-slate-800 dark:text-zinc-100">{longestStreak}</span>
-          <span className="text-[9px] font-semibold text-slate-400">days record</span>
+          <span className="text-[11px] font-semibold text-slate-400">days record</span>
         </div>
 
         <div className="glass-panel p-3.5 rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-transparent flex flex-col items-center justify-center text-center shadow-sm">
           <div className="flex items-center gap-1 text-emerald-500 mb-1">
             <Sparkles className="h-4 w-4" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Month</span>
+            <span className="text-[11px] font-black uppercase tracking-wider">Month</span>
           </div>
           <span className="text-xl font-black text-slate-800 dark:text-zinc-100">{monthCompletionRate}%</span>
-          <span className="text-[9px] font-semibold text-slate-400">completion</span>
+          <span className="text-[11px] font-semibold text-slate-400">completion</span>
         </div>
       </div>
 
@@ -386,7 +386,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                 setCurrentMonth(now);
                 setSelectedDateStr(format(now, "yyyy-MM-dd"));
               }}
-              className="px-2 py-1 text-[10px] font-bold rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900"
+              className="px-2 py-1 text-[11px] font-bold rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900"
             >
               Today
             </button>
@@ -400,7 +400,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
         </div>
 
         {/* Days of Week Header */}
-        <div className="grid grid-cols-7 text-center text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+        <div className="grid grid-cols-7 text-center text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500">
           <div>Su</div>
           <div>Mo</div>
           <div>Tu</div>
@@ -470,13 +470,13 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                 {inCurrentMonth && (
                   <div className="mt-0.5 flex items-center justify-center">
                     {isExempt ? (
-                      <span className="text-[8px] leading-none">🤍</span>
+                      <span className="text-[10px] leading-none">🤍</span>
                     ) : isFull ? (
-                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-sm" />
                     ) : isPartial ? (
-                      <div className="h-1.5 w-1.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-amber-500 shadow-sm" />
                     ) : isMissed ? (
-                      <div className="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500/50" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-sm" />
                     ) : null}
                   </div>
                 )}
@@ -486,7 +486,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-around pt-2 border-t border-slate-100 dark:border-zinc-800 text-[10px] text-slate-500 dark:text-zinc-400 font-bold">
+        <div className="flex items-center justify-around pt-2 border-t border-slate-100 dark:border-zinc-800 text-[11px] text-slate-500 dark:text-zinc-400 font-bold">
           <div className="flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Complete</span>
@@ -516,40 +516,38 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
               <CalendarIcon className="h-4 w-4 text-emerald-500" />
               Prayer Report
             </h3>
-            <span className="text-[10px] font-semibold text-slate-400">
+            <span className="text-[11px] font-semibold text-slate-400">
               {format(selectedDateObj, "EEEE, MMMM d, yyyy")}
             </span>
           </div>
           <button
             onClick={handleWhatsAppShare}
-            className="flex items-center gap-1.5 text-[11px] font-bold text-[#25D366] bg-[#25D366]/10 hover:bg-[#25D366]/20 px-2.5 py-1.5 rounded-xl border border-[#25D366]/30 transition-all active:scale-95"
+            className="flex items-center gap-1.5 text-[12px] font-bold text-[#0B6B35] bg-[#25D366]/10 hover:bg-[#25D366]/20 px-2.5 py-1.5 rounded-xl border border-[#25D366]/30 transition-all active:scale-95"
           >
             <Share2 className="h-3.5 w-3.5" /> Share
           </button>
         </div>
 
         {/* Table Header */}
-        <div className="grid grid-cols-12 gap-2 py-2 text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
+        <div className="grid grid-cols-12 gap-2 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
           <div className="col-span-4">Prayer</div>
           <div className="col-span-2 flex items-center justify-center gap-1">
-            <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[8px] font-black shrink-0">
+            <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
               {husbandPhoto ? (
                 <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
               ) : (
                 (husbandName || "H").charAt(0).toUpperCase()
               )}
             </div>
-            <span>{husbandPrayerTimes.tzAbbr}</span>
           </div>
           <div className="col-span-2 flex items-center justify-center gap-1">
-            <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[8px] font-black shrink-0">
+            <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
               {wifePhoto ? (
                 <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
               ) : (
                 (wifeName || "W").charAt(0).toUpperCase()
               )}
             </div>
-            <span>{wifePrayerTimes.tzAbbr}</span>
           </div>
           <div className="col-span-4 text-right">Status</div>
         </div>
@@ -578,12 +576,12 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                 <div className="flex items-center gap-1">
                   <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">{displayName}</span>
                   {isDhuhrOnFriday && (
-                    <span className="text-[8px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.5 rounded">
+                    <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.5 rounded">
                       Fri
                     </span>
                   )}
                   {isAsr && madhhab === "HANAFI" && (
-                    <span className="text-[8px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
                       H
                     </span>
                   )}
@@ -606,7 +604,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   {hStatus === "EXEMPT" && <span className="text-xs">🤍</span>}
                   {hStatus === "MISSED" && <XCircle className="h-4 w-4 text-rose-500" />}
                   {!hStatus && <div className="h-4 w-4 rounded-full border border-slate-300 dark:border-zinc-700" />}
-                  <span className="text-[9px] font-semibold text-slate-400 mt-0.5">
+                  <span className="whitespace-nowrap text-[11px] font-semibold text-slate-400 mt-0.5">
                     {hTimeObj?.timeStr || "—"}
                   </span>
                 </button>
@@ -628,7 +626,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   {wStatus === "QADA" && <Clock className="h-4 w-4 text-blue-500" />}
                   {wStatus === "MISSED" && <XCircle className="h-4 w-4 text-rose-500" />}
                   {!wStatus && <div className="h-4 w-4 rounded-full border border-slate-300 dark:border-zinc-700" />}
-                  <span className="text-[9px] font-semibold text-slate-400 mt-0.5">
+                  <span className="whitespace-nowrap text-[11px] font-semibold text-slate-400 mt-0.5">
                     {wTimeObj?.timeStr || "—"}
                   </span>
                 </button>
@@ -637,19 +635,19 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
               {/* Status Pill */}
               <div className="col-span-4 flex justify-end">
                 {bothLogged ? (
-                  <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     Both Done ✅
                   </span>
                 ) : wStatus === "EXEMPT" && (!hStatus || hStatus === "MISSED") ? (
-                  <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                  <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
                     Exempt 🤍
                   </span>
                 ) : partComplete ? (
-                  <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     Partial
                   </span>
                 ) : (
-                  <span className="text-[9px] font-medium text-slate-400">
+                  <span className="text-[11px] font-medium text-slate-400">
                     Pending
                   </span>
                 )}
@@ -665,7 +663,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
           <div className="glass-panel w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-white/20 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500">
                   {loggingPrayer.person === "husband" ? husbandName : wifeName}'s Prayer
                 </span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
@@ -689,7 +687,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   <CheckCircle2 className="h-5 w-5 text-emerald-500" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-emerald-800 dark:text-emerald-200">On Time ✅</span>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Prayed within the prayer window</span>
+                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Prayed within the prayer window</span>
                   </div>
                 </div>
               </button>
@@ -702,7 +700,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   <Clock className="h-5 w-5 text-amber-500" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-amber-800 dark:text-amber-200">Late ⏳</span>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400">Prayed after the ideal prayer window</span>
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400">Prayed after the ideal prayer window</span>
                   </div>
                 </div>
               </button>
@@ -715,7 +713,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   <Clock className="h-5 w-5 text-blue-500" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-blue-800 dark:text-blue-200">Make-up (Qada) 🔄</span>
-                    <span className="text-[10px] text-blue-600 dark:text-blue-400">Made up a missed prayer later</span>
+                    <span className="text-[11px] text-blue-600 dark:text-blue-400">Made up a missed prayer later</span>
                   </div>
                 </div>
               </button>
@@ -728,7 +726,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   <span className="text-base">🤍</span>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-purple-800 dark:text-purple-200">Exempt (رخصة شرعية)</span>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400">Excused (Cycle / Travel) · Streak protected</span>
+                    <span className="text-[11px] text-purple-600 dark:text-purple-400">Excused (Cycle / Travel) · Streak protected</span>
                   </div>
                 </div>
               </button>
@@ -741,7 +739,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
                   <XCircle className="h-5 w-5 text-rose-500" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-rose-800 dark:text-rose-200">Missed ❌</span>
-                    <span className="text-[10px] text-rose-600 dark:text-rose-400">Could not be completed</span>
+                    <span className="text-[11px] text-rose-600 dark:text-rose-400">Could not be completed</span>
                   </div>
                 </div>
               </button>

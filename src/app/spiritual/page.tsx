@@ -219,19 +219,19 @@ export default function SpiritualTracker() {
   const wifeCompleted = currentPrayers.filter(p => (p.wife && p.wife !== "MISSED") || isWifePrayerExempt(todayDateObj)).length;
 
   return (
-    <div className="min-h-screen pb-36 text-[#44342B] dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       <Header />
 
       <main className="mx-auto max-w-md px-4 pt-4 flex flex-col gap-5">
         
         {/* View Switcher: Checklist vs Calendar */}
-        <div className="flex items-center justify-between bg-white/90 dark:bg-zinc-900 p-1.5 rounded-[22px] border border-[#FFE2D1] shadow-2xs">
+        <div className="flex items-center justify-between bg-white/90 dark:bg-zinc-900 p-1.5 rounded-3xl border border-line shadow-2xs">
           <button
             onClick={() => setActiveTab("CHECKLIST")}
             className={`flex-1 py-2.5 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "CHECKLIST"
-                ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-500/20"
-                : "text-[#826F66] dark:text-zinc-400 hover:text-[#44342B]"
+                ? "bg-brand-600 text-white shadow-sm"
+                : "text-muted-ink dark:text-zinc-400 hover:text-ink"
             }`}
           >
             <CheckSquare className="h-4 w-4" /> Daily Checklist
@@ -240,8 +240,8 @@ export default function SpiritualTracker() {
             onClick={() => setActiveTab("CALENDAR")}
             className={`flex-1 py-2.5 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "CALENDAR"
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/20"
-                : "text-[#826F66] dark:text-zinc-400 hover:text-[#44342B]"
+                ? "bg-brand-600 text-white shadow-sm"
+                : "text-muted-ink dark:text-zinc-400 hover:text-ink"
             }`}
           >
             <CalendarIcon className="h-4 w-4" /> Monthly Calendar
@@ -250,10 +250,10 @@ export default function SpiritualTracker() {
 
         {/* Makruh Window Alert Banner */}
         {makruhCheck.isMakruh && (
-          <div className="p-3.5 rounded-[22px] bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-amber-800 dark:text-amber-400 animate-in fade-in">
+          <div className="p-3.5 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-amber-800 dark:text-amber-400 animate-in fade-in">
             <ShieldAlert className="h-5 w-5 shrink-0 text-amber-500" />
             <div className="flex flex-col">
-              <span className="text-[10px] font-black uppercase tracking-wider">Makruh Window Active</span>
+              <span className="text-[11px] font-black uppercase tracking-wider">Makruh Window Active</span>
               <span className="text-xs font-semibold">{makruhCheck.reason}</span>
             </div>
           </div>
@@ -265,69 +265,67 @@ export default function SpiritualTracker() {
         ) : (
           <>
             {/* Timezone Locations & Isha Midnight Summary */}
-            <div className="glass-panel p-4 rounded-[26px] border border-[#FFE2D1] flex items-center justify-between text-[11px] shadow-sm">
+            <div className="glass-panel p-4 rounded-3xl border border-line flex items-center justify-between text-[12px] shadow-sm">
               <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase tracking-wider text-[#826F66]">Him ({husbandLocation?.city || "Dubai"})</span>
-                <span className="font-extrabold text-[#44342B] dark:text-zinc-200">{husbandPrayerTimes.tzAbbr} · {husbandLocation?.timezone}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-muted-ink">Him ({husbandLocation?.city || "Dubai"})</span>
+                <span className="font-extrabold text-ink dark:text-zinc-200">{husbandPrayerTimes.tzAbbr} · {husbandLocation?.timezone}</span>
               </div>
-              <div className="h-6 w-[1px] bg-[#FFE2D1] dark:bg-zinc-800" />
+              <div className="h-6 w-[1px] bg-line dark:bg-zinc-800" />
               <div className="flex flex-col text-right">
-                <span className="text-[9px] font-black uppercase tracking-wider text-[#826F66]">Her ({wifeLocation?.city || "Mumbai"})</span>
-                <span className="font-extrabold text-[#44342B] dark:text-zinc-200">{wifePrayerTimes.tzAbbr} · {wifeLocation?.timezone}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-muted-ink">Her ({wifeLocation?.city || "Mumbai"})</span>
+                <span className="font-extrabold text-ink dark:text-zinc-200">{wifePrayerTimes.tzAbbr} · {wifeLocation?.timezone}</span>
               </div>
             </div>
 
             {/* WhatsApp Share Button */}
             <button
               onClick={handleWhatsAppShare}
-              className="w-full flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366] font-black py-3.5 rounded-[22px] border border-[#25D366]/30 transition-all active:scale-95 text-xs shadow-2xs"
+              className="w-full flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#0B6B35] font-black py-3.5 rounded-3xl border border-[#25D366]/30 transition-all active:scale-95 text-xs shadow-2xs"
             >
               <Share2 className="h-4 w-4" /> Share Update via WhatsApp
             </button>
 
             {/* Daily Checklist Table */}
-            <section className="glass-panel rounded-[28px] p-5 shadow-sm border border-[#FFE2D1] flex flex-col gap-3">
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#FFE2D1]/70 dark:border-zinc-800 px-1">
+            <section className="glass-panel rounded-3xl p-5 shadow-sm border border-line flex flex-col gap-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-line/70 dark:border-zinc-800 px-1">
                 <div className="flex flex-col">
-                  <h3 className="text-xs font-black text-[#44342B] dark:text-zinc-100">
-                    <span className="highlight-pink font-black">Daily Checklist</span>
+                  <h3 className="text-xs font-black text-ink dark:text-zinc-100">
+                    <span className="font-black">Daily Checklist</span>
                   </h3>
-                  <span className="text-[10px] font-bold text-[#826F66]">Today · {format(todayDateObj, "EEEE, MMMM d, yyyy")}</span>
+                  <span className="text-[11px] font-bold text-muted-ink">Today · {format(todayDateObj, "EEEE, MMMM d, yyyy")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {madhhab === "HANAFI" && (
-                    <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-200">
+                    <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-200">
                       Hanafi Asr
                     </span>
                   )}
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 flex items-center gap-1">
                     <History className="h-3 w-3" /> Auto-resets
                   </span>
                 </div>
               </div>
 
               {/* Table Header */}
-              <div className="grid grid-cols-12 gap-2 py-2 text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
+              <div className="grid grid-cols-12 gap-2 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
                 <div className="col-span-4">Prayer</div>
                 <div className="col-span-2 flex items-center justify-center gap-1">
-                  <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[8px] font-black shrink-0">
+                  <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
                       (husbandName || "H").charAt(0).toUpperCase()
                     )}
                   </div>
-                  <span>{husbandPrayerTimes.tzAbbr}</span>
                 </div>
                 <div className="col-span-2 flex items-center justify-center gap-1">
-                  <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[8px] font-black shrink-0">
+                  <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
                       (wifeName || "W").charAt(0).toUpperCase()
                     )}
                   </div>
-                  <span>{wifePrayerTimes.tzAbbr}</span>
                 </div>
                 <div className="col-span-4 text-right">Status</div>
               </div>
@@ -359,12 +357,12 @@ export default function SpiritualTracker() {
                         <div className="flex items-center gap-1">
                           <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">{displayName}</span>
                           {isDhuhrOnFriday && (
-                            <span className="text-[8px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.5 rounded">
+                            <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.5 rounded">
                               Fri
                             </span>
                           )}
                           {isAsr && madhhab === "HANAFI" && (
-                            <span className="text-[8px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
+                            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
                               H
                             </span>
                           )}
@@ -389,11 +387,11 @@ export default function SpiritualTracker() {
                       <button 
                         onClick={() => handleLogClick(prayer.id, prayer.name, "husband", prayer.husband)}
                         className={`h-7 w-7 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                          hStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-emerald-500/20 shadow-sm" :
-                          hStatus === "LATE" ? "bg-amber-500 text-white shadow-amber-500/20 shadow-sm" :
-                          hStatus === "QADA" ? "bg-purple-500 text-white shadow-purple-500/20 shadow-sm" :
-                          hStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-blue-500/20 shadow-sm" :
-                          hStatus === "MISSED" ? "bg-rose-500 text-white shadow-rose-500/20 shadow-sm" :
+                          hStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-sm" :
+                          hStatus === "LATE" ? "bg-amber-500 text-white shadow-sm" :
+                          hStatus === "QADA" ? "bg-purple-500 text-white shadow-sm" :
+                          hStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-sm" :
+                          hStatus === "MISSED" ? "bg-rose-500 text-white shadow-sm" :
                           "bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-300 dark:text-zinc-600"
                         }`}
                       >
@@ -404,7 +402,7 @@ export default function SpiritualTracker() {
                          hStatus === "MISSED" ? <X className="h-4 w-4" /> :
                          <div className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-700" />}
                       </button>
-                      <span className="text-[8px] font-semibold text-slate-400 dark:text-zinc-500 mt-0.5">
+                      <span className="whitespace-nowrap text-[10px] font-semibold text-slate-400 dark:text-zinc-500 mt-0.5">
                         {hTimeObj?.timeStr || prayer.time}
                       </span>
                     </div>
@@ -416,18 +414,18 @@ export default function SpiritualTracker() {
                           <div className="h-7 w-7 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
                             <Heart className="h-3.5 w-3.5 fill-blue-500" />
                           </div>
-                          <span className="text-[8px] font-bold text-blue-500 mt-0.5">Exempt</span>
+                          <span className="text-[10px] font-bold text-blue-500 mt-0.5">Exempt</span>
                         </div>
                       ) : (
                         <>
                           <button 
                             onClick={() => handleLogClick(prayer.id, prayer.name, "wife", prayer.wife)}
                             className={`h-7 w-7 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                              wStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-emerald-500/20 shadow-sm" :
-                              wStatus === "LATE" ? "bg-amber-500 text-white shadow-amber-500/20 shadow-sm" :
-                              wStatus === "QADA" ? "bg-purple-500 text-white shadow-purple-500/20 shadow-sm" :
-                              wStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-blue-500/20 shadow-sm" :
-                              wStatus === "MISSED" ? "bg-rose-500 text-white shadow-rose-500/20 shadow-sm" :
+                              wStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-sm" :
+                              wStatus === "LATE" ? "bg-amber-500 text-white shadow-sm" :
+                              wStatus === "QADA" ? "bg-purple-500 text-white shadow-sm" :
+                              wStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-sm" :
+                              wStatus === "MISSED" ? "bg-rose-500 text-white shadow-sm" :
                               "bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-300 dark:text-zinc-600"
                             }`}
                           >
@@ -438,7 +436,7 @@ export default function SpiritualTracker() {
                              wStatus === "MISSED" ? <X className="h-4 w-4" /> :
                              <div className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-700" />}
                           </button>
-                          <span className="text-[8px] font-semibold text-slate-400 dark:text-zinc-500 mt-0.5">
+                          <span className="whitespace-nowrap text-[10px] font-semibold text-slate-400 dark:text-zinc-500 mt-0.5">
                             {wTimeObj?.timeStr || prayer.time}
                           </span>
                         </>
@@ -448,19 +446,19 @@ export default function SpiritualTracker() {
                     {/* Status Pill */}
                     <div className="col-span-4 flex justify-end">
                       {isWifeExempt ? (
-                        <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
                           Resting (Exempt) 🌸
                         </span>
                       ) : bothLogged ? (
-                        <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                           Both Logged 🤍
                         </span>
                       ) : partComplete ? (
-                        <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
                           Part Complete
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400">
+                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400">
                           Pending
                         </span>
                       )}
@@ -480,7 +478,7 @@ export default function SpiritualTracker() {
           <div className="glass-panel w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-white/20 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Log Prayer</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Log Prayer</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
                   {loggingPrayer.name} for {loggingPrayer.person === "husband" ? husbandName : wifeName}
                 </h3>
@@ -506,7 +504,7 @@ export default function SpiritualTracker() {
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   <div className="flex flex-col text-left">
                     <span>On Time (في وقته)</span>
-                    <span className="text-[10px] font-normal opacity-80">Performed inside the standard prayer window</span>
+                    <span className="text-[11px] font-normal opacity-80">Performed inside the standard prayer window</span>
                   </div>
                 </div>
               </button>
@@ -519,7 +517,7 @@ export default function SpiritualTracker() {
                   <Clock className="h-4 w-4 text-amber-600" />
                   <div className="flex flex-col text-left">
                     <span>Logged Late (تأخير)</span>
-                    <span className="text-[10px] font-normal opacity-80">Delayed near cutoff but before window expired</span>
+                    <span className="text-[11px] font-normal opacity-80">Delayed near cutoff but before window expired</span>
                   </div>
                 </div>
               </button>
@@ -532,7 +530,7 @@ export default function SpiritualTracker() {
                   <Sparkles className="h-4 w-4 text-purple-600" />
                   <div className="flex flex-col text-left">
                     <span>Make-up Prayer (قضاء)</span>
-                    <span className="text-[10px] font-normal opacity-80">Prayed as make-up after the window passed</span>
+                    <span className="text-[11px] font-normal opacity-80">Prayed as make-up after the window passed</span>
                   </div>
                 </div>
               </button>
@@ -546,7 +544,7 @@ export default function SpiritualTracker() {
                     <Heart className="h-4 w-4 text-blue-600" />
                     <div className="flex flex-col text-left">
                       <span>Exempt (رخصة شرعية)</span>
-                      <span className="text-[10px] font-normal opacity-80">Menstruation exemption (does not break streak)</span>
+                      <span className="text-[11px] font-normal opacity-80">Menstruation exemption (does not break streak)</span>
                     </div>
                   </div>
                 </button>
@@ -557,10 +555,10 @@ export default function SpiritualTracker() {
                 className="w-full flex items-center justify-between p-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold text-xs border border-rose-500/30 transition-all active:scale-98"
               >
                 <div className="flex items-center gap-2.5">
-                  <X className="h-4 w-4 text-rose-600" />
+                  <X className="h-4 w-4 text-brand-600" />
                   <div className="flex flex-col text-left">
                     <span>Missed (فائتة)</span>
-                    <span className="text-[10px] font-normal opacity-80">Missed without excuse</span>
+                    <span className="text-[11px] font-normal opacity-80">Missed without excuse</span>
                   </div>
                 </div>
               </button>

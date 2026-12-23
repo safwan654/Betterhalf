@@ -85,7 +85,7 @@ export default function EntryAnimation() {
       >
         {/* Partner DP & Badge */}
         <div className="relative">
-          <div className="h-16 w-16 rounded-full overflow-hidden border-3 border-rose-500 shadow-lg shadow-rose-500/30 flex items-center justify-center text-2xl font-black bg-rose-500 text-white">
+          <div className="h-16 w-16 rounded-full overflow-hidden border-3 border-rose-500 shadow-lg flex items-center justify-center text-2xl font-black bg-rose-500 text-white">
             {partnerPhoto ? (
               <img src={partnerPhoto} alt={partnerName} className="h-full w-full object-cover" />
             ) : (
@@ -104,7 +104,7 @@ export default function EntryAnimation() {
 
         {/* Title & Sweet Message */}
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-black uppercase tracking-wider text-rose-500 flex items-center justify-center gap-1">
+          <span className="text-[11px] font-black uppercase tracking-wider text-rose-500 flex items-center justify-center gap-1">
             <Sparkles className="h-3 w-3" /> {isHug ? "Warm Hug Received" : "Sweet Kiss Received"}
           </span>
           <h3 className="text-lg font-black text-slate-800 dark:text-zinc-100">
@@ -118,7 +118,7 @@ export default function EntryAnimation() {
         {/* Return the love button */}
         <button
           onClick={handleReturnLove}
-          className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-black text-xs shadow-md shadow-rose-500/25 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-2xl bg-brand-600 text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
         >
           <Heart className="h-3.5 w-3.5 fill-white" />
           {isHug ? "Blow a Kiss Back 😘" : "Send a Hug Back 🤗"}

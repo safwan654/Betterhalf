@@ -82,19 +82,19 @@ export default function NotificationAlert() {
       }`}
     >
       <div className={`text-white rounded-2xl p-4 shadow-xl flex items-center gap-4 max-w-sm w-full border ${
-        alertContent.type === "TASK_ALERT" ? "bg-amber-500 shadow-amber-500/20 border-amber-400" :
-        alertContent.type === "PRAYER_ALERT" ? "bg-amber-500 shadow-amber-500/20 border-amber-400" :
-        alertContent.type === "PRAYER_COMPLETE" ? "bg-emerald-600 shadow-emerald-600/20 border-emerald-500" :
-        alertContent.type === "PRAYER_CELEBRATION" ? "bg-gradient-to-r from-emerald-600 to-teal-600 shadow-emerald-500/30 border-emerald-400" :
-        alertContent.type === "CARE_NOTE" || alertContent.type === "PERIOD_START" ? "bg-gradient-to-r from-rose-500 to-pink-600 shadow-rose-500/30 border-rose-400" :
-        alertContent.type === "PERIOD_END" ? "bg-gradient-to-r from-emerald-600 to-teal-600 shadow-emerald-500/30 border-emerald-400" :
-        "bg-rose-500 shadow-rose-500/20 border-rose-400"
+        alertContent.type === "TASK_ALERT" ? "bg-amber-500 border-amber-400" :
+        alertContent.type === "PRAYER_ALERT" ? "bg-amber-500 border-amber-400" :
+        alertContent.type === "PRAYER_COMPLETE" ? "bg-emerald-600 border-emerald-500" :
+        alertContent.type === "PRAYER_CELEBRATION" ? "bg-brand-600 border-emerald-400" :
+        alertContent.type === "CARE_NOTE" || alertContent.type === "PERIOD_START" ? "bg-brand-600 border-rose-400" :
+        alertContent.type === "PERIOD_END" ? "bg-brand-600 border-emerald-400" :
+        "bg-rose-500 border-rose-400"
       }`}>
         <div className="bg-white/20 p-2 rounded-full">
           {alertContent.icon}
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] uppercase tracking-wider font-extrabold opacity-90">
+          <span className="text-[11px] uppercase tracking-wider font-extrabold opacity-90">
             {alertContent.title}
           </span>
           <span className="font-bold text-sm line-clamp-1">{alertContent.subtitle}</span>

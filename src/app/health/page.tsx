@@ -164,7 +164,7 @@ export default function HealthPage() {
   const wifeProteinPercent = Math.min(100, Math.round((nutrition.wife.protein / nutrition.wife.proteinGoal) * 100));
 
   return (
-    <div className="min-h-screen pb-36 text-[#44342B] dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       <Header />
       
       <main className="mx-auto max-w-md px-4 pt-4 flex flex-col gap-5">
@@ -172,15 +172,15 @@ export default function HealthPage() {
         {/* Title Header */}
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase tracking-wider text-rose-500">
+            <span className="text-[11px] font-black uppercase tracking-wider text-brand-500">
               Wellness &amp; Vitality
             </span>
-            <h2 className="text-lg font-black text-[#44342B] dark:text-zinc-100 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-rose-500" />
-              <span className="highlight-pink font-black">Health &amp; Fitness Hub</span>
+            <h2 className="text-lg font-black text-ink dark:text-zinc-100 flex items-center gap-2">
+              <Activity className="h-5 w-5 text-brand-500" />
+              <span className="font-black">Health &amp; Fitness Hub</span>
             </h2>
           </div>
-          <span className="text-xs font-extrabold text-[#826F66]">
+          <span className="text-xs font-extrabold text-muted-ink">
             {format(parseISO(globalSelectedDate), "MMM d, yyyy")}
           </span>
         </div>
@@ -189,21 +189,21 @@ export default function HealthPage() {
         <CycleTracker />
 
         {/* 2. Daily Protein & Nutrition Targets */}
-        <section className="glass-panel p-5 rounded-[28px] border border-[#FFE2D1] flex flex-col gap-4 shadow-sm">
+        <section className="glass-panel p-5 rounded-3xl border border-line flex flex-col gap-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black flex items-center gap-2 text-[#44342B] dark:text-zinc-100">
+            <h3 className="text-xs font-black flex items-center gap-2 text-ink dark:text-zinc-100">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              <span className="highlight-yellow font-black">Daily Protein</span> Targets
+              <span className="font-black">Daily Protein</span> Targets
             </h3>
-            <span className="text-[10px] font-bold text-[#826F66]">Goal Tracking</span>
+            <span className="text-[11px] font-bold text-muted-ink">Goal Tracking</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             {/* Husband Protein */}
-            <div className="flex flex-col p-3.5 rounded-2xl bg-[#FFF9F4] dark:bg-zinc-900 border border-[#FFE2D1] gap-2 shadow-2xs">
+            <div className="flex flex-col p-3.5 rounded-2xl bg-sunk dark:bg-zinc-900 border border-line gap-2 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0 border border-white dark:border-zinc-700">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
@@ -212,7 +212,7 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-100 truncate">{husbandName}</span>
                 </div>
-                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+                <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
                   {husbandProteinPercent}%
                 </span>
               </div>
@@ -220,9 +220,9 @@ export default function HealthPage() {
               <div className="flex items-baseline justify-between pt-0.5">
                 <div className="flex items-baseline gap-1">
                   <span className="text-base font-black text-amber-600 dark:text-amber-400">{nutrition.husband.protein}g</span>
-                  <span className="text-[11px] font-bold text-slate-400">/ {nutrition.husband.proteinGoal}g</span>
+                  <span className="text-[12px] font-bold text-slate-400">/ {nutrition.husband.proteinGoal}g</span>
                 </div>
-                <span className="text-[9px] font-semibold text-slate-400">
+                <span className="text-[11px] font-semibold text-slate-400">
                   {Math.max(0, nutrition.husband.proteinGoal - nutrition.husband.protein)}g left
                 </span>
               </div>
@@ -239,7 +239,7 @@ export default function HealthPage() {
             <div className="flex flex-col p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 gap-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0 border border-white dark:border-zinc-700">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
@@ -248,7 +248,7 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-100 truncate">{wifeName}</span>
                 </div>
-                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
+                <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
                   {wifeProteinPercent}%
                 </span>
               </div>
@@ -256,9 +256,9 @@ export default function HealthPage() {
               <div className="flex items-baseline justify-between pt-0.5">
                 <div className="flex items-baseline gap-1">
                   <span className="text-base font-black text-rose-600 dark:text-rose-400">{nutrition.wife.protein}g</span>
-                  <span className="text-[11px] font-bold text-slate-400">/ {nutrition.wife.proteinGoal}g</span>
+                  <span className="text-[12px] font-bold text-slate-400">/ {nutrition.wife.proteinGoal}g</span>
                 </div>
-                <span className="text-[9px] font-semibold text-slate-400">
+                <span className="text-[11px] font-semibold text-slate-400">
                   {Math.max(0, nutrition.wife.proteinGoal - nutrition.wife.protein)}g left
                 </span>
               </div>
@@ -287,7 +287,7 @@ export default function HealthPage() {
               value={proteinInput}
               onChange={(e) => setProteinInput(e.target.value)}
               placeholder="Add protein (g)"
-              className="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none"
+              className="flex-1 min-w-0 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none"
             />
             <button
               type="submit"
@@ -305,7 +305,7 @@ export default function HealthPage() {
             <h3 className="text-sm font-extrabold flex items-center gap-2 text-slate-800 dark:text-zinc-100">
               <Dumbbell className="h-4 w-4 text-emerald-500" /> Workouts & Activity
             </h3>
-            <span className="text-[10px] font-bold text-slate-400">{workouts.length} logged today</span>
+            <span className="text-[11px] font-bold text-slate-400">{workouts.length} logged today</span>
           </div>
 
           {/* Add Workout Form */}
@@ -353,7 +353,7 @@ export default function HealthPage() {
               <button
                 type="submit"
                 disabled={!newDuration}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-1"
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" /> Log
               </button>
@@ -374,9 +374,9 @@ export default function HealthPage() {
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-slate-800 dark:text-zinc-100">{w.activity}</span>
-                        <span className="text-[10px] font-semibold text-slate-400">· {w.duration} mins</span>
+                        <span className="text-[11px] font-semibold text-slate-400">· {w.duration} mins</span>
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-400">
                         {w.spender === "Husband" ? husbandName : wifeName} {w.notes && `(${w.notes})`}
                       </span>
                     </div>
@@ -397,9 +397,9 @@ export default function HealthPage() {
         <section className="glass-panel p-5 rounded-3xl border border-slate-100/60 dark:border-zinc-850 flex flex-col gap-4 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-extrabold flex items-center gap-2 text-slate-800 dark:text-zinc-100">
-              <HeartPulse className="h-4 w-4 text-rose-500" /> Medical & Health Profiles
+              <HeartPulse className="h-4 w-4 text-brand-500" /> Medical & Health Profiles
             </h3>
-            <span className="text-[10px] font-bold text-slate-400">Vitals</span>
+            <span className="text-[11px] font-bold text-slate-400">Vitals</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -410,7 +410,7 @@ export default function HealthPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[11px] font-black shrink-0">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
@@ -419,14 +419,14 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-200">{husbandName}</span>
                 </div>
-                <span className="text-[9px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">Edit</span>
+                <span className="text-[11px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">Edit</span>
               </div>
-              <div className="flex flex-col text-[11px] text-slate-500 dark:text-zinc-400 gap-0.5 pt-1">
+              <div className="flex flex-col text-[12px] text-slate-500 dark:text-zinc-400 gap-0.5 pt-1">
                 <span>Height: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.husband?.height || "—"}</strong></span>
                 <span>Weight: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.husband?.weight || "—"}</strong></span>
                 <span>Blood: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.husband?.bloodType || "—"}</strong></span>
                 {healthProfiles.husband?.allergies && (
-                  <span className="text-rose-500 text-[10px] truncate">Allergy: {healthProfiles.husband.allergies}</span>
+                  <span className="text-brand-500 text-[11px] truncate">Allergy: {healthProfiles.husband.allergies}</span>
                 )}
               </div>
             </div>
@@ -438,7 +438,7 @@ export default function HealthPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[11px] font-black shrink-0">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
@@ -447,14 +447,14 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-200">{wifeName}</span>
                 </div>
-                <span className="text-[9px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded">Edit</span>
+                <span className="text-[11px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded">Edit</span>
               </div>
-              <div className="flex flex-col text-[11px] text-slate-500 dark:text-zinc-400 gap-0.5 pt-1">
+              <div className="flex flex-col text-[12px] text-slate-500 dark:text-zinc-400 gap-0.5 pt-1">
                 <span>Height: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.wife?.height || "—"}</strong></span>
                 <span>Weight: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.wife?.weight || "—"}</strong></span>
                 <span>Blood: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.wife?.bloodType || "—"}</strong></span>
                 {healthProfiles.wife?.allergies && (
-                  <span className="text-rose-500 text-[10px] truncate">Allergy: {healthProfiles.wife.allergies}</span>
+                  <span className="text-rose-500 text-[11px] truncate">Allergy: {healthProfiles.wife.allergies}</span>
                 )}
               </div>
             </div>
@@ -467,7 +467,7 @@ export default function HealthPage() {
             <h3 className="text-sm font-extrabold flex items-center gap-2 text-slate-800 dark:text-zinc-100">
               <Stethoscope className="h-4 w-4 text-blue-500" /> Doctor Visits & Appointments
             </h3>
-            <span className="text-[10px] font-bold text-slate-400">{doctorVisits.length} recorded</span>
+            <span className="text-[11px] font-bold text-slate-400">{doctorVisits.length} recorded</span>
           </div>
 
           {/* Add Visit Form */}
@@ -506,7 +506,7 @@ export default function HealthPage() {
               <button
                 type="submit"
                 disabled={!newDocName || !newDocReason}
-                className="px-4 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 text-white font-bold text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1"
+                className="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
@@ -523,12 +523,12 @@ export default function HealthPage() {
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-800 dark:text-zinc-100">{v.doctorName}</span>
-                      <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">
                         {v.patient === "Husband" ? husbandName : wifeName}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-600 dark:text-zinc-300 mt-0.5">{v.reason}</span>
-                    <span className="text-[9px] text-slate-400">{v.date} {v.notes && `· ${v.notes}`}</span>
+                    <span className="text-[12px] text-slate-600 dark:text-zinc-300 mt-0.5">{v.reason}</span>
+                    <span className="text-[11px] text-slate-400">{v.date} {v.notes && `· ${v.notes}`}</span>
                   </div>
                   <button
                     onClick={() => deleteDoctorVisit(v.id)}
@@ -550,7 +550,7 @@ export default function HealthPage() {
           <div className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 w-full max-w-sm max-h-[85vh] overflow-y-auto my-auto rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="sticky -top-5 bg-white dark:bg-zinc-900 pt-1 pb-3 z-10 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 -mx-1 px-1">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500">Edit Vitals</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">Edit Vitals</span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">
                   {healthEditPerson === "husband" ? husbandName : wifeName}'s Profile
                 </h3>
@@ -566,7 +566,7 @@ export default function HealthPage() {
             <form onSubmit={saveHealthProfile} className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Height</label>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Height</label>
                   <input
                     type="text"
                     value={healthEditForm.height}
@@ -576,7 +576,7 @@ export default function HealthPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Weight</label>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Weight</label>
                   <input
                     type="text"
                     value={healthEditForm.weight}
@@ -589,7 +589,7 @@ export default function HealthPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Blood Type</label>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Blood Type</label>
                   <input
                     type="text"
                     value={healthEditForm.bloodType}
@@ -599,7 +599,7 @@ export default function HealthPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Allergies</label>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Allergies</label>
                   <input
                     type="text"
                     value={healthEditForm.allergies}
@@ -611,7 +611,7 @@ export default function HealthPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Medical Notes</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase">Medical Notes</label>
                 <textarea
                   value={healthEditForm.notes}
                   onChange={(e) => setHealthEditForm({ ...healthEditForm, notes: e.target.value })}
@@ -631,7 +631,7 @@ export default function HealthPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-all"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-brand-500 hover:bg-brand-600 text-white shadow-md transition-all"
                 >
                   Save Profile
                 </button>

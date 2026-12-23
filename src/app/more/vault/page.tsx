@@ -48,35 +48,35 @@ export default function VaultPage() {
   );
 
   return (
-    <div className="min-h-screen pb-36 text-[#44342B] dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       <Header />
       
       <main className="mx-auto max-w-md px-4 pt-4 flex flex-col gap-5">
         
         {/* Back Link */}
         <div className="flex items-center gap-2">
-          <Link href="/more" className="p-1.5 hover:bg-rose-50 rounded-xl text-[#826F66] transition-colors">
+          <Link href="/more" className="p-1.5 hover:bg-brand-50 rounded-xl text-muted-ink transition-colors">
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <span className="text-sm font-black text-[#44342B] dark:text-zinc-100">
-            <span className="highlight-pink font-black">Secure Vault</span> Physical Index
+          <span className="text-sm font-black text-ink dark:text-zinc-100">
+            <span className="font-black">Secure Vault</span> Physical Index
           </span>
         </div>
 
         {/* Info Box */}
-        <section className="bg-[#FFF9F4] dark:bg-zinc-900/60 p-4.5 rounded-[26px] border border-[#FFE2D1] flex gap-3 shadow-2xs">
-          <Key className="h-5 w-5 text-rose-500 flex-shrink-0 mt-0.5" />
+        <section className="bg-sunk dark:bg-zinc-900/60 p-4.5 rounded-3xl border border-line flex gap-3 shadow-2xs">
+          <Key className="h-5 w-5 text-brand-500 flex-shrink-0 mt-0.5" />
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] font-black uppercase text-[#826F66] tracking-wider">Privacy &amp; Security</span>
-            <p className="text-[11px] text-[#826F66] dark:text-zinc-400 font-semibold leading-relaxed">
+            <span className="text-[11px] font-black uppercase text-muted-ink tracking-wider">Privacy &amp; Security</span>
+            <p className="text-[12px] text-muted-ink dark:text-zinc-400 font-semibold leading-relaxed">
               This index references physical cabinet locations of key documents in your home. No physical scans are uploaded to cloud servers.
             </p>
           </div>
         </section>
 
         {/* Add Record Form */}
-        <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5">
-          <h3 className="text-[10px] font-black uppercase tracking-wider text-[#826F66]">
+        <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5">
+          <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-ink">
             Index New Document
           </h3>
           <form onSubmit={handleAddDocument} className="flex flex-col gap-3">
@@ -85,7 +85,7 @@ export default function VaultPage() {
               placeholder="Document Name (e.g. Marriage Certificate, Passports)"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="text-xs font-bold px-3.5 py-2.5 bg-[#FFF9F4] dark:bg-zinc-900 border border-[#FFE2D1] dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-rose-400 text-[#44342B]"
+              className="text-xs font-bold px-3.5 py-2.5 bg-sunk dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-brand-400 text-ink"
             />
             <div className="flex gap-2">
               <input
@@ -93,14 +93,14 @@ export default function VaultPage() {
                 placeholder="Physical Location (e.g. Master Bedroom Safe #2)"
                 value={newLocation}
                 onChange={(e) => setNewLocation(e.target.value)}
-                className="flex-[2] text-xs font-bold px-3.5 py-2.5 bg-[#FFF9F4] dark:bg-zinc-900 border border-[#FFE2D1] dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-rose-400 text-[#44342B]"
+                className="flex-[2] text-xs font-bold px-3.5 py-2.5 bg-sunk dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-brand-400 text-ink"
               />
               <input
                 type="text"
                 placeholder="Ref No."
                 value={newRef}
                 onChange={(e) => setNewRef(e.target.value)}
-                className="flex-1 text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-500"
+                className="flex-1 text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
             <input
@@ -108,11 +108,11 @@ export default function VaultPage() {
               placeholder="Additional notes..."
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
-              className="text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-500"
+              className="text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-gradient-to-tr from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-rose-500/10"
+              className="w-full py-2.5 bg-brand-600 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="h-4 w-4" /> Index Document
             </button>
@@ -127,7 +127,7 @@ export default function VaultPage() {
             placeholder="Search index..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full text-xs font-medium pl-10 pr-4 py-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-500 shadow-sm"
+            className="w-full text-xs font-medium pl-10 pr-4 py-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 shadow-sm"
           />
         </div>
 
@@ -155,7 +155,7 @@ export default function VaultPage() {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="flex flex-col gap-1 border-t border-slate-50 dark:border-zinc-850 pt-2 text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+                  <div className="flex flex-col gap-1 border-t border-slate-50 dark:border-zinc-850 pt-2 text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
                     <div>Location: <span className="font-extrabold text-slate-800 dark:text-zinc-250 italic">{doc.location}</span></div>
                     <div>Ref No: <span className="font-extrabold text-slate-700 dark:text-zinc-300">{doc.reference}</span></div>
                     {doc.notes && <div>Notes: <span className="font-medium text-slate-400 dark:text-zinc-500">{doc.notes}</span></div>}

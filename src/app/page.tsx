@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment } from "react";
 import { useGlobal, initialPrayers, Task } from "@/context/GlobalContext";
 import Header from "@/components/layout/header";
 import BottomNavigation from "@/components/layout/bottom-navigation";
@@ -17,6 +17,7 @@ import {
   Wallet, 
   Clock, 
   Check, 
+  X, 
   Flame, 
   Gamepad2, 
   CalendarClock,
@@ -71,7 +72,7 @@ export default function Dashboard() {
   const totalLiquid = liquidBalances.husband + liquidBalances.wife;
 
   return (
-    <div className="min-h-screen pb-36 text-[#44342B] dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       <Header />
       
       <main className="mx-auto max-w-md px-4 pt-4 pb-12 flex flex-col gap-5">
@@ -93,23 +94,23 @@ export default function Dashboard() {
           const isSpicy = todayEntry?.wife?.mood === "SPICY" || todayEntry?.husband?.mood === "SPICY";
 
           return (
-            <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5 transition-all hover:border-rose-300">
+            <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5 transition-all hover:border-brand-300">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-xl bg-rose-500/10 text-rose-500">
+                  <div className="p-1.5 rounded-xl bg-brand-500/10 text-brand-600">
                     <BookHeart className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-xs font-black text-[#44342B]">
-                      <span className="highlight-pink font-black">Shared Journal</span> Just for Two
+                    <h3 className="text-xs font-black text-ink">
+                      <span className="font-black">Shared Journal</span>
                     </h3>
-                    <p className="text-[10px] font-bold text-[#826F66]">Today&apos;s Moods &amp; Private Diary 🍒</p>
+                    <p className="text-[11px] font-bold text-muted-ink">Today&apos;s Moods &amp; Private Diary 🍒</p>
                   </div>
                 </div>
 
                 <Link
                   href="/journal"
-                  className="text-[10px] font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-full border border-rose-200/60 transition-colors flex items-center gap-1 shadow-2xs"
+                  className="text-[11px] font-extrabold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200/60 transition-colors flex items-center gap-1 shadow-2xs"
                 >
                   <span>Calendar</span>
                   <ChevronRight className="h-3 w-3" />
@@ -117,14 +118,14 @@ export default function Dashboard() {
               </div>
 
               {/* Mood Avatars & Status Banner */}
-              <div className="flex items-center justify-between rounded-2xl bg-[#FFF9F4] p-3.5 border border-[#FFE2D1]">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between rounded-2xl bg-sunk p-3.5 border border-line">
+                <div className="flex items-center gap-1.5">
                   {/* Wife Avatar Pill */}
-                  <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-rose-100 shadow-2xs">
+                  <div className="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-xl border border-rose-100 shadow-2xs">
                     <span className="text-base">{wifeMood?.emoji || "👧"}</span>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-rose-700">{wifeName}</span>
-                      <span className="text-[8px] font-bold text-[#826F66]">{wifeMood ? wifeMood.label.split(" ")[0] : "Thinking..."}</span>
+                      <span className="text-[11px] font-black text-rose-700">{wifeName}</span>
+                      <span className="text-[10px] font-bold text-muted-ink">{wifeMood ? wifeMood.label.split(" ")[0] : "Thinking..."}</span>
                     </div>
                   </div>
 
@@ -132,25 +133,25 @@ export default function Dashboard() {
                   <span className="text-xs">{isSpicy ? "🔥" : "🤍"}</span>
 
                   {/* Husband Avatar Pill */}
-                  <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-amber-100 shadow-2xs">
+                  <div className="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-xl border border-amber-100 shadow-2xs">
                     <span className="text-base">{husbandMood?.emoji || "👦"}</span>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-amber-700">{husbandName}</span>
-                      <span className="text-[8px] font-bold text-[#826F66]">{husbandMood ? husbandMood.label.split(" ")[0] : "Thinking..."}</span>
+                      <span className="text-[11px] font-black text-amber-700">{husbandName}</span>
+                      <span className="text-[10px] font-bold text-muted-ink">{husbandMood ? husbandMood.label.split(" ")[0] : "Thinking..."}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Status Pill */}
                 <div className="flex flex-col items-end">
-                  <span className={`text-[9px] font-black px-2.5 py-1 rounded-full border shadow-2xs ${
+                  <span className={`whitespace-nowrap text-[11px] font-black px-2.5 py-1 rounded-full border shadow-2xs ${
                     bothWrote
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : (hasWife || hasHusband)
                       ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : "bg-rose-50 text-rose-600 border-rose-200"
+                      : "bg-brand-50 text-brand-600 border-brand-200"
                   }`}>
-                    {bothWrote ? "Unlocked ✨" : (hasWife || hasHusband) ? "1 Waiting 🔒" : "Write Today ✍️"}
+                    {bothWrote ? "Unlocked" : (hasWife || hasHusband) ? "1 Waiting 🔒" : "Write"}
                   </span>
                 </div>
               </div>
@@ -159,7 +160,7 @@ export default function Dashboard() {
         })()}
 
         {/* 3. Weekly Timeline */}
-        <section className="glass-panel rounded-[28px] p-5 shadow-sm border border-[#FFE2D1]">
+        <section className="glass-panel rounded-3xl p-5 shadow-sm border border-line">
           <WeeklyTimeline />
         </section>
 
@@ -169,90 +170,68 @@ export default function Dashboard() {
         )}
 
         {/* 5. Spiritual & Prayer Rhythm Card */}
-        <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5">
+        <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-rose-500/10 text-rose-500">
+              <div className="p-1.5 rounded-xl bg-brand-500/10 text-brand-500">
                 <Sparkles className="h-4 w-4" />
               </div>
-              <h3 className="text-xs font-black text-[#44342B] dark:text-zinc-200">
-                <span className="highlight-pink font-black">Daily Prayers</span> &amp; Spiritual Sync
+              <h3 className="text-xs font-black text-ink dark:text-zinc-200">
+                <span className="font-black">Daily Prayers</span> 
               </h3>
             </div>
             <Link 
               href="/spiritual" 
-              className="text-[10px] font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 px-2.5 py-1 rounded-full border border-rose-200/60 transition-colors"
+              className="text-[11px] font-extrabold text-brand-600 bg-brand-50 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 px-2.5 py-1 rounded-full border border-brand-200/60 transition-colors"
             >
               Open Tracker →
             </Link>
           </div>
 
-          <div className="flex flex-col gap-2 pt-1">
-            <div className="grid grid-cols-7 gap-1 text-center font-bold text-[9px] text-[#826F66] dark:text-zinc-400 uppercase border-b border-rose-100/60 dark:border-zinc-800 pb-1.5">
-              <div className="col-span-3 text-left">Prayer</div>
-              <div>Him</div>
-              <div>Her</div>
-              <div className="col-span-2 text-right">Status</div>
-            </div>
-
+          {/* One row per person, one column per prayer */}
+          <div className="grid grid-cols-[4.5rem_repeat(5,1fr)] items-center gap-y-2.5 text-xs">
+            <span />
             {currentPrayers.map((prayer) => (
-              <div key={prayer.name} className="grid grid-cols-7 gap-1 items-center py-1 text-xs">
-                <span className="col-span-3 font-extrabold text-[#44342B] dark:text-zinc-300">{prayer.name}</span>
-                
-                <div className="flex justify-center">
-                  <div className={`h-5 w-5 rounded-lg border flex items-center justify-center transition-all ${
-                    prayer.husband 
-                      ? "bg-amber-500 border-amber-500 text-white shadow-2xs" 
-                      : "border-slate-200 dark:border-zinc-800 bg-white"
-                  }`}>
-                    {prayer.husband && <span className="text-[10px] font-black">✓</span>}
-                  </div>
-                </div>
-
-                <div className="flex justify-center">
-                  <div className={`h-5 w-5 rounded-lg border flex items-center justify-center transition-all ${
-                    prayer.wife 
-                      ? "bg-rose-500 border-rose-500 text-white shadow-2xs" 
-                      : "border-slate-200 dark:border-zinc-800 bg-white"
-                  }`}>
-                    {prayer.wife && <span className="text-[10px] font-black">✓</span>}
-                  </div>
-                </div>
-
-                <div className="col-span-2 text-right">
-                  {prayer.husband && prayer.wife ? (
-                    <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      Joint Complete
+              <span key={prayer.id} className="text-center font-semibold text-muted-ink">{prayer.name}</span>
+            ))}
+            {([["husband", husbandName, "bg-amber-500"], ["wife", wifeName, "bg-rose-500"]] as const).map(([person, name, fill]) => (
+              <Fragment key={person}>
+                <span className="truncate pr-2 font-bold text-ink">{name}</span>
+                {currentPrayers.map((prayer) => {
+                  const status = prayer[person];
+                  const missed = status === "MISSED";
+                  return (
+                    <span
+                      key={prayer.id}
+                      role="img"
+                      aria-label={`${name}, ${prayer.name}: ${status ? status.replace("_", " ").toLowerCase() : "not logged"}`}
+                      className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full ${
+                        !status ? "border border-slate-300" : missed ? "border border-rose-500 text-rose-600" : `${fill} text-white`
+                      }`}
+                    >
+                      {missed ? <X className="h-3.5 w-3.5" /> : status ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : null}
                     </span>
-                  ) : prayer.husband || prayer.wife ? (
-                    <span className="text-[9px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                      1/2 Done
-                    </span>
-                  ) : (
-                    <span className="text-[9px] font-bold text-slate-400 bg-slate-50 dark:bg-zinc-850 px-2 py-0.5 rounded-full">
-                      Pending
-                    </span>
-                  )}
-                </div>
-              </div>
+                  );
+                })}
+              </Fragment>
             ))}
           </div>
         </section>
 
         {/* 6. Shared Tasks & Chores Widget */}
-        <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5">
+        <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-amber-500/10 text-amber-600">
+              <div className="p-1.5 rounded-xl bg-brand-500/10 text-brand-600">
                 <CheckSquare className="h-4 w-4" />
               </div>
-              <h3 className="text-xs font-black text-[#44342B] dark:text-zinc-200">
-                <span className="highlight-yellow font-black">Shared To-Dos</span> &amp; Chores
+              <h3 className="text-xs font-black text-ink dark:text-zinc-200">
+                <span className="font-black">Shared To-Dos</span>
               </h3>
             </div>
             <Link 
               href="/tasks" 
-              className="text-[10px] font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-400 px-2.5 py-1 rounded-full border border-amber-200/60 transition-colors"
+              className="text-[11px] font-extrabold whitespace-nowrap text-brand-600 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-full border border-brand-200/60 transition-colors"
             >
               Manage Tasks →
             </Link>
@@ -260,13 +239,13 @@ export default function Dashboard() {
 
           {currentTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-4 text-slate-400 dark:text-zinc-500">
-              <CheckSquare className="h-6 w-6 mb-2 opacity-30 text-amber-500" />
-              <span className="text-xs font-bold text-[#826F66]">
+              <CheckSquare className="h-6 w-6 mb-2 opacity-30 text-brand-600" />
+              <span className="text-xs font-bold text-muted-ink">
                 {activeTasks.length > 0 ? `${activeTasks.length} active tasks scheduled` : "All caught up! 0 active tasks"}
               </span>
               <Link 
                 href="/tasks" 
-                className="mt-2 text-[10px] font-black bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-1.5 rounded-full shadow-sm shadow-amber-500/20 transition-all active:scale-95"
+                className="mt-2 text-[11px] font-black bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-1.5 rounded-full shadow-sm transition-all active:scale-95"
               >
                 {activeTasks.length > 0 ? "View All Tasks" : "+ Add a Task"}
               </Link>
@@ -274,7 +253,7 @@ export default function Dashboard() {
           ) : (
             <div className="flex flex-col gap-2">
               {currentTasks.map((task) => (
-                <div key={task.id || task.title} className="flex items-start justify-between p-3 rounded-2xl bg-white/95 dark:bg-zinc-900/60 border border-[#FFE2D1]/80 hover:border-amber-300 transition-colors shadow-2xs">
+                <div key={task.id || task.title} className="flex items-start justify-between p-3 rounded-2xl bg-white/95 dark:bg-zinc-900/60 border border-line/80 hover:border-amber-300 transition-colors shadow-2xs">
                   <div className="flex items-start gap-2.5 max-w-[70%]">
                     <button
                       onClick={() => toggleTaskComplete(task.id)}
@@ -288,14 +267,14 @@ export default function Dashboard() {
                       {task.completed && <Check className="h-3 w-3 stroke-[3]" />}
                     </button>
                     <div className="flex flex-col gap-0.5">
-                      <span className={`text-xs font-bold line-clamp-1 transition-all ${task.completed ? "line-through text-slate-400" : "text-[#44342B] dark:text-zinc-200"}`}>
+                      <span className={`text-xs font-bold line-clamp-1 transition-all ${task.completed ? "line-through text-slate-400" : "text-ink dark:text-zinc-200"}`}>
                         {task.title}
                       </span>
-                      <span className="text-[9px] font-bold text-[#826F66]">{task.category}</span>
+                      <span className="text-[11px] font-bold text-muted-ink">{task.category}</span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <span className={`text-[8px] font-black px-2 py-0.5 rounded-md ${
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
                       task.urgency === "HIGH" 
                         ? "bg-rose-500/10 text-rose-500" 
                         : task.urgency === "MEDIUM" 
@@ -304,7 +283,7 @@ export default function Dashboard() {
                     }`}>
                       {task.urgency}
                     </span>
-                    <span className="text-[9px] font-bold text-[#826F66] flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-muted-ink flex items-center gap-1">
                       <Clock className="h-2.5 w-2.5" /> {task.due}
                     </span>
                   </div>
@@ -315,19 +294,19 @@ export default function Dashboard() {
         </section>
 
         {/* 7. Finance & Liquid Wealth Card */}
-        <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5">
+        <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="p-1.5 rounded-xl bg-emerald-500/10 text-emerald-600">
                 <Wallet className="h-4 w-4" />
               </div>
-              <h3 className="text-xs font-black text-[#44342B] dark:text-zinc-200">
-                <span className="highlight-mint font-black">Shared Finances</span> &amp; Bills
+              <h3 className="text-xs font-black text-ink dark:text-zinc-200">
+                <span className="font-black">Shared Finances</span> &amp; Bills
               </h3>
             </div>
             <Link 
               href="/finance" 
-              className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-200/60 transition-colors"
+              className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-200/60 transition-colors"
             >
               Go to Finance →
             </Link>
@@ -335,47 +314,47 @@ export default function Dashboard() {
 
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50/50 border border-emerald-100">
             <div className="flex flex-col">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Combined Liquid Balance</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Combined Liquid Balance</span>
               <span className="text-lg font-black text-emerald-900">{currency}{totalLiquid.toLocaleString()}</span>
             </div>
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-2xs border border-emerald-100">
+            <span className="text-[11px] whitespace-nowrap font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-2xs border border-emerald-100">
               {pendingBills.length} Bills Pending
             </span>
           </div>
         </section>
 
         {/* 8. Virtual Dates & Activities Widget (when in LDR or relaxing) */}
-        <section className="glass-panel rounded-[28px] p-5 border border-[#FFE2D1] shadow-sm flex flex-col gap-3.5">
+        <section className="glass-panel rounded-3xl p-5 border border-line shadow-sm flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-purple-500/10 text-purple-600">
+              <div className="p-1.5 rounded-xl bg-brand-500/10 text-brand-600">
                 <Gamepad2 className="h-4 w-4" />
               </div>
-              <h3 className="text-xs font-black text-[#44342B] dark:text-zinc-200">
-                <span className="highlight-blue font-black">Cozy Couple</span> Activities &amp; Games
+              <h3 className="text-xs font-black text-ink dark:text-zinc-200">
+                <span className="font-black">Play together</span>
               </h3>
             </div>
           </div>
           
           <div className="grid grid-cols-4 gap-2">
-            <a href="https://skribbl.io" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-[#FFE2D1] hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
+            <a href="https://skribbl.io" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-line hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
               <span className="text-xl mb-0.5 group-hover:scale-110 transition-transform">🎨</span>
-              <span className="text-[9px] font-black text-[#44342B]">Draw</span>
+              <span className="text-[11px] font-black text-ink">Draw</span>
             </a>
             
-            <a href="https://www.chess.com/play/online/friends" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-[#FFE2D1] hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
+            <a href="https://www.chess.com/play/online/friends" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-line hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
               <span className="text-xl mb-0.5 group-hover:scale-110 transition-transform">♟️</span>
-              <span className="text-[9px] font-black text-[#44342B]">Chess</span>
+              <span className="text-[11px] font-black text-ink">Chess</span>
             </a>
 
-            <a href="https://playingcards.io/" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-[#FFE2D1] hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
+            <a href="https://playingcards.io/" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-line hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
               <span className="text-xl mb-0.5 group-hover:scale-110 transition-transform">🃏</span>
-              <span className="text-[9px] font-black text-[#44342B]">Cards</span>
+              <span className="text-[11px] font-black text-ink">Cards</span>
             </a>
 
-            <a href="https://codenames.game/" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-[#FFE2D1] hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
+            <a href="https://codenames.game/" target="_blank" rel="noreferrer" className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-white/95 border border-line hover:border-purple-300 transition-all active:scale-95 group shadow-2xs">
               <span className="text-xl mb-0.5 group-hover:scale-110 transition-transform">🕵️</span>
-              <span className="text-[9px] font-black text-[#44342B]">Words</span>
+              <span className="text-[11px] font-black text-ink">Words</span>
             </a>
           </div>
         </section>
