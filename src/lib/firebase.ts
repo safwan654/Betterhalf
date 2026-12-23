@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA9QmuYJP1cKDLydQP9oajMk33JVwJt0q8",
@@ -11,8 +11,10 @@ const firebaseConfig = {
   appId: "1:270776255422:web:0d473c22868808d537efef"
 };
 
-// Initialize Firebase only if it hasn't been initialized already
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const db = getFirestore(app);
+// Initialize once, even when hot reloading
+const existing = getApps()[0];
+const app = existing ?? initializeApp(firebaseConfig);
+// Leave out undefined optional fields instead of rejecting the whole save
+const db = existing ? getFirestore(app) : initializeFirestore(app, { ignoreUndefinedProperties: true });
 
 export { app, db };

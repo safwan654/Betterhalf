@@ -3,9 +3,10 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { format } from "date-fns";
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot, setDoc, getDoc } from "firebase/firestore";
+import { doc, onSnapshot, setDoc, runTransaction, deleteField } from "firebase/firestore";
 import { UserLocation, CITY_PRESETS } from "@/lib/prayer-times";
-import { JournalDayEntry, SingleJournalEntry, INITIAL_JOURNAL_ENTRIES } from "@/lib/journal";
+import { JournalDayEntry, SingleJournalEntry, withoutSamples, unsyncedEntries, mergeEntries } from "@/lib/journal";
+import { listChange, mapChange, ListChange } from "@/lib/sync";
 
 export type PrayerStatus = "ON_TIME" | "LATE" | "QADA" | "EXEMPT" | "MISSED" | null;
 export interface Prayer { id: string; name: string; time: string; husband: PrayerStatus; wife: PrayerStatus; }
@@ -171,6 +172,19 @@ interface GlobalContextType {
   setLiquidBalances: (balances: LiquidBalances) => void;
 }
 
+const EMPTY_PROFILE: HealthProfile = { height: "", weight: "", bloodType: "", allergies: "", notes: "" };
+
+// A list edit waiting to reach the server. `date` is set for lists grouped by day.
+interface PendingEdit { household: string; field: string; date?: string; apply: ListChange<any>; }
+
+const SLOW_SAVE_MS = 4000;
+
+const journalKey = (household: string) => `bh_journal_entries_${household}`;
+
+function readJournal(key: string): Record<string, JournalDayEntry> {
+  try { return withoutSamples(JSON.parse(localStorage.getItem(key) || "{}")); } catch { return {}; }
+}
+
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
 export const initialPrayers: Prayer[] = [
@@ -196,7 +210,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [relationshipMode, setRelationshipModeState] = useState<"TOGETHER" | "DISTANCE">("TOGETHER");
   const [relationshipStartDate, setRelationshipStartDateState] = useState<string>("2024-05-20");
   const [coupleDailyAnswers, setCoupleDailyAnswersState] = useState<Record<string, CoupleDailyAnswer>>({});
-  const [journalEntries, setJournalEntriesState] = useState<Record<string, JournalDayEntry>>(INITIAL_JOURNAL_ENTRIES);
+  const [journalEntries, setJournalEntriesState] = useState<Record<string, JournalDayEntry>>({});
   const [husbandTimezone, setHusbandTimezoneState] = useState("America/New_York");
   const [wifeTimezone, setWifeTimezoneState] = useState("America/Los_Angeles");
   const [husbandName, setHusbandNameState] = useState("Husband");
@@ -248,6 +262,10 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [financeTransactions, setFinanceTransactionsState] = useState<FinanceTransaction[]>([]);
   const [liquidBalances, setLiquidBalancesState] = useState<LiquidBalances>({ husband: 0, wife: 0 });
 
+  const [saveFailed, setSaveFailed] = useState(false);
+  const pendingEdits = useRef<PendingEdit[]>([]);
+  const editQueue = useRef<Promise<void>>(Promise.resolve());
+
   // 1. Initial Load of Auth from LocalStorage
   useEffect(() => {
     setIsMounted(true);
@@ -289,8 +307,16 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     const savedCoupleAnswers = localStorage.getItem("bh_couple_answers");
     if (savedCoupleAnswers) try { setCoupleDailyAnswersState(JSON.parse(savedCoupleAnswers)); } catch (e) {}
 
-    const savedJournal = localStorage.getItem("bh_journal_entries");
-    if (savedJournal) try { setJournalEntriesState(JSON.parse(savedJournal)); } catch (e) {}
+    // Older versions kept one journal copy for every household. Tie it to the
+    // current one so entries can never be uploaded to a different household.
+    const oldJournal = localStorage.getItem("bh_journal_entries");
+    if (oldJournal && pin) {
+      try {
+        const merged = mergeEntries(readJournal(journalKey(pin)), readJournal("bh_journal_entries"));
+        localStorage.setItem(journalKey(pin), JSON.stringify(merged));
+        localStorage.removeItem("bh_journal_entries");
+      } catch (e) {}
+    }
   }, []);
 
   // 2. Firebase Sync - Subscribe to Household Document
@@ -298,15 +324,32 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     if (!householdPin) return;
 
     const docRef = doc(db, "households", householdPin);
+    setJournalEntriesState(readJournal(journalKey(householdPin)));
+    let journalRecovered = false;
     
     // Subscribe to real-time changes
     const unsubscribe = onSnapshot(docRef, async (snapshot) => {
+      // Offline, a household that has not loaded yet looks like it doesn't exist.
+      // Creating it here would overwrite the real data on reconnect.
+      if (!snapshot.exists() && snapshot.metadata.fromCache) return;
+
       if (snapshot.exists()) {
-        const data = snapshot.data();
+        const data = withPendingEdits(snapshot.data());
         if (data.relationshipMode) setRelationshipModeState(data.relationshipMode);
         if (data.relationshipStartDate) setRelationshipStartDateState(data.relationshipStartDate);
         if (data.coupleDailyAnswers) setCoupleDailyAnswersState(data.coupleDailyAnswers);
-        if (data.journalEntries) setJournalEntriesState(data.journalEntries);
+
+        // Show the server's journal plus anything still stuck on this device
+        const serverJournal = withoutSamples(data.journalEntries || {});
+        const unsynced = unsyncedEntries(readJournal(journalKey(householdPin)), serverJournal);
+        const journal = mergeEntries(serverJournal, unsynced);
+        setJournalEntriesState(journal);
+        try { localStorage.setItem(journalKey(householdPin), JSON.stringify(journal)); } catch (e) {}
+        if (!journalRecovered && !snapshot.metadata.fromCache) {
+          journalRecovered = true;
+          if (Object.keys(unsynced).length > 0) updateFirebase({ journalEntries: unsynced });
+        }
+
         if (data.husbandTimezone) setHusbandTimezoneState(data.husbandTimezone);
         if (data.wifeTimezone) setWifeTimezoneState(data.wifeTimezone);
         if (data.husbandName) setHusbandNameState(data.husbandName);
@@ -367,10 +410,13 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         if (data.nutritionByDate) setNutritionByDateState(data.nutritionByDate);
         if (data.callsByDate) setCallsByDateState(data.callsByDate);
         if (data.vaultRecords) setVaultRecordsState(data.vaultRecords);
-        if (data.healthProfiles) setHealthProfilesState(data.healthProfiles);
+        if (data.healthProfiles) setHealthProfilesState({
+          husband: { ...EMPTY_PROFILE, ...data.healthProfiles.husband },
+          wife: { ...EMPTY_PROFILE, ...data.healthProfiles.wife }
+        });
         if (data.doctorVisits) setDoctorVisitsState(data.doctorVisits);
         if (data.financeTransactions) setFinanceTransactionsState(data.financeTransactions);
-        if (data.liquidBalances) setLiquidBalancesState(data.liquidBalances);
+        if (data.liquidBalances) setLiquidBalancesState({ husband: 0, wife: 0, ...data.liquidBalances });
       } else {
         // First time this household is created on Firebase, initialize it
         await setDoc(docRef, {
@@ -399,20 +445,82 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
           liquidBalances: { husband: 0, wife: 0 }
         }, { merge: true });
       }
+    }, (error) => {
+      console.error("Lost connection to household:", error);
+      setSaveFailed(true);
     });
 
     return () => unsubscribe();
   }, [householdPin]);
 
-  // Utility to push updates to Firebase
+  // Utility to push updates to Firebase. Always a merge, so send only what changed.
   const updateFirebase = async (updates: any) => {
     if (!householdPin) return;
+    // Offline saves wait silently for a connection, so say so when one is slow
+    const slow = setTimeout(() => setSaveFailed(true), SLOW_SAVE_MS);
     try {
-      const docRef = doc(db, "households", householdPin);
-      await setDoc(docRef, updates, { merge: true });
+      await setDoc(doc(db, "households", householdPin), updates, { merge: true });
+      setSaveFailed(false);
     } catch (e) {
       console.error("Error writing to Firebase:", e);
+      setSaveFailed(true);
+    } finally {
+      clearTimeout(slow);
     }
+  };
+
+  // Keep edits that are still being saved visible when an older server copy arrives
+  const withPendingEdits = (serverData: any) => {
+    const data = { ...serverData };
+    for (const { household, field, date, apply } of pendingEdits.current) {
+      if (household !== householdPin) continue;
+      data[field] = date ? { ...data[field], [date]: apply(data[field]?.[date]) } : apply(data[field]);
+    }
+    return data;
+  };
+
+  // Replay a list edit on the latest server copy, one at a time and in order
+  const saveListEdit = (field: string, apply: ListChange<any> | null, date?: string) => {
+    if (!householdPin || !apply) return;
+    const docRef = doc(db, "households", householdPin);
+    const edit: PendingEdit = { household: householdPin, field, date, apply };
+    pendingEdits.current = [...pendingEdits.current, edit];
+
+    editQueue.current = editQueue.current.then(async () => {
+      const slow = setTimeout(() => setSaveFailed(true), SLOW_SAVE_MS);
+      for (;;) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const current = (await tx.get(docRef)).data()?.[field];
+            const value = date ? { [date]: apply(current?.[date]) } : apply(current);
+            tx.set(docRef, { [field]: value }, { merge: true });
+          });
+          setSaveFailed(false);
+          break;
+        } catch (e: any) {
+          const willRetry = ["unavailable", "deadline-exceeded", "aborted", "failed-precondition"].includes(e?.code);
+          setSaveFailed(true);
+          if (!willRetry) {
+            console.error("Error writing to Firebase:", e);
+            break;
+          }
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+      }
+      clearTimeout(slow);
+      pendingEdits.current = pendingEdits.current.filter(p => p !== edit);
+    });
+  };
+
+  const saveListsByDate = (field: string, prev: Record<string, any[]>, next: Record<string, any[]>, emptyDay: any[] = []) => {
+    for (const date of Object.keys(next)) {
+      saveListEdit(field, listChange(prev[date] ?? emptyDay, next[date]), date);
+    }
+  };
+
+  const saveMapChange = (field: string, prev: object, next: object) => {
+    const patch = mapChange(prev, next);
+    if (patch) updateFirebase({ [field]: patch });
   };
 
   const login = (pin: string, user: "HUSBAND" | "WIFE") => {
@@ -423,14 +531,6 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("bh_auth", "true");
       localStorage.setItem("bh_user", user);
       localStorage.setItem("bh_household_pin", pin);
-      
-      // Ensure document exists immediately
-      const docRef = doc(db, "households", pin);
-      getDoc(docRef).then(snap => {
-        if (!snap.exists()) {
-          setDoc(docRef, { prayersByDate: {}, tasks: [] }, { merge: true });
-        }
-      });
       return true;
     }
     return false;
@@ -759,58 +859,58 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const setPrayersByDate = (p: Record<string, Prayer[]>) => {
     setPrayersByDateState(p);
     localStorage.setItem("bh_prayers_by_date", JSON.stringify(p));
-    updateFirebase({ prayersByDate: p });
+    saveListsByDate("prayersByDate", prayersByDate, p, initialPrayers);
   };
   
   const setTasks = (t: Task[]) => {
     setTasksState(t);
     localStorage.setItem("bh_tasks", JSON.stringify(t));
-    updateFirebase({ tasks: t });
+    saveListEdit("tasks", listChange(tasks, t));
   };
   
   const setPantryItems = (items: PantryItem[]) => {
     setPantryItemsState(items);
-    updateFirebase({ pantryItems: items });
+    saveListEdit("pantryItems", listChange(pantryItems, items));
   };
 
   const setWorkoutsByDate = (workouts: Record<string, Workout[]>) => {
     setWorkoutsByDateState(workouts);
-    updateFirebase({ workoutsByDate: workouts });
+    saveListsByDate("workoutsByDate", workoutsByDate, workouts);
   };
 
   const setNutritionByDate = (nutrition: Record<string, NutritionDay>) => {
     setNutritionByDateState(nutrition);
-    updateFirebase({ nutritionByDate: nutrition });
+    saveMapChange("nutritionByDate", nutritionByDate, nutrition);
   };
 
   const setCallsByDate = (calls: Record<string, CallLog[]>) => {
     setCallsByDateState(calls);
-    updateFirebase({ callsByDate: calls });
+    saveListsByDate("callsByDate", callsByDate, calls);
   };
 
   const setVaultRecords = (records: VaultRecord[]) => {
     setVaultRecordsState(records);
-    updateFirebase({ vaultRecords: records });
+    saveListEdit("vaultRecords", listChange(vaultRecords, records));
   };
 
   const setHealthProfiles = (profiles: { husband: HealthProfile; wife: HealthProfile }) => {
     setHealthProfilesState(profiles);
-    updateFirebase({ healthProfiles: profiles });
+    saveMapChange("healthProfiles", healthProfiles, profiles);
   };
 
   const setDoctorVisits = (visits: DoctorVisit[]) => {
     setDoctorVisitsState(visits);
-    updateFirebase({ doctorVisits: visits });
+    saveListEdit("doctorVisits", listChange(doctorVisits, visits));
   };
 
   const setFinanceTransactions = (transactions: FinanceTransaction[]) => {
     setFinanceTransactionsState(transactions);
-    updateFirebase({ financeTransactions: transactions });
+    saveListEdit("financeTransactions", listChange(financeTransactions, transactions));
   };
 
   const setLiquidBalances = (balances: LiquidBalances) => {
     setLiquidBalancesState(balances);
-    updateFirebase({ liquidBalances: balances });
+    saveMapChange("liquidBalances", liquidBalances, balances);
   };
 
   const setCycleSettings = (settings: CycleSettings) => {
@@ -827,7 +927,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     };
     setOvulationLogsState(updated);
     try { localStorage.setItem("bh_ovulation_logs", JSON.stringify(updated)); } catch (e) {}
-    updateFirebase({ ovulationLogs: updated });
+    saveMapChange("ovulationLogs", ovulationLogs, updated);
   };
 
   const deleteDailyFertility = (date: string) => {
@@ -835,7 +935,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     delete updated[date];
     setOvulationLogsState(updated);
     try { localStorage.setItem("bh_ovulation_logs", JSON.stringify(updated)); } catch (e) {}
-    updateFirebase({ ovulationLogs: updated });
+    saveMapChange("ovulationLogs", ovulationLogs, updated);
   };
 
   const setRelationshipStartDate = (date: string) => {
@@ -844,37 +944,20 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     updateFirebase({ relationshipStartDate: date });
   };
 
-  const submitCoupleDailyAnswer = (questionId: string, answer: string) => {
-    const existing = coupleDailyAnswers[questionId] || { questionId };
-    const isHusband = activeUserRef.current === "HUSBAND";
+  const setMyAnswer = (questionId: string, answer: string | undefined) => {
+    const mine = activeUserRef.current === "HUSBAND" ? "husbandAnswer" : "wifeAnswer";
+    const timestamp = Date.now();
     const updated = {
       ...coupleDailyAnswers,
-      [questionId]: {
-        ...existing,
-        [isHusband ? "husbandAnswer" : "wifeAnswer"]: answer,
-        timestamp: Date.now()
-      }
+      [questionId]: { ...coupleDailyAnswers[questionId], questionId, [mine]: answer, timestamp }
     };
     setCoupleDailyAnswersState(updated);
     try { localStorage.setItem("bh_couple_answers", JSON.stringify(updated)); } catch (e) {}
-    updateFirebase({ coupleDailyAnswers: updated });
+    updateFirebase({ coupleDailyAnswers: { [questionId]: { questionId, [mine]: answer ?? deleteField(), timestamp } } });
   };
 
-  const undoCoupleDailyAnswer = (questionId: string) => {
-    const existing = coupleDailyAnswers[questionId] || { questionId };
-    const isHusband = activeUserRef.current === "HUSBAND";
-    const updated = {
-      ...coupleDailyAnswers,
-      [questionId]: {
-        ...existing,
-        [isHusband ? "husbandAnswer" : "wifeAnswer"]: undefined,
-        timestamp: Date.now()
-      }
-    };
-    setCoupleDailyAnswersState(updated);
-    try { localStorage.setItem("bh_couple_answers", JSON.stringify(updated)); } catch (e) {}
-    updateFirebase({ coupleDailyAnswers: updated });
-  };
+  const submitCoupleDailyAnswer = (questionId: string, answer: string) => setMyAnswer(questionId, answer);
+  const undoCoupleDailyAnswer = (questionId: string) => setMyAnswer(questionId, undefined);
 
   const saveJournalEntry = (date: string, entry: Partial<SingleJournalEntry>) => {
     const isHusband = activeUserRef.current === "HUSBAND";
@@ -900,8 +983,10 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     };
 
     setJournalEntriesState(updatedAll);
-    try { localStorage.setItem("bh_journal_entries", JSON.stringify(updatedAll)); } catch (e) {}
-    updateFirebase({ journalEntries: updatedAll });
+    if (householdPin) try { localStorage.setItem(journalKey(householdPin), JSON.stringify(updatedAll)); } catch (e) {}
+    // Only my own note, so my partner's can never be overwritten
+    const person = isHusband ? "husband" : "wife";
+    updateFirebase({ journalEntries: { [date]: { date, [person]: updatedUserEntry } } });
   };
 
   const reactToJournalEntry = (date: string, reactionEmoji: string) => {
@@ -920,8 +1005,8 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       [date]: updatedDay
     };
     setJournalEntriesState(updatedAll);
-    try { localStorage.setItem("bh_journal_entries", JSON.stringify(updatedAll)); } catch (e) {}
-    updateFirebase({ journalEntries: updatedAll });
+    if (householdPin) try { localStorage.setItem(journalKey(householdPin), JSON.stringify(updatedAll)); } catch (e) {}
+    updateFirebase({ journalEntries: { [date]: { date, reactions: { [isHusband ? "husband" : "wife"]: reactionEmoji } } } });
     sendInteraction("KISS", `Reacted ${reactionEmoji} to your diary entry!`, "PARTNER");
   };
 
@@ -967,6 +1052,11 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       liquidBalances, setLiquidBalances
     }}>
       {children}
+      {saveFailed && isAuthenticated && (
+        <div role="status" className="fixed inset-x-4 bottom-24 z-[60] mx-auto max-w-sm rounded-xl bg-ink px-4 py-3 text-center text-xs font-semibold text-white">
+          Your last change isn&apos;t saved yet. Check your connection and keep the app open.
+        </div>
+      )}
     </GlobalContext.Provider>
   );
 }

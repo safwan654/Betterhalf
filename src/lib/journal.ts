@@ -140,8 +140,9 @@ export interface JournalDayEntry {
   reactions?: Record<string, string>; // "❤️", "🔥", "💋", "🥺", "💬"
 }
 
-// Initial seed entries for current month to create that adorable filled calendar look
-export const INITIAL_JOURNAL_ENTRIES: Record<string, JournalDayEntry> = {
+// Sample entries that earlier versions showed as if they were real.
+// Kept only so they can be recognised and left out.
+const SAMPLE_ENTRIES: Record<string, JournalDayEntry> = {
   "2026-09-01": {
     date: "2026-09-01",
     wife: { mood: "IN_LOVE", text: "Started September thinking about how blessed I am to have you in my life. Love you forever! 💖", timestamp: 1788220800000, tags: ["#love", "#september"] },
@@ -188,3 +189,39 @@ export const INITIAL_JOURNAL_ENTRIES: Record<string, JournalDayEntry> = {
     husband: { mood: "IN_LOVE", text: "My heart only beats for you. Today and every single day forever! 🥰", timestamp: 1790298000000, tags: ["#forever"] }
   }
 };
+
+type Entries = Record<string, JournalDayEntry>;
+const PEOPLE = ["wife", "husband"] as const;
+
+export function withoutSamples(entries: Entries): Entries {
+  const result: Entries = {};
+  for (const [date, day] of Object.entries(entries)) {
+    const kept = { ...day };
+    for (const person of PEOPLE) {
+      const sample = SAMPLE_ENTRIES[date]?.[person];
+      if (sample && day[person]?.text === sample.text && day[person]?.timestamp === sample.timestamp) delete kept[person];
+    }
+    if (kept.wife || kept.husband) result[date] = kept;
+  }
+  return result;
+}
+
+/** Entries written on this device that the server is missing or has an older copy of. */
+export function unsyncedEntries(local: Entries, server: Entries): Entries {
+  const result: Entries = {};
+  for (const [date, day] of Object.entries(withoutSamples(local))) {
+    for (const person of PEOPLE) {
+      const mine = day[person];
+      if (mine && mine.timestamp > (server[date]?.[person]?.timestamp ?? 0)) {
+        result[date] = { ...(result[date] ?? { date }), [person]: mine };
+      }
+    }
+  }
+  return result;
+}
+
+export function mergeEntries(server: Entries, extra: Entries): Entries {
+  const result = { ...server };
+  for (const [date, day] of Object.entries(extra)) result[date] = { ...result[date], ...day };
+  return result;
+}
