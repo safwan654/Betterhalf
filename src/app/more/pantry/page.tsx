@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { ArrowLeft, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGlobal } from "@/context/GlobalContext";
@@ -179,7 +178,6 @@ export default function PantryPage() {
 
       </main>
 
-      <BottomNavigation />
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import React from "react";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import JournalCalendar from "@/components/journal/JournalCalendar";
 
 export default function JournalPage() {
@@ -14,7 +13,6 @@ export default function JournalPage() {
         <JournalCalendar />
       </main>
 
-      <BottomNavigation />
     </div>
   );
 }

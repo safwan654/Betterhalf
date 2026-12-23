@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { ShieldAlert, Plus, Trash2, ArrowLeft, Search, Eye, Key } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGlobal } from "@/context/GlobalContext";
@@ -168,7 +167,6 @@ export default function VaultPage() {
 
       </main>
 
-      <BottomNavigation />
     </div>
   );
 }

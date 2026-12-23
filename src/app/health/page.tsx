@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { 
   Dumbbell, 
   Plus, 
@@ -642,7 +641,6 @@ export default function HealthPage() {
         document.body
       )}
 
-      <BottomNavigation />
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { Fragment } from "react";
 import { useGlobal, initialPrayers, Task } from "@/context/GlobalContext";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
 import EntryAnimation from "@/components/animations/EntryAnimation";
 import CoupleLoveHero from "@/components/dashboard/CoupleLoveHero";
@@ -364,7 +363,6 @@ export default function Dashboard() {
 
       </main>
 
-      <BottomNavigation />
       <EntryAnimation />
     </div>
   );
