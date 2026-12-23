@@ -171,7 +171,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
                   onClick={() => toggleTag(tag)}
                   className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                     active
-                      ? "bg-brand-500 text-white border-brand-500 shadow-2xs"
+                      ? "bg-candy text-cocoa border-brand-500 shadow-2xs"
                       : "bg-white text-muted-ink border-line hover:border-brand-300"
                   }`}
                 >
@@ -186,7 +186,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
         <button
           onClick={handleSave}
           disabled={!text.trim() || isSaving}
-          className="w-full py-3.5 rounded-2xl bg-brand-600 text-white text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
+          className="w-full py-3.5 rounded-2xl bg-candy text-cocoa text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
         >
           {isSaving ? (
             <Sparkles className="h-4 w-4 animate-spin" />

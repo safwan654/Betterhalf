@@ -10,7 +10,7 @@ export default function QuickActions() {
   const actions = [
     { label: "Add Task", icon: CheckSquare, color: "bg-amber-500 hover:bg-amber-600" },
     { label: "Log Expense", icon: DollarSign, color: "bg-emerald-500 hover:bg-emerald-600" },
-    { label: "Mark Prayer", icon: Sparkles, color: "bg-brand-500 hover:bg-brand-600" }
+    { label: "Mark Prayer", icon: Sparkles, color: "bg-candy hover:bg-candy-deep" }
   ];
 
   return (
@@ -37,7 +37,7 @@ export default function QuickActions() {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition-transform active:scale-95"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-candy text-cocoa shadow-lg transition-transform active:scale-95"
         aria-label="Quick actions"
       >
         <Plus className={cn("h-6 w-6 transition-transform duration-300", isOpen && "rotate-45")} />

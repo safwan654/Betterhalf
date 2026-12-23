@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Albert_Sans } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { GlobalProvider } from "@/context/GlobalContext";
 import EntryAnimation from "@/components/animations/EntryAnimation";
 import NotificationAlert from "@/components/animations/NotificationAlert";
@@ -7,7 +7,7 @@ import AuthGuard from "@/components/layout/auth-guard";
 
 import type { Metadata, Viewport } from 'next';
 
-const sans = Albert_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const sans = Nunito({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "BetterHalf OS",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#FFF4EB",
   maximumScale: 1,
   userScalable: false,
 };

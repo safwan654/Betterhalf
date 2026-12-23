@@ -417,10 +417,10 @@ export default function CycleTracker() {
           </span>
           <button
             onClick={() => setShowHusbandCareSheet(true)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all active:scale-95 flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-95 flex items-center gap-1.5 ${
               periodActive 
-                ? "bg-rose-500 hover:bg-rose-600" 
-                : "bg-purple-600 hover:bg-purple-700"
+                ? "bg-blush hover:bg-blush-deep text-berry" 
+                : "bg-purple-200 hover:bg-purple-300 text-purple-800"
             }`}
           >
             <SparklesIcon className="h-3.5 w-3.5" /> Send Care Note
@@ -513,7 +513,7 @@ export default function CycleTracker() {
                   <button
                     disabled={!customCareText.trim()}
                     onClick={() => handleDispatchCareNote(customCareText.trim())}
-                    className="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white font-bold text-xs transition-all active:scale-95"
+                    className="px-3.5 py-2 rounded-xl bg-candy hover:bg-candy-deep disabled:opacity-40 text-cocoa font-bold text-xs transition-all active:scale-95"
                   >
                     Send
                   </button>
@@ -597,14 +597,14 @@ export default function CycleTracker() {
           {periodActive ? (
             <button
               onClick={openEndModal}
-              className="px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white dark:bg-zinc-100 dark:text-zinc-900 transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-blush hover:bg-blush-deep text-berry dark:bg-zinc-100 dark:text-zinc-900 transition-all shadow-md active:scale-95 flex items-center gap-1.5"
             >
-              <CheckCircle2Icon className="h-3.5 w-3.5 text-emerald-400" /> End Period
+              <CheckCircle2Icon className="h-3.5 w-3.5 " /> End Period
             </button>
           ) : (
             <button
               onClick={openStartModal}
-              className="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-all active:scale-95 flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-black bg-candy hover:bg-candy-deep text-cocoa shadow-md transition-all active:scale-95 flex items-center gap-1.5"
             >
               <SparklesIcon className="h-3.5 w-3.5 fill-white/30" /> Mark Period Start
             </button>
@@ -794,7 +794,7 @@ export default function CycleTracker() {
           </div>
           <button
             onClick={() => openDailyLogModal(globalSelectedDate || format(new Date(), "yyyy-MM-dd"))}
-            className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-500 hover:bg-purple-600 text-white shadow-xs active:scale-95 transition-all flex items-center gap-1"
+            className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-200 hover:bg-purple-300 text-purple-800 shadow-xs active:scale-95 transition-all flex items-center gap-1"
           >
             <PlusIcon className="h-3 w-3" /> Log Today
           </button>
@@ -1049,7 +1049,7 @@ export default function CycleTracker() {
               <button
                 type="button"
                 onClick={handleConfirmStartEnd}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-candy hover:bg-candy-deep text-cocoa shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
               >
                 <CheckIcon className="h-4 w-4" /> Confirm
               </button>
@@ -1132,7 +1132,7 @@ export default function CycleTracker() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-md transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-800 shadow-md transition-all flex items-center justify-center gap-1.5"
                 >
                   <CheckIcon className="h-4 w-4" /> Save Changes
                 </button>
@@ -1215,7 +1215,7 @@ export default function CycleTracker() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-black text-white dark:bg-white dark:text-zinc-900 shadow-md transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl whitespace-nowrap bg-blush hover:bg-blush-deep text-berry dark:bg-white dark:text-zinc-900 shadow-md transition-all flex items-center justify-center gap-1.5"
                 >
                   <CheckIcon className="h-4 w-4" /> Save Record
                 </button>
@@ -1306,7 +1306,7 @@ export default function CycleTracker() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-purple-200 hover:bg-purple-300 text-purple-800 shadow-md transition-all flex items-center justify-center gap-1.5"
                 >
                   <CheckIcon className="h-4 w-4" /> Save Preferences
                 </button>
@@ -1484,7 +1484,7 @@ export default function CycleTracker() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-purple-200 hover:bg-purple-300 text-purple-800 shadow-md transition-all flex items-center justify-center gap-1.5"
                 >
                   <CheckIcon className="h-4 w-4" /> Save Log
                 </button>

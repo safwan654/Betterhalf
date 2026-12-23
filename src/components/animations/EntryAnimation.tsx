@@ -85,7 +85,7 @@ export default function EntryAnimation() {
       >
         {/* Partner DP & Badge */}
         <div className="relative">
-          <div className="h-16 w-16 rounded-full overflow-hidden border-3 border-rose-500 shadow-lg flex items-center justify-center text-2xl font-black bg-rose-500 text-white">
+          <div className="h-16 w-16 rounded-full overflow-hidden border-3 border-rose-500 shadow-lg flex items-center justify-center text-2xl font-black bg-blush text-berry">
             {partnerPhoto ? (
               <img src={partnerPhoto} alt={partnerName} className="h-full w-full object-cover" />
             ) : (
@@ -118,7 +118,7 @@ export default function EntryAnimation() {
         {/* Return the love button */}
         <button
           onClick={handleReturnLove}
-          className="w-full py-2.5 rounded-2xl bg-brand-600 text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-2xl bg-candy text-cocoa font-black text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
         >
           <Heart className="h-3.5 w-3.5 fill-white" />
           {isHug ? "Blow a Kiss Back 😘" : "Send a Hug Back 🤗"}

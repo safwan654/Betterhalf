@@ -187,7 +187,7 @@ export default function TasksEngine() {
           </div>
           <button 
             onClick={openAddModal}
-            className="h-10 w-10 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white rounded-2xl flex items-center justify-center shadow-md transition-all"
+            className="h-10 w-10 bg-candy hover:bg-candy-deep active:scale-95 text-cocoa rounded-2xl flex items-center justify-center shadow-md transition-all"
             aria-label="Add new task"
           >
             <Plus className="h-5 w-5 stroke-[2.5]" />
@@ -200,12 +200,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("ALL_ACTIVE")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "ALL_ACTIVE"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-candy text-cocoa shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>All Active</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "ALL_ACTIVE" ? "bg-white/20 text-white" : "bg-brand-50 text-brand-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "ALL_ACTIVE" ? "bg-white/70 text-cocoa" : "bg-brand-50 text-brand-700"}`}>
               {activeTasks.length}
             </span>
           </button>
@@ -214,12 +214,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("TODAY")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "TODAY"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-candy text-cocoa shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>Date View</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "TODAY" ? "bg-white/20 text-white" : "bg-brand-50 text-brand-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "TODAY" ? "bg-white/70 text-cocoa" : "bg-brand-50 text-brand-700"}`}>
               {selectedDateTasks.length}
             </span>
           </button>
@@ -228,12 +228,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("COMPLETED")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "COMPLETED"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-candy text-cocoa shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>Done</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "COMPLETED" ? "bg-white/20 text-white" : "bg-emerald-50 text-emerald-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "COMPLETED" ? "bg-white/70 text-cocoa" : "bg-emerald-50 text-emerald-700"}`}>
               {completedTasks.length}
             </span>
           </button>
@@ -288,7 +288,7 @@ export default function TasksEngine() {
                   )}
                   <button 
                     onClick={openAddModal}
-                    className="text-xs font-bold px-3 py-1.5 rounded-xl bg-brand-600 text-white shadow-md"
+                    className="text-xs font-bold px-3 py-1.5 rounded-xl bg-candy text-cocoa shadow-md"
                   >
                     + Add Task
                   </button>
@@ -303,7 +303,7 @@ export default function TasksEngine() {
                 </p>
                 <button 
                   onClick={openAddModal}
-                  className="mt-4 text-xs font-bold px-4 py-2 rounded-xl bg-brand-600 text-white shadow-md active:scale-95 transition-all"
+                  className="mt-4 text-xs font-bold px-4 py-2 rounded-xl bg-candy text-cocoa shadow-md active:scale-95 transition-all"
                 >
                   + Add New Task
                 </button>
@@ -503,7 +503,7 @@ export default function TasksEngine() {
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                         newTask.category === cat && !customCategory
-                          ? "bg-brand-600 text-white border-brand-500 shadow-sm"
+                          ? "bg-candy text-cocoa border-brand-500 shadow-sm"
                           : "bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:border-slate-300"
                       }`}
                     >
@@ -515,7 +515,7 @@ export default function TasksEngine() {
                     onClick={() => setCustomCategory(true)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                       customCategory
-                        ? "bg-brand-600 text-white border-brand-500 shadow-sm"
+                        ? "bg-candy text-cocoa border-brand-500 shadow-sm"
                         : "bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400"
                     }`}
                   >
@@ -617,7 +617,7 @@ export default function TasksEngine() {
               <button 
                 onClick={saveTask}
                 disabled={!newTask.title || !newTask.title.trim()}
-                className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 mt-2"
+                className="w-full bg-candy hover:bg-candy-deep disabled:opacity-50 text-cocoa font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 mt-2"
               >
                 {editingTaskId ? "Save Changes" : "Add to Shared List"}
               </button>

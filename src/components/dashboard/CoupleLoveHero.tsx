@@ -2,21 +2,42 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import Heartbeat, { useEmojiBurst } from "@/components/dashboard/Heartbeat";
+import { getDailyIdea } from "@/lib/daily-ideas";
 import { useGlobal } from "@/context/GlobalContext";
 import { differenceInDays, parseISO } from "date-fns";
 
-// Panel colours for the local hour: night, dawn, day, dusk
+// A little sky icon for the local hour
 function skyFor(timeZone?: string) {
   let hour = 12;
   try {
     hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   } catch {
-    // Unknown timezone: keep the daytime colours
+    // Unknown timezone: show the sun
   }
-  if (hour < 5 || hour >= 20) return "bg-[#16283B] text-white";
-  if (hour < 8) return "bg-[#F3DDD0] text-ink";
-  if (hour < 17) return "bg-[#D5E8EF] text-ink";
-  return "bg-[#6B4358] text-white";
+  if (hour < 5 || hour >= 20) return "🌙";
+  if (hour < 8) return "🌅";
+  if (hour < 17) return "☀️";
+  return "🌇";
+}
+
+// Count up to a number when it first appears
+function useCountUp(target: number) {
+  const [value, setValue] = useState(target);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      return;
+    }
+    const started = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const progress = Math.min(1, Math.max(0, (now - started) / 1100));
+      setValue(Math.round(target * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return value;
 }
 
 export default function CoupleLoveHero() {
@@ -70,13 +91,20 @@ export default function CoupleLoveHero() {
   const nextMilestone = milestones.find(m => m > daysTogether) || (Math.floor(daysTogether / 500) + 1) * 500;
   const daysToNextMilestone = nextMilestone - daysTogether;
 
+  const previousMilestone = [...milestones].reverse().find(m => m <= daysTogether) ?? 0;
+  const milestoneProgress = Math.round(((daysTogether - previousMilestone) / (nextMilestone - previousMilestone)) * 100);
+  const shownDays = useCountUp(daysTogether);
+  const { burst, layer } = useEmojiBurst();
+
   const handleSendHug = () => {
+    burst("🫂");
     setHugSent(true);
     sendInteraction("HUG");
     setTimeout(() => setHugSent(false), 2500);
   };
 
   const handleSendKiss = () => {
+    burst("💋");
     setKissSent(true);
     sendInteraction("KISS");
     setTimeout(() => setKissSent(false), 2500);
@@ -88,14 +116,15 @@ export default function CoupleLoveHero() {
     setNoteText("");
     setShowNoteModal(false);
     setNoteSent(true);
+    burst("💌");
     setTimeout(() => setNoteSent(false), 3000);
   };
 
   const partnerName = activeUser === "HUSBAND" ? wifeName : husbandName;
 
   const people = [
-    { role: "HUSBAND", name: husbandName, photo: husbandPhoto, time: timeH, tz: husbandTimezone, city: husbandLocation?.city, avatar: "bg-amber-500" },
-    { role: "WIFE", name: wifeName, photo: wifePhoto, time: timeW, tz: wifeTimezone, city: wifeLocation?.city, avatar: "bg-rose-500" },
+    { role: "HUSBAND", name: husbandName, photo: husbandPhoto, time: timeH, tz: husbandTimezone, city: husbandLocation?.city, avatar: "bg-mint text-leaf", panel: "bg-emerald-100" },
+    { role: "WIFE", name: wifeName, photo: wifePhoto, time: timeW, tz: wifeTimezone, city: wifeLocation?.city, avatar: "bg-blush text-berry", panel: "bg-rose-100" },
   ];
 
   const actions = [
@@ -105,13 +134,14 @@ export default function CoupleLoveHero() {
   ];
 
   return (
-    <div className="glass-panel overflow-hidden rounded-3xl">
-      {/* Both local times, each tinted like the sky at that hour */}
-      <div className="grid grid-cols-2">
+    <div className="glass-panel relative overflow-hidden rounded-3xl">
+      {layer}
+      {/* Both local times: him in mint, her in pink */}
+      <div className="relative grid grid-cols-2">
         {people.map((person) => (
-          <div key={person.role} className={`flex flex-col gap-5 p-4 ${skyFor(person.tz)}`}>
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={`h-8 w-8 shrink-0 overflow-hidden rounded-full flex items-center justify-center text-sm font-bold text-white ${person.avatar}`}>
+          <div key={person.role} className={`flex flex-col gap-3 p-4 text-ink ${person.panel}`}>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <div className={`h-8 w-8 shrink-0 overflow-hidden rounded-full flex items-center justify-center border-2 border-white text-sm font-bold ${person.avatar}`}>
                 {person.photo ? (
                   <img src={person.photo} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -120,11 +150,12 @@ export default function CoupleLoveHero() {
               </div>
               <span className="truncate text-sm font-bold">
                 {person.name}
-                {activeUser === person.role && <span className="font-medium opacity-75"> (you)</span>}
+                {activeUser === person.role && <span className="text-xs font-medium opacity-75"> (you)</span>}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-bold leading-none tracking-tight tabular-nums">{person.time || "--:--"}</span>
+              <span aria-hidden className="bob mb-1.5 self-start text-base leading-none">{skyFor(person.tz)}</span>
+              <span className="whitespace-nowrap text-xl font-bold leading-none tabular-nums">{person.time || "--:--"}</span>
               {relationshipMode === "DISTANCE" && (
                 <span className="mt-1.5 truncate text-xs font-medium opacity-80">{person.city}</span>
               )}
@@ -133,13 +164,25 @@ export default function CoupleLoveHero() {
         ))}
       </div>
 
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
-        <p className="text-sm font-medium text-muted-ink">
-          <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">{daysTogether.toLocaleString()}</span> days together
-        </p>
-        <p className="text-xs font-medium text-muted-ink">
-          {daysToNextMilestone} to go until {nextMilestone.toLocaleString()}
-        </p>
+      <Heartbeat onTap={handleSendKiss} partnerName={partnerName} />
+
+      <div className="flex flex-col gap-2.5 px-4 pt-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium text-muted-ink">
+            <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">{shownDays.toLocaleString()}</span> days together
+          </p>
+          <p className="text-xs font-medium text-muted-ink">
+            {daysToNextMilestone} to go until {nextMilestone.toLocaleString()}
+          </p>
+        </div>
+        <div
+          role="progressbar" aria-label={`Progress to ${nextMilestone} days`} aria-valuenow={milestoneProgress} aria-valuemin={0} aria-valuemax={100}
+          className="relative mr-2 h-2.5 rounded-full bg-brand-100"
+        >
+          <div className="grow-bar relative h-full rounded-full bg-gradient-to-r from-mint via-candy to-blush" style={{ width: `${Math.max(4, milestoneProgress)}%` }}>
+            <span aria-hidden className="absolute -right-2.5 top-1/2 -translate-y-1/2 text-base leading-none">💝</span>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 p-4">
@@ -153,6 +196,14 @@ export default function CoupleLoveHero() {
             {action.label}
           </button>
         ))}
+      </div>
+
+      <div className="mx-4 mb-4 flex items-start gap-2.5 rounded-2xl bg-brand-50 p-3.5">
+        <span aria-hidden className="bob text-lg leading-none">🌷</span>
+        <p className="text-xs font-medium text-ink">
+          <span className="block font-bold">Little idea for today</span>
+          {getDailyIdea()}
+        </p>
       </div>
 
       {/* Love Note Modal */}
@@ -182,7 +233,7 @@ export default function CoupleLoveHero() {
               <button
                 onClick={handleSendNote}
                 disabled={!noteText.trim()}
-                className="flex-1 py-2 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white shadow-md active:scale-95 transition-all"
+                className="flex-1 py-2 text-xs font-bold rounded-xl bg-candy hover:bg-candy-deep disabled:opacity-40 text-cocoa shadow-md active:scale-95 transition-all"
               >
                 Send 💌
               </button>

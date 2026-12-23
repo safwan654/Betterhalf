@@ -112,7 +112,7 @@ export default function VaultPage() {
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-brand-600 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full py-2.5 bg-candy text-cocoa font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="h-4 w-4" /> Index Document
             </button>

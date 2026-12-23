@@ -230,7 +230,7 @@ export default function SpiritualTracker() {
             onClick={() => setActiveTab("CHECKLIST")}
             className={`flex-1 py-2.5 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "CHECKLIST"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-candy text-cocoa shadow-sm"
                 : "text-muted-ink dark:text-zinc-400 hover:text-ink"
             }`}
           >
@@ -240,7 +240,7 @@ export default function SpiritualTracker() {
             onClick={() => setActiveTab("CALENDAR")}
             className={`flex-1 py-2.5 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "CALENDAR"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-candy text-cocoa shadow-sm"
                 : "text-muted-ink dark:text-zinc-400 hover:text-ink"
             }`}
           >
@@ -310,7 +310,7 @@ export default function SpiritualTracker() {
               <div className="grid grid-cols-12 gap-2 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
                 <div className="col-span-4">Prayer</div>
                 <div className="col-span-2 flex items-center justify-center gap-1">
-                  <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                  <div className="h-4 w-4 rounded-full overflow-hidden bg-mint text-leaf flex items-center justify-center text-[10px] font-black shrink-0">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
@@ -319,7 +319,7 @@ export default function SpiritualTracker() {
                   </div>
                 </div>
                 <div className="col-span-2 flex items-center justify-center gap-1">
-                  <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                  <div className="h-4 w-4 rounded-full overflow-hidden bg-blush text-berry flex items-center justify-center text-[10px] font-black shrink-0">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
@@ -387,18 +387,18 @@ export default function SpiritualTracker() {
                       <button 
                         onClick={() => handleLogClick(prayer.id, prayer.name, "husband", prayer.husband)}
                         className={`h-7 w-7 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                          hStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-sm" :
-                          hStatus === "LATE" ? "bg-amber-500 text-white shadow-sm" :
-                          hStatus === "QADA" ? "bg-purple-500 text-white shadow-sm" :
-                          hStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-sm" :
-                          hStatus === "MISSED" ? "bg-rose-500 text-white shadow-sm" :
+                          hStatus === "ON_TIME" ? "bg-mint text-leaf" :
+                          hStatus === "LATE" ? "bg-amber-200 text-amber-800" :
+                          hStatus === "QADA" ? "bg-purple-200 text-purple-800" :
+                          hStatus === "EXEMPT" ? "bg-sky-100 text-sky-700" :
+                          hStatus === "MISSED" ? "bg-blush text-berry" :
                           "bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-300 dark:text-zinc-600"
                         }`}
                       >
                         {hStatus === "ON_TIME" ? <CheckCircle2 className="h-4 w-4" /> :
                          hStatus === "LATE" ? <Clock className="h-4 w-4" /> :
                          hStatus === "QADA" ? <Sparkles className="h-4 w-4" /> :
-                         hStatus === "EXEMPT" ? <Heart className="h-4 w-4" fill="white" /> :
+                         hStatus === "EXEMPT" ? <Heart className="h-4 w-4" fill="currentColor" /> :
                          hStatus === "MISSED" ? <X className="h-4 w-4" /> :
                          <div className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-700" />}
                       </button>
@@ -421,18 +421,18 @@ export default function SpiritualTracker() {
                           <button 
                             onClick={() => handleLogClick(prayer.id, prayer.name, "wife", prayer.wife)}
                             className={`h-7 w-7 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                              wStatus === "ON_TIME" ? "bg-emerald-500 text-white shadow-sm" :
-                              wStatus === "LATE" ? "bg-amber-500 text-white shadow-sm" :
-                              wStatus === "QADA" ? "bg-purple-500 text-white shadow-sm" :
-                              wStatus === "EXEMPT" ? "bg-blue-500 text-white shadow-sm" :
-                              wStatus === "MISSED" ? "bg-rose-500 text-white shadow-sm" :
+                              wStatus === "ON_TIME" ? "bg-mint text-leaf" :
+                              wStatus === "LATE" ? "bg-amber-200 text-amber-800" :
+                              wStatus === "QADA" ? "bg-purple-200 text-purple-800" :
+                              wStatus === "EXEMPT" ? "bg-sky-100 text-sky-700" :
+                              wStatus === "MISSED" ? "bg-blush text-berry" :
                               "bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-300 dark:text-zinc-600"
                             }`}
                           >
                             {wStatus === "ON_TIME" ? <CheckCircle2 className="h-4 w-4" /> :
                              wStatus === "LATE" ? <Clock className="h-4 w-4" /> :
                              wStatus === "QADA" ? <Sparkles className="h-4 w-4" /> :
-                             wStatus === "EXEMPT" ? <Heart className="h-4 w-4" fill="white" /> :
+                             wStatus === "EXEMPT" ? <Heart className="h-4 w-4" fill="currentColor" /> :
                              wStatus === "MISSED" ? <X className="h-4 w-4" /> :
                              <div className="h-2 w-2 rounded-full bg-slate-300 dark:bg-zinc-700" />}
                           </button>

@@ -219,8 +219,8 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [relationshipStartDate, setRelationshipStartDateState] = useState<string>("2024-05-20");
   const [coupleDailyAnswers, setCoupleDailyAnswersState] = useState<Record<string, CoupleDailyAnswer>>({});
   const [journalEntries, setJournalEntriesState] = useState<Record<string, JournalDayEntry>>({});
-  const [husbandTimezone, setHusbandTimezoneState] = useState("America/New_York");
-  const [wifeTimezone, setWifeTimezoneState] = useState("America/Los_Angeles");
+  const [husbandTimezone, setHusbandTimezoneState] = useState("Asia/Dubai");
+  const [wifeTimezone, setWifeTimezoneState] = useState("Asia/Kolkata");
   const [husbandName, setHusbandNameState] = useState("Husband");
   const [wifeName, setWifeNameState] = useState("Wife");
   const [husbandPhoto, setHusbandPhotoState] = useState<string | null>(null);

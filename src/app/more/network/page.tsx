@@ -83,9 +83,9 @@ export default function NetworkPage() {
         </div>
 
         {/* Motivation outreach call */}
-        <section className="bg-brand-600 text-white rounded-3xl p-5 shadow-lg flex flex-col gap-2">
-          <span className="text-xs font-black uppercase tracking-wider text-rose-100 flex items-center gap-1.5">
-            <Heart className="h-4 w-4 text-white fill-white" /> Family outreach Sync
+        <section className="bg-candy text-cocoa rounded-3xl p-5 shadow-lg flex flex-col gap-2">
+          <span className="text-xs font-black uppercase tracking-wider text-cocoa flex items-center gap-1.5">
+            <Heart className="h-4 w-4 fill-current" /> Family outreach Sync
           </span>
           <p className="text-xs font-medium leading-relaxed mt-1">
             &ldquo;Family is not an important thing. It&apos;s everything.&rdquo; BetterHalf reminds you to stay in close contact with your parents, siblings, and loved ones.
@@ -128,7 +128,7 @@ export default function NetworkPage() {
               </select>
               <button
                 type="submit"
-                className="py-2.5 px-5 bg-brand-600 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                className="py-2.5 px-5 bg-candy text-cocoa font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Plus className="h-4 w-4" /> Add Reminder
               </button>

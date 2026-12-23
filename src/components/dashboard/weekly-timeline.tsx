@@ -50,25 +50,25 @@ export default function WeeklyTimeline() {
               onClick={() => setGlobalSelectedDate(day.dateString)}
               className={`flex flex-col items-center justify-center min-w-0 flex-1 h-[4.5rem] rounded-2xl transition-all relative active:scale-95 ${
                 isSelected 
-                  ? "bg-brand-600 text-white font-black" 
+                  ? "bg-candy text-cocoa font-black" 
                   : day.isToday 
                     ? "bg-sunk border-2 border-brand-300 text-ink dark:bg-zinc-850 dark:text-zinc-200"
                     : "bg-white/90 dark:bg-zinc-900 border border-line text-muted-ink dark:text-zinc-400 hover:bg-brand-50/50"
               }`}
             >
-              <span className={`text-[11px] font-bold mb-0.5 ${isSelected ? "text-white/90" : day.isToday ? "text-brand-500 font-extrabold" : "text-muted-ink dark:text-zinc-400"}`}>
+              <span className={`text-[11px] font-bold mb-0.5 ${isSelected ? "text-cocoa" : day.isToday ? "text-brand-500 font-extrabold" : "text-muted-ink dark:text-zinc-400"}`}>
                 {format(day.date, "E")}
               </span>
-              <span className={`text-base font-black leading-none ${isSelected ? "text-white" : day.isToday ? "text-ink dark:text-zinc-100 font-black" : "text-ink dark:text-zinc-300"}`}>
+              <span className={`text-base font-black leading-none ${isSelected ? "text-cocoa" : day.isToday ? "text-ink dark:text-zinc-100 font-black" : "text-ink dark:text-zinc-300"}`}>
                 {format(day.date, "d")}
               </span>
               
               {/* Dot Indicator for pending tasks / items */}
               {day.hasPendingItems && !isSelected && (
-                <span className="absolute bottom-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse" />
+                <span className="absolute bottom-1.5 w-1.5 h-1.5 rounded-full bg-candy animate-pulse" />
               )}
               {day.hasPendingItems && isSelected && (
-                <span className="absolute bottom-1.5 w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span className="absolute bottom-1.5 w-1.5 h-1.5 rounded-full bg-berry animate-pulse" />
               )}
             </button>
           );

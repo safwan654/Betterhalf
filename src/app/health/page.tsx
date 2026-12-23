@@ -203,7 +203,7 @@ export default function HealthPage() {
             <div className="flex flex-col p-3.5 rounded-2xl bg-sunk dark:bg-zinc-900 border border-line gap-2 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-mint text-leaf flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
@@ -212,14 +212,14 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-100 truncate">{husbandName}</span>
                 </div>
-                <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+                <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                   {husbandProteinPercent}%
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between pt-0.5">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-base font-black text-amber-600 dark:text-amber-400">{nutrition.husband.protein}g</span>
+                  <span className="text-base font-black text-emerald-600 dark:text-emerald-400">{nutrition.husband.protein}g</span>
                   <span className="text-[12px] font-bold text-slate-400">/ {nutrition.husband.proteinGoal}g</span>
                 </div>
                 <span className="text-[11px] font-semibold text-slate-400">
@@ -229,7 +229,7 @@ export default function HealthPage() {
 
               <div className="h-2 w-full bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden mt-0.5">
                 <div 
-                  className="h-full bg-amber-500 rounded-full transition-all duration-500"
+                  className="h-full bg-mint rounded-full transition-all duration-500"
                   style={{ width: `${husbandProteinPercent}%` }}
                 />
               </div>
@@ -239,7 +239,7 @@ export default function HealthPage() {
             <div className="flex flex-col p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 gap-2 shadow-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-blush text-berry flex items-center justify-center text-[11px] font-black shrink-0 border border-white dark:border-zinc-700">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
@@ -292,7 +292,7 @@ export default function HealthPage() {
             <button
               type="submit"
               disabled={!proteinInput}
-              className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white font-bold transition-all active:scale-95"
+              className="p-2.5 rounded-xl bg-amber-200 hover:bg-amber-300 disabled:opacity-40 text-amber-800 font-bold transition-all active:scale-95"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -353,7 +353,7 @@ export default function HealthPage() {
               <button
                 type="submit"
                 disabled={!newDuration}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
+                className="px-4 py-2 rounded-xl bg-mint hover:bg-mint-deep disabled:opacity-40 text-leaf font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" /> Log
               </button>
@@ -406,11 +406,11 @@ export default function HealthPage() {
             {/* Husband Profile Card */}
             <div 
               onClick={() => openHealthModal("husband")}
-              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 flex flex-col gap-2 cursor-pointer hover:border-amber-400 transition-all active:scale-98"
+              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 flex flex-col gap-2 cursor-pointer hover:border-emerald-400 transition-all active:scale-98"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[11px] font-black shrink-0">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-mint text-leaf flex items-center justify-center text-[11px] font-black shrink-0">
                     {husbandPhoto ? (
                       <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
                     ) : (
@@ -419,7 +419,7 @@ export default function HealthPage() {
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-zinc-200">{husbandName}</span>
                 </div>
-                <span className="text-[11px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">Edit</span>
+                <span className="text-[11px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">Edit</span>
               </div>
               <div className="flex flex-col text-[12px] text-slate-500 dark:text-zinc-400 gap-0.5 pt-1">
                 <span>Height: <strong className="text-slate-700 dark:text-zinc-200">{healthProfiles.husband?.height || "—"}</strong></span>
@@ -438,7 +438,7 @@ export default function HealthPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[11px] font-black shrink-0">
+                  <div className="h-6 w-6 rounded-full overflow-hidden bg-blush text-berry flex items-center justify-center text-[11px] font-black shrink-0">
                     {wifePhoto ? (
                       <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
                     ) : (
@@ -506,7 +506,7 @@ export default function HealthPage() {
               <button
                 type="submit"
                 disabled={!newDocName || !newDocReason}
-                className="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
+                className="px-4 py-1.5 rounded-xl bg-candy hover:bg-candy-deep disabled:opacity-40 text-cocoa font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
@@ -631,7 +631,7 @@ export default function HealthPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-brand-500 hover:bg-brand-600 text-white shadow-md transition-all"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl bg-candy hover:bg-candy-deep text-cocoa shadow-md transition-all"
                 >
                   Save Profile
                 </button>
