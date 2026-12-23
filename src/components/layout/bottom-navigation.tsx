@@ -28,13 +28,15 @@ export default function BottomNavigation() {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-1 flex-col items-center gap-1 border-t-2 pt-2.5 pb-1 text-[11px] transition-colors",
+                "flex flex-1 flex-col items-center gap-1 pt-2 pb-1 text-[11px] transition-colors",
                 isActive
-                  ? "border-brand-600 font-bold text-brand-600"
-                  : "border-transparent font-semibold text-muted-ink hover:text-ink"
+                  ? "font-bold text-brand-600"
+                  : "font-semibold text-muted-ink hover:text-ink"
               )}
             >
-              <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.25]" : "stroke-[1.75]")} />
+              <span className={cn("rounded-full px-4 py-1 transition-colors", isActive && "bg-brand-100")}>
+                <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.25]" : "stroke-[1.75]")} />
+              </span>
               <span className="leading-tight">{item.label}</span>
             </Link>
           );

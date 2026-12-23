@@ -7,6 +7,7 @@ import BottomNavigation from "@/components/layout/bottom-navigation";
 import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
 import EntryAnimation from "@/components/animations/EntryAnimation";
 import CoupleLoveHero from "@/components/dashboard/CoupleLoveHero";
+import NextPrayers from "@/components/dashboard/NextPrayers";
 import CoupleQuestionWidget from "@/components/dashboard/CoupleQuestionWidget";
 import CareCard from "@/components/spiritual/CareCard";
 import { MOOD_CONFIGS } from "@/lib/journal";
@@ -75,10 +76,12 @@ export default function Dashboard() {
     <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
       <Header />
       
-      <main className="mx-auto max-w-md px-4 pt-4 pb-12 flex flex-col gap-5">
+      <main className="mx-auto max-w-md px-4 rise pt-4 pb-12 flex flex-col gap-5">
         
         {/* 1. Signature Couple² Love, Days Together & Heartbeat Hero */}
         <CoupleLoveHero />
+
+        <NextPrayers />
 
         {/* 2. "Discover More About Each Other" Daily Couple Question */}
         <CoupleQuestionWidget />
@@ -133,10 +136,10 @@ export default function Dashboard() {
                   <span className="text-xs">{isSpicy ? "🔥" : "🤍"}</span>
 
                   {/* Husband Avatar Pill */}
-                  <div className="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-xl border border-amber-100 shadow-2xs">
+                  <div className="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-xl border border-emerald-100 shadow-2xs">
                     <span className="text-base">{husbandMood?.emoji || "👦"}</span>
                     <div className="flex flex-col">
-                      <span className="text-[11px] font-black text-amber-700">{husbandName}</span>
+                      <span className="text-[11px] font-black text-emerald-700">{husbandName}</span>
                       <span className="text-[10px] font-bold text-muted-ink">{husbandMood ? husbandMood.label.split(" ")[0] : "Thinking..."}</span>
                     </div>
                   </div>
@@ -148,7 +151,7 @@ export default function Dashboard() {
                     bothWrote
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : (hasWife || hasHusband)
-                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : "bg-brand-50 text-brand-600 border-brand-200"
                   }`}>
                     {bothWrote ? "Unlocked" : (hasWife || hasHusband) ? "1 Waiting 🔒" : "Write"}
@@ -194,7 +197,7 @@ export default function Dashboard() {
             {currentPrayers.map((prayer) => (
               <span key={prayer.id} className="text-center font-semibold text-muted-ink">{prayer.name}</span>
             ))}
-            {([["husband", husbandName, "bg-amber-500"], ["wife", wifeName, "bg-rose-500"]] as const).map(([person, name, fill]) => (
+            {([["husband", husbandName, "bg-mint text-leaf"], ["wife", wifeName, "bg-blush text-berry"]] as const).map(([person, name, fill]) => (
               <Fragment key={person}>
                 <span className="truncate pr-2 font-bold text-ink">{name}</span>
                 {currentPrayers.map((prayer) => {
@@ -206,7 +209,7 @@ export default function Dashboard() {
                       role="img"
                       aria-label={`${name}, ${prayer.name}: ${status ? status.replace("_", " ").toLowerCase() : "not logged"}`}
                       className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full ${
-                        !status ? "border border-slate-300" : missed ? "border border-rose-500 text-rose-600" : `${fill} text-white`
+                        !status ? "border border-slate-300" : missed ? "border border-rose-500 text-rose-600" : `${fill} pop`
                       }`}
                     >
                       {missed ? <X className="h-3.5 w-3.5" /> : status ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : null}
@@ -245,7 +248,7 @@ export default function Dashboard() {
               </span>
               <Link 
                 href="/tasks" 
-                className="mt-2 text-[11px] font-black bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-1.5 rounded-full shadow-sm transition-all active:scale-95"
+                className="mt-2 text-[11px] font-black bg-candy hover:bg-candy-deep text-cocoa px-3.5 py-1.5 rounded-full shadow-sm transition-all active:scale-95"
               >
                 {activeTasks.length > 0 ? "View All Tasks" : "+ Add a Task"}
               </Link>

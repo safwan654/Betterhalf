@@ -33,8 +33,8 @@ export default function Login() {
       <div className="w-full max-w-sm flex flex-col gap-8 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-slate-100 dark:border-zinc-800">
         
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="h-16 w-16 rounded-full bg-brand-600 flex items-center justify-center mb-2">
-            <Heart className="h-8 w-8 text-white fill-current" />
+          <div className="h-16 w-16 rounded-full bg-candy flex items-center justify-center mb-2">
+            <Heart className="h-8 w-8 text-cocoa fill-current" />
           </div>
           <h1 className="text-2xl font-black tracking-tight text-slate-800 dark:text-zinc-100">BetterHalf OS</h1>
           <p className="text-xs font-semibold text-slate-400 dark:text-zinc-500 max-w-[80%]">
@@ -51,7 +51,7 @@ export default function Login() {
                 onClick={() => { setSelectedUser("HUSBAND"); setError(false); }}
                 className={`py-3 rounded-2xl border-2 font-bold text-sm transition-all active:scale-95 ${
                   selectedUser === "HUSBAND" 
-                    ? "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-500" 
+                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-500" 
                     : "border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:border-slate-200 dark:hover:border-zinc-700"
                 }`}
               >
@@ -89,7 +89,7 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full bg-brand-600 hover:bg-brand-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 mt-2"
+            className="w-full bg-candy hover:bg-candy-deep dark:bg-zinc-100 dark:hover:bg-white text-cocoa dark:text-slate-900 font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 mt-2"
           >
             Access Household
           </button>

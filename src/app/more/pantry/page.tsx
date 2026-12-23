@@ -81,7 +81,7 @@ export default function PantryPage() {
             />
             <button
               type="submit"
-              className="p-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center active:scale-95 transition-all"
+              className="p-3 bg-candy hover:bg-candy-deep text-cocoa font-bold rounded-2xl shadow-sm flex items-center justify-center active:scale-95 transition-all"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -95,7 +95,7 @@ export default function PantryPage() {
                 className={cn(
                   "px-3 py-1.5 text-[11px] font-black rounded-xl uppercase tracking-wider border transition-all shadow-2xs active:scale-95",
                   newItemCat === cat 
-                    ? "bg-brand-500 text-white border-brand-500" 
+                    ? "bg-candy text-cocoa border-brand-500" 
                     : "bg-sunk dark:bg-zinc-900 border-line text-muted-ink"
                 )}
               >

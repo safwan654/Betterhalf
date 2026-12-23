@@ -86,7 +86,7 @@ export default function CareCard() {
         <button
           onClick={() => handleSend(customNote)}
           disabled={!customNote.trim()}
-          className="p-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white font-bold transition-all active:scale-95 shrink-0"
+          className="p-2.5 rounded-xl bg-candy hover:bg-candy-deep disabled:opacity-40 text-cocoa font-bold transition-all active:scale-95 shrink-0"
         >
           <Send className="h-3.5 w-3.5" />
         </button>

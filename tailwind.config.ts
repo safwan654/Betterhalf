@@ -44,45 +44,35 @@ const config: Config = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         // Named surfaces and text used across every page
-        ink: "#15241D",
-        "muted-ink": "#5A6A62",
-        line: "#DCE4DF",
-        sunk: "#F4F7F5",
+        ink: "#4A3226",
+        "muted-ink": "#846553",
+        line: "#FBE2D2",
+        sunk: "#FFF9F4",
         surface: "#FFFFFF",
-        // Main action colour
-        brand: {
-          50: "#EDF5F1", 100: "#D7E9E0", 200: "#B0D3C3", 300: "#7FB59E", 400: "#4A9276",
-          500: "#24735A", 600: "#125C46", 700: "#0E4938", 800: "#0B392C", 900: "#082A21",
-        },
-        // Success states share the main green
-        emerald: {
-          50: "#EDF5F1", 100: "#D7E9E0", 200: "#B0D3C3", 300: "#7FB59E", 400: "#4A9276",
-          500: "#24735A", 600: "#125C46", 700: "#0E4938", 800: "#0B392C", 900: "#082A21",
-        },
-        // Fertility and cycle
-        purple: {
-          50: "#F5F2F8", 100: "#E9E2EF", 200: "#D2C5DF", 300: "#B29DC6", 400: "#8F74A9",
-          500: "#73568F", 600: "#5D4376", 700: "#4A355E", 800: "#372847", 900: "#261B32", 950: "#18111F",
-        },
-        // Him
-        amber: {
-          50: "#FBF5E8", 100: "#F6E8C8", 200: "#ECD294", 300: "#DFB75B", 400: "#D19E33",
-          500: "#B9821A", 600: "#976710", 700: "#76500F", 800: "#573B0E", 900: "#3C290B",
-        },
+        // Pastel fills, always paired with the dark text next to them
+        candy: { DEFAULT: "#FFD3B3", deep: "#FFC398" },
+        cocoa: "#74390F",
+        blush: { DEFAULT: "#FFCBDA", deep: "#FFB5CC" },
+        berry: "#7D2349",
+        mint: { DEFAULT: "#BDEBD0", deep: "#A2DFBB" },
+        leaf: "#1F5A3C",
+        // Main accent: peach
+        brand: { 50: "#FFF8F2", 100: "#FFECDD", 200: "#FFDDC4", 300: "#FFC79F", 400: "#F7A56C", 500: "#D9772F", 600: "#A85417", 700: "#8A4412", 800: "#6B3510", 900: "#4E270C" },
+        // Him, and anything finished: mint green
+        emerald: { 50: "#F1FBF5", 100: "#E0F6E9", 200: "#C4EDD4", 300: "#9CDDB6", 400: "#62BC8B", 500: "#3E9A6B", 600: "#28774F", 700: "#1F6040", 800: "#1A4B33", 900: "#123524" },
         // Her
-        rose: {
-          50: "#FBF0F3", 100: "#F6DEE5", 200: "#ECBBC9", 300: "#DE8FA6", 400: "#CF6283",
-          500: "#BC4067", 600: "#9E2F53", 700: "#7E2542", 800: "#5E1C32", 900: "#421424", 950: "#2A0B16",
-        },
-        slate: {
-          50: "#F4F7F5", 100: "#EAEFEC", 200: "#DCE4DF", 300: "#BBC7C0", 400: "#66766E",
-          500: "#5A6A62", 600: "#43524A", 700: "#2C3A33", 800: "#15241D", 900: "#0D1813",
-        },
+        rose: { 50: "#FFF3F7", 100: "#FFE4EC", 200: "#FFCDDC", 300: "#FFB0C8", 400: "#F587AA", 500: "#E0608B", 600: "#B83C69", 700: "#962E55", 800: "#742343", 900: "#531830", 950: "#330E1D" },
+        // Late and waiting: honey
+        amber: { 50: "#FFF9EC", 100: "#FFF0CF", 200: "#FFE2A3", 300: "#FBCF74", 400: "#EDB549", 500: "#CF922A", 600: "#966512", 700: "#77500F", 800: "#593C0D", 900: "#3E2A0A" },
+        // Cycle and fertility: lavender
+        purple: { 50: "#F9F6FE", 100: "#F0EAFB", 200: "#E0D5F6", 300: "#C9B7EC", 400: "#AB93DB", 500: "#8E73C4", 600: "#7053A6", 700: "#5A4287", 800: "#443266", 900: "#302349", 950: "#1F162F" },
+        // Neutrals with a hint of pink
+        slate: { 50: "#FFFAF6", 100: "#FCF0E7", 200: "#F7E3D5", 300: "#E3C9B7", 400: "#93725E", 500: "#846553", 600: "#6A4E3F", 700: "#573D30", 800: "#4A3226", 900: "#35231A" },
       },
       borderRadius: {
-        xl: "10px",
-        "2xl": "12px",
-        "3xl": "16px",
+        xl: "14px",
+        "2xl": "18px",
+        "3xl": "26px",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
@@ -90,12 +80,12 @@ const config: Config = {
       fontSize: {
         xs: ["13px", "18px"],
       },
-      // The markup leans on heavy weights; soften the whole scale here
+      // The markup leans on heavy weights; even out the scale here
       fontWeight: {
-        semibold: "500",
-        bold: "600",
-        extrabold: "600",
-        black: "700",
+        semibold: "600",
+        bold: "700",
+        extrabold: "800",
+        black: "800",
       },
       spacing: {
         "4.5": "1.125rem",
@@ -104,9 +94,9 @@ const config: Config = {
         "98": "0.98",
       },
       boxShadow: {
-        sm: "0 1px 2px rgb(21 36 29 / 0.05)",
-        md: "0 2px 6px rgb(21 36 29 / 0.08)",
-        lg: "0 6px 18px rgb(21 36 29 / 0.10)",
+        sm: "0 1px 2px rgb(168 84 23 / 0.05)",
+        md: "0 2px 6px rgb(168 84 23 / 0.08)",
+        lg: "0 6px 18px rgb(168 84 23 / 0.10)",
       },
     },
   },

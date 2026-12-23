@@ -4,8 +4,8 @@
   "description": "The ultimate OS for couples.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#FFF4EB",
+  "theme_color": "#FFF4EB",
   "icons": [
     {
       "src": "/icon.jpg",

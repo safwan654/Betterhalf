@@ -15,44 +15,44 @@ export default function NotificationAlert() {
       
       let title = "";
       let subtitle = "";
-      let icon = <Sparkles className="h-6 w-6 text-white" />;
+      let icon = <Sparkles className="h-6 w-6 text-berry" />;
       
       if (pendingAnimation === "TASK_ALERT") {
         title = `${partnerName} Assigned a Task`;
         subtitle = interactionPayload || "a new task";
-        icon = <CheckSquare className="h-6 w-6 text-white" />;
+        icon = <CheckSquare className="h-6 w-6 text-berry" />;
       } else if (pendingAnimation === "PRAYER_ALERT") {
         title = "Prayer Reminder 🕌";
         subtitle = interactionPayload || `${partnerName} sent a prayer reminder`;
-        icon = <Bell className="h-6 w-6 text-white" />;
+        icon = <Bell className="h-6 w-6 text-berry" />;
       } else if (pendingAnimation === "PRAYER_COMPLETE") {
         title = "Prayer Completed ✅";
         subtitle = interactionPayload || `${partnerName} completed prayer`;
-        icon = <Sparkles className="h-6 w-6 text-white" />;
+        icon = <Sparkles className="h-6 w-6 text-berry" />;
       } else if (pendingAnimation === "PRAYER_CELEBRATION") {
         title = "Prayer Complete Together 🤍";
         subtitle = interactionPayload || "Alhamdulillah! Both of you prayed today!";
-        icon = <Heart className="h-6 w-6 text-white" fill="white" />;
+        icon = <Heart className="h-6 w-6 text-berry" fill="currentColor" />;
       } else if (pendingAnimation === "CARE_NOTE") {
         title = "Love Note 💌";
         subtitle = interactionPayload || `${partnerName} sent you some love 🤍`;
-        icon = <Heart className="h-6 w-6 text-white" fill="white" />;
+        icon = <Heart className="h-6 w-6 text-berry" fill="currentColor" />;
       } else if (pendingAnimation === "PERIOD_START") {
         title = "Cycle Update 🌸";
         subtitle = interactionPayload || "Her cycle just started. Extra care today 🤍";
-        icon = <Heart className="h-6 w-6 text-white" fill="white" />;
+        icon = <Heart className="h-6 w-6 text-berry" fill="currentColor" />;
       } else if (pendingAnimation === "PERIOD_END") {
         title = "Cycle Update 🌸";
         subtitle = interactionPayload || "Her cycle ended — prayer tracking resumes";
-        icon = <Sparkles className="h-6 w-6 text-white" />;
+        icon = <Sparkles className="h-6 w-6 text-berry" />;
       } else if (pendingAnimation === "HUG") {
         title = `Warm Hug from ${partnerName} 🤗`;
         subtitle = interactionPayload || `${partnerName} wrapped you in a tight, warm hug 🫂💖`;
-        icon = <Heart className="h-6 w-6 text-white" fill="white" />;
+        icon = <Heart className="h-6 w-6 text-berry" fill="currentColor" />;
       } else if (pendingAnimation === "KISS") {
         title = `Sweet Kiss from ${partnerName} 💋`;
         subtitle = interactionPayload || `${partnerName} blew you a sweet kiss 😘✨`;
-        icon = <Heart className="h-6 w-6 text-white" fill="white" />;
+        icon = <Heart className="h-6 w-6 text-berry" fill="currentColor" />;
       }
 
       setAlertContent({ title, subtitle, type: pendingAnimation, icon });
@@ -81,16 +81,16 @@ export default function NotificationAlert() {
         show ? "translate-y-0 opacity-100" : "-translate-y-12 opacity-0"
       }`}
     >
-      <div className={`text-white rounded-2xl p-4 shadow-xl flex items-center gap-4 max-w-sm w-full border ${
-        alertContent.type === "TASK_ALERT" ? "bg-amber-500 border-amber-400" :
-        alertContent.type === "PRAYER_ALERT" ? "bg-amber-500 border-amber-400" :
-        alertContent.type === "PRAYER_COMPLETE" ? "bg-emerald-600 border-emerald-500" :
-        alertContent.type === "PRAYER_CELEBRATION" ? "bg-brand-600 border-emerald-400" :
-        alertContent.type === "CARE_NOTE" || alertContent.type === "PERIOD_START" ? "bg-brand-600 border-rose-400" :
-        alertContent.type === "PERIOD_END" ? "bg-brand-600 border-emerald-400" :
-        "bg-rose-500 border-rose-400"
+      <div className={`text-berry rounded-2xl p-4 shadow-xl flex items-center gap-4 max-w-sm w-full border ${
+        alertContent.type === "TASK_ALERT" ? "bg-amber-200 border-amber-300" :
+        alertContent.type === "PRAYER_ALERT" ? "bg-amber-200 border-amber-300" :
+        alertContent.type === "PRAYER_COMPLETE" ? "bg-mint border-emerald-400" :
+        alertContent.type === "PRAYER_CELEBRATION" ? "bg-mint border-emerald-400" :
+        alertContent.type === "CARE_NOTE" || alertContent.type === "PERIOD_START" ? "bg-blush border-rose-400" :
+        alertContent.type === "PERIOD_END" ? "bg-mint border-emerald-400" :
+        "bg-candy border-rose-400"
       }`}>
-        <div className="bg-white/20 p-2 rounded-full">
+        <div className="bg-white/60 p-2 rounded-full">
           {alertContent.icon}
         </div>
         <div className="flex flex-col">

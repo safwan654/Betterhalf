@@ -170,7 +170,7 @@ export default function Finance() {
             </button>
             <button 
               onClick={() => setShowAddModal(true)}
-              className="h-9 w-9 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-md transition-all active:scale-95"
+              className="h-9 w-9 bg-mint hover:bg-mint-deep text-leaf rounded-full flex items-center justify-center shadow-md transition-all active:scale-95"
               title="Add Transaction"
             >
               <Plus className="h-5 w-5" />
@@ -179,29 +179,29 @@ export default function Finance() {
         </div>
 
         {/* Liquid Balances Card */}
-        <section className="relative overflow-hidden rounded-3xl bg-brand-600 p-5 shadow-lg text-white flex flex-col gap-5">
+        <section className="relative overflow-hidden rounded-3xl bg-mint p-5 shadow-lg text-leaf flex flex-col gap-5">
           <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-black/10 blur-xl" />
           
           <div className="relative z-10 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-100 flex items-center gap-1.5"><Landmark className="h-3 w-3" /> Total Liquid Balance</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-leaf flex items-center gap-1.5"><Landmark className="h-3 w-3" /> Total Liquid Balance</span>
             </div>
             <h3 className="text-3xl font-black tracking-tight">{currency}{totalLiquid.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</h3>
           </div>
 
           <div className="relative z-10 grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-3 bg-black/10 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
-              <div className="p-2 bg-white/20 rounded-xl"><User className="h-4 w-4" /></div>
+            <div className="flex items-center gap-3 bg-white/60 rounded-2xl p-3 border border-white">
+              <div className="p-2 bg-white rounded-xl"><User className="h-4 w-4" /></div>
               <div className="flex flex-col">
-                <span className="text-[11px] font-black text-emerald-100 uppercase tracking-wider">His Acc</span>
+                <span className="text-[11px] font-black text-leaf uppercase tracking-wider">His Acc</span>
                 <span className="text-xs font-black">{currency}{liquidBalances.husband.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
               </div>
             </div>
-            <div className="flex items-center gap-3 bg-black/10 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
-              <div className="p-2 bg-white/20 rounded-xl"><User className="h-4 w-4" /></div>
+            <div className="flex items-center gap-3 bg-white/60 rounded-2xl p-3 border border-white">
+              <div className="p-2 bg-white rounded-xl"><User className="h-4 w-4" /></div>
               <div className="flex flex-col">
-                <span className="text-[11px] font-black text-emerald-100 uppercase tracking-wider">Her Acc</span>
+                <span className="text-[11px] font-black text-leaf uppercase tracking-wider">Her Acc</span>
                 <span className="text-xs font-black">{currency}{liquidBalances.wife.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
               </div>
             </div>
@@ -238,7 +238,7 @@ export default function Finance() {
                   <div className="flex flex-col flex-1 cursor-pointer" onClick={() => openEditModal(bill)}>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-black text-ink dark:text-zinc-200">{bill.name}</span>
-                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", bill.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : bill.allocation === "HUSBAND" ? "bg-amber-100 text-amber-700" : "bg-brand-100 text-brand-700")}>
+                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", bill.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : bill.allocation === "HUSBAND" ? "bg-emerald-100 text-emerald-700" : "bg-brand-100 text-brand-700")}>
                         {bill.allocation}
                       </span>
                     </div>
@@ -248,7 +248,7 @@ export default function Finance() {
                     <span className="font-black text-xs text-ink dark:text-zinc-100">{currency}{bill.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                     <button 
                       onClick={() => markAsPaid(bill.id)}
-                      className="text-[11px] font-black bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl transition-all shadow-xs active:scale-95"
+                      className="text-[11px] font-black bg-mint hover:bg-mint-deep text-leaf px-3 py-1.5 rounded-xl transition-all shadow-xs active:scale-95"
                     >
                       Mark Paid
                     </button>
@@ -277,7 +277,7 @@ export default function Finance() {
                   <div className="flex flex-col flex-1 cursor-pointer" onClick={() => openEditModal(tx)}>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-black text-ink">{tx.name}</span>
-                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", tx.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : tx.allocation === "HUSBAND" ? "bg-amber-100 text-amber-700" : "bg-brand-100 text-brand-700")}>
+                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", tx.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : tx.allocation === "HUSBAND" ? "bg-emerald-100 text-emerald-700" : "bg-brand-100 text-brand-700")}>
                         {tx.allocation}
                       </span>
                     </div>
@@ -365,7 +365,7 @@ export default function Finance() {
               <div className="flex flex-col gap-1">
                 <span className="text-[11px] font-black text-muted-ink uppercase tracking-wider">Allocation</span>
                 <div className="grid grid-cols-3 gap-2">
-                  <button onClick={() => setNewTxAllocation("HUSBAND")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "HUSBAND" ? "bg-amber-500 text-white border-amber-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Husband</button>
+                  <button onClick={() => setNewTxAllocation("HUSBAND")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "HUSBAND" ? "bg-mint text-leaf border-emerald-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Husband</button>
                   <button onClick={() => setNewTxAllocation("WIFE")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "WIFE" ? "bg-rose-500 text-white border-rose-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Wife</button>
                   <button onClick={() => setNewTxAllocation("SHARED")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "SHARED" ? "bg-purple-500 text-white border-purple-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Shared</button>
                 </div>
@@ -373,7 +373,7 @@ export default function Finance() {
 
               <button 
                 onClick={handleAddTransaction}
-                className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
+                className="w-full bg-mint hover:bg-mint-deep text-leaf font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
               >
                 {editingTxId ? "Save Changes" : (newTxType === "PENDING" ? "Add to Pending Bills" : "Log Expense")}
               </button>
@@ -395,14 +395,14 @@ export default function Finance() {
 
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-black text-amber-700 uppercase tracking-wider">His Account Balance</span>
+                <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider">His Account Balance</span>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-xs text-slate-400">{currency}</span>
                   <input 
                     type="number" 
                     value={editHusbandBalance}
                     onChange={(e) => setEditHusbandBalance(e.target.value)}
-                    className="w-full bg-sunk border border-line rounded-2xl pl-7 pr-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-amber-500"
+                    className="w-full bg-sunk border border-line rounded-2xl pl-7 pr-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -421,7 +421,7 @@ export default function Finance() {
 
               <button 
                 onClick={handleSaveBalances}
-                className="w-full bg-ink hover:bg-black text-white font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
+                className="w-full bg-candy hover:bg-candy-deep text-cocoa font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
               >
                 Save Balances
               </button>

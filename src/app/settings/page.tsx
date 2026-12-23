@@ -252,9 +252,9 @@ export default function Settings() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* 1. Husband DP Card */}
-            <div className="glass-panel rounded-3xl p-4 shadow-sm border border-line flex items-center gap-3.5 bg-gradient-to-br from-amber-50/50 via-white to-sunk">
+            <div className="glass-panel rounded-3xl p-4 shadow-sm border border-line flex items-center gap-3.5 bg-gradient-to-br from-emerald-50/50 via-white to-sunk">
               <div className="relative group shrink-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden bg-amber-500 flex items-center justify-center shadow-md text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
+                <div className="h-16 w-16 rounded-full overflow-hidden bg-mint flex items-center justify-center shadow-md text-2xl font-black text-leaf relative border-2 border-white dark:border-zinc-800">
                   {localHusbandPhoto ? (
                     <img src={localHusbandPhoto} alt="Husband DP" className="h-full w-full object-cover" />
                   ) : (
@@ -265,7 +265,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => husbandFileInputRef.current?.click()}
                   title="Upload / Change Husband Photo"
-                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
+                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-mint hover:bg-emerald-300 text-leaf rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
                 >
                   <Camera className="h-3 w-3" />
                 </button>
@@ -280,7 +280,7 @@ export default function Settings() {
 
               <div className="flex flex-col flex-1 gap-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     Husband
                   </span>
                   {localHusbandPhoto && (
@@ -298,7 +298,7 @@ export default function Settings() {
                   value={localHusbandName}
                   onChange={(e) => setLocalHusbandName(e.target.value)}
                   placeholder="Husband's Name"
-                  className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-amber-500 transition-colors"
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-emerald-500 transition-colors"
                 />
               </div>
             </div>
@@ -306,7 +306,7 @@ export default function Settings() {
             {/* 2. Wife DP Card */}
             <div className="glass-panel rounded-3xl p-4 shadow-sm border border-slate-100/60 dark:border-zinc-850 flex items-center gap-3.5 bg-gradient-to-br from-rose-50/40 via-white to-slate-50 dark:from-rose-950/10 dark:via-zinc-900 dark:to-zinc-900">
               <div className="relative group shrink-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden bg-rose-500 flex items-center justify-center shadow-md text-2xl font-black text-white relative border-2 border-white dark:border-zinc-800">
+                <div className="h-16 w-16 rounded-full overflow-hidden bg-blush flex items-center justify-center shadow-md text-2xl font-black text-berry relative border-2 border-white dark:border-zinc-800">
                   {localWifePhoto ? (
                     <img src={localWifePhoto} alt="Wife DP" className="h-full w-full object-cover" />
                   ) : (
@@ -317,7 +317,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => wifeFileInputRef.current?.click()}
                   title="Upload / Change Wife Photo"
-                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-rose-500 hover:bg-rose-600 text-white rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
+                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-candy hover:bg-candy-deep text-cocoa rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
                 >
                   <Camera className="h-3 w-3" />
                 </button>
@@ -422,7 +422,7 @@ export default function Settings() {
                     <select 
                       value={localHusbandTimezone}
                       onChange={(e) => setLocalHusbandTimezone(e.target.value)}
-                      className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs rounded-xl px-2.5 py-2 font-medium focus:outline-none focus:border-amber-500/50"
+                      className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs rounded-xl px-2.5 py-2 font-medium focus:outline-none focus:border-emerald-500/50"
                     >
                       {timezones.map(tz => <option key={tz.id} value={tz.id}>{tz.label}</option>)}
                     </select>
@@ -495,7 +495,7 @@ export default function Settings() {
                   type="button"
                   onClick={handleEnablePush}
                   disabled={isSubscribing}
-                  className="flex items-center justify-center gap-2 bg-brand-600 active:scale-95 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 bg-candy active:scale-95 text-cocoa font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
                 >
                   <Bell className="h-4 w-4" />
                   {isSubscribing ? "Subscribing Phone..." : "1. Enable Push Notifications on this Phone"}
@@ -632,7 +632,7 @@ export default function Settings() {
                       setLocalHusbandTimezone(preset.timezone);
                     }
                   }}
-                  className="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs rounded-xl px-2.5 py-2 font-bold focus:outline-none focus:border-amber-500/50"
+                  className="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs rounded-xl px-2.5 py-2 font-bold focus:outline-none focus:border-emerald-500/50"
                 >
                   {Object.keys(CITY_PRESETS).map(cityName => (
                     <option key={cityName} value={cityName}>{cityName}</option>
@@ -680,7 +680,7 @@ export default function Settings() {
           className={`w-full mt-2 flex items-center justify-center gap-2 font-bold text-sm py-4 rounded-2xl transition-all shadow-lg active:scale-95 ${
             isSaved 
               ? "bg-emerald-500 text-white" 
-              : "bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-zinc-900"
+              : "bg-candy hover:bg-candy-deep text-cocoa dark:bg-white dark:text-zinc-900"
           }`}
         >
           {isSaving ? (

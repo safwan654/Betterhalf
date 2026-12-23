@@ -532,7 +532,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
         <div className="grid grid-cols-12 gap-2 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 border-b border-slate-100 dark:border-zinc-800/50 items-center">
           <div className="col-span-4">Prayer</div>
           <div className="col-span-2 flex items-center justify-center gap-1">
-            <div className="h-4 w-4 rounded-full overflow-hidden bg-amber-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+            <div className="h-4 w-4 rounded-full overflow-hidden bg-mint text-leaf flex items-center justify-center text-[10px] font-black shrink-0">
               {husbandPhoto ? (
                 <img src={husbandPhoto} alt={husbandName} className="h-full w-full object-cover" />
               ) : (
@@ -541,7 +541,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
             </div>
           </div>
           <div className="col-span-2 flex items-center justify-center gap-1">
-            <div className="h-4 w-4 rounded-full overflow-hidden bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+            <div className="h-4 w-4 rounded-full overflow-hidden bg-blush text-berry flex items-center justify-center text-[10px] font-black shrink-0">
               {wifePhoto ? (
                 <img src={wifePhoto} alt={wifeName} className="h-full w-full object-cover" />
               ) : (
@@ -663,7 +663,7 @@ export default function SpiritualCalendar({ onSelectDate }: SpiritualCalendarPro
           <div className="glass-panel w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-white/20 dark:border-zinc-800 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
               <div className="flex flex-col">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
                   {loggingPrayer.person === "husband" ? husbandName : wifeName}'s Prayer
                 </span>
                 <h3 className="text-base font-extrabold text-slate-800 dark:text-zinc-100">

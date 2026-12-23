@@ -188,7 +188,7 @@ export default function JournalCalendar() {
                     entry
                       ? "bg-sky-100 text-sky-800 border border-sky-200"
                       : isCurrentDay
-                      ? "bg-brand-500 text-white shadow-2xs"
+                      ? "bg-candy text-cocoa shadow-2xs"
                       : "text-muted-ink"
                   }`}>
                     {dayNumber}
@@ -222,7 +222,7 @@ export default function JournalCalendar() {
                   {/* Lock Indicator if only partner wrote */}
                   {onlyOneWrote && (
                     <div className="absolute top-1 right-1">
-                      <Lock className="h-3 w-3 text-amber-500" />
+                      <Lock className="h-3 w-3 text-emerald-500" />
                     </div>
                   )}
 
@@ -273,10 +273,10 @@ export default function JournalCalendar() {
 
                 {/* Husband Entry Snippet */}
                 {hasHusband && (
-                  <div className="flex items-start gap-2.5 bg-amber-50/60 p-3 rounded-2xl border border-amber-100">
+                  <div className="flex items-start gap-2.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-100">
                     <span className="text-lg">👦</span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] font-black text-amber-700">{husbandName}</span>
+                      <span className="text-[11px] font-black text-emerald-700">{husbandName}</span>
                       <p className="text-xs font-semibold text-ink line-clamp-2">{entry.husband?.text}</p>
                     </div>
                   </div>
@@ -291,7 +291,7 @@ export default function JournalCalendar() {
       <button
         onClick={() => openWriteToday()}
         title="Write Today's Diary Entry"
-        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-brand-600 text-white shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
+        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-candy text-cocoa shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
       >
         <Pencil className="h-6 w-6 stroke-[2.5]" />
       </button>
@@ -409,14 +409,14 @@ function DayDetailModal({
         </div>
 
         {/* Husband Entry Card */}
-        <div className="flex flex-col gap-2 rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
+        <div className="flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xl">👦</span>
-              <span className="text-xs font-black text-amber-700">{husbandName}&apos;s Note</span>
+              <span className="text-xs font-black text-emerald-700">{husbandName}&apos;s Note</span>
             </div>
             {husbandMood && (
-              <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+              <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <span>{husbandMood.emoji}</span>
                 <span>{husbandMood.label}</span>
               </span>
@@ -431,7 +431,7 @@ function DayDetailModal({
               {entry.husband?.tags && entry.husband.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {entry.husband.tags.map(t => (
-                    <span key={t} className="text-[11px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                    <span key={t} className="text-[11px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       {t}
                     </span>
                   ))}
@@ -466,7 +466,7 @@ function DayDetailModal({
         {/* Write / Edit Button */}
         <button
           onClick={onWriteClick}
-          className="w-full py-3 rounded-2xl bg-brand-600 text-white text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-2xl bg-candy text-cocoa text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
         >
           <Pencil className="h-4 w-4" />
           {((isHusband && hasHusband) || (!isHusband && hasWife)) ? "Edit My Entry ✍️" : "Write My Entry ✍️"}
