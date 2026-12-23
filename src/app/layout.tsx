@@ -1,3 +1,4 @@
+import BottomNavigation from "@/components/layout/bottom-navigation";
 import "./globals.css";
 import { Nunito } from "next/font/google";
 import { GlobalProvider } from "@/context/GlobalContext";
@@ -24,6 +25,7 @@ export const viewport: Viewport = {
   themeColor: "#FFF4EB",
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -37,6 +39,7 @@ export default function RootLayout({
         <GlobalProvider>
           <AuthGuard>
             {children}
+            <BottomNavigation />
             <EntryAnimation />
             <NotificationAlert />
           </AuthGuard>

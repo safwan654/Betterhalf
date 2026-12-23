@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { Wallet, Plus, ArrowUpRight, ArrowDownRight, X, Clock, PenLine, Landmark, CreditCard, Users, User, ArrowRight } from "lucide-react";
 import { useGlobal, FinanceTransaction } from "@/context/GlobalContext";
 import { format, parseISO } from "date-fns";
@@ -431,7 +430,6 @@ export default function Finance() {
         document.body
       )}
 
-      <BottomNavigation />
     </div>
   );
 }

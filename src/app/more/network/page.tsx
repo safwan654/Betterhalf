@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { PhoneCall, Calendar, Plus, Trash2, ArrowLeft, Heart, Sparkles, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGlobal } from "@/context/GlobalContext";
@@ -181,7 +180,6 @@ export default function NetworkPage() {
 
       </main>
 
-      <BottomNavigation />
     </div>
   );
 }

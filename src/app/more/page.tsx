@@ -1,7 +1,6 @@
 "use client";
 
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useGlobal } from "@/context/GlobalContext";
@@ -165,7 +164,6 @@ export default function MoreIndex() {
         </section>
 
       </main>
-      <BottomNavigation />
     </div>
   );
 }

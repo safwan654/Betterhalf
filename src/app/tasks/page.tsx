@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { 
   CheckSquare, Plus, Clock, X, Tag, Trash2, Edit3, 
   Check, Calendar as CalendarIcon, User, Sparkles, CheckCircle2, RotateCcw 
@@ -627,7 +626,6 @@ export default function TasksEngine() {
         document.body
       )}
 
-      <BottomNavigation />
     </div>
   );
 }

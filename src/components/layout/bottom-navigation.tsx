@@ -5,38 +5,55 @@ import { usePathname } from "next/navigation";
 import { Home, Sparkles, Activity, BookHeart, Grip } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const NAV_ITEMS = [
+  { label: "Home", href: "/", icon: Home },
+  { label: "Journal", href: "/journal", icon: BookHeart },
+  { label: "Spiritual", href: "/spiritual", icon: Sparkles },
+  { label: "Health", href: "/health", icon: Activity },
+  { label: "More", href: "/more", icon: Grip },
+];
+
+const HIDDEN_ON = ["/login", "/settings"];
+// Pages opened from More that have no tab of their own
+const UNDER_MORE = ["/more", "/finance", "/tasks"];
+
+/** Floating glass bar. It lives in the layout so the bubble can slide between tabs. */
 export default function BottomNavigation() {
   const pathname = usePathname();
+  if (HIDDEN_ON.includes(pathname)) return null;
 
-  const navItems = [
-    { label: "Home", href: "/", icon: Home },
-    { label: "Journal", href: "/journal", icon: BookHeart },
-    { label: "Spiritual", href: "/spiritual", icon: Sparkles },
-    { label: "Health", href: "/health", icon: Activity },
-    { label: "More", href: "/more", icon: Grip },
-  ];
+  const current = UNDER_MORE.some(path => pathname.startsWith(path)) ? "/more" : pathname;
+  const activeIndex = NAV_ITEMS.findIndex(item => item.href === current);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-surface pb-[max(env(safe-area-inset-bottom,10px),10px)]">
-      <div className="mx-auto flex max-w-md items-center px-2">
-        {navItems.map((item) => {
+    <nav
+      aria-label="Main"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(calc(env(safe-area-inset-bottom)-10px),12px)]"
+    >
+      <div className="liquid-glass pointer-events-auto relative mx-auto flex max-w-md rounded-full p-1">
+        {activeIndex >= 0 && (
+          <span
+            aria-hidden
+            className="absolute inset-y-1 left-1 transition-transform duration-500 ease-[cubic-bezier(0.3,1.35,0.5,1)]"
+            style={{ width: `calc((100% - 0.5rem) / ${NAV_ITEMS.length})`, transform: `translateX(${activeIndex * 100}%)` }}
+          >
+            <span key={activeIndex} className="glass-bubble block h-full w-full rounded-full" />
+          </span>
+        )}
+        {NAV_ITEMS.map((item, index) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive = index === activeIndex;
           return (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-1 flex-col items-center gap-1 pt-2 pb-1 text-[11px] transition-colors",
-                isActive
-                  ? "font-bold text-brand-600"
-                  : "font-semibold text-muted-ink hover:text-ink"
+                "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] transition-[color,transform] duration-200 active:scale-90",
+                isActive ? "font-bold text-brand-700" : "font-semibold text-ink"
               )}
             >
-              <span className={cn("rounded-full px-4 py-1 transition-colors", isActive && "bg-brand-100")}>
-                <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.25]" : "stroke-[1.75]")} />
-              </span>
+              <Icon className={cn("h-[22px] w-[22px]", isActive ? "stroke-[2.25]" : "stroke-[1.75]")} />
               <span className="leading-tight">{item.label}</span>
             </Link>
           );

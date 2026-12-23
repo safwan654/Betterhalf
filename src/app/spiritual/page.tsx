@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react";
 import Header from "@/components/layout/header";
-import BottomNavigation from "@/components/layout/bottom-navigation";
 import { 
   Flame, 
   CheckCircle2, 
@@ -584,7 +583,6 @@ export default function SpiritualTracker() {
         </div>
       )}
 
-      <BottomNavigation />
     </div>
   );
 }
