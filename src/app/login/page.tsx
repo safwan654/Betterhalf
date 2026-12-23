@@ -143,7 +143,7 @@ export default function Login() {
                 {start === "PIN" ? "Your old PIN" : "Invite code"}
                 <input
                   className={input} required autoComplete="off" value={code} onChange={e => setCode(e.target.value)}
-                  type={start === "PIN" ? "password" : "text"} maxLength={start === "PIN" ? 4 : 20}
+                  type={start === "PIN" ? "password" : "text"} maxLength={start === "PIN" ? 4 : undefined}
                   inputMode={start === "PIN" ? "numeric" : "text"} autoCapitalize="characters"
                 />
               </label>

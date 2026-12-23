@@ -93,9 +93,17 @@ export async function createInvite(householdId: string, role: Role): Promise<str
   return code;
 }
 
+/** Finds the code even when the whole invite message was pasted. */
+export function readInviteCode(input: string): string {
+  const text = input.toUpperCase();
+  const group = `[${INVITE_ALPHABET}]{4}`;
+  const found = text.match(new RegExp(`\\b${group}[^A-Z0-9]?${group}[^A-Z0-9]?${group}\\b`, "g"));
+  return (found?.at(-1) ?? text).replace(/[^A-Z0-9]/g, "");
+}
+
 export async function joinHousehold(uid: string, input: string): Promise<Membership & { movedFromPin?: string }> {
-  const code = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (code.length !== INVITE_LENGTH) throw new Error("That invite code isn't complete.");
+  const code = readInviteCode(input);
+  if (code.length !== INVITE_LENGTH) throw new Error("That invite code isn't complete. It has 12 letters and numbers, like ABCD-EFGH-JKMN.");
   const invite = (await getDoc(doc(db, "invites", code))).data();
   if (!invite || invite.expiresAt.toMillis() < Date.now()) {
     throw new Error("That invite code is wrong or has expired. Ask your partner for a new one.");
