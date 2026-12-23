@@ -39,7 +39,7 @@ function useVisibleArea() {
 export default function ChatPage() {
   const router = useRouter();
   const {
-    activeUser, householdPin: household, husbandName, wifeName, husbandPhoto, wifePhoto,
+    activeUser, householdId: household, husbandName, wifeName, husbandPhoto, wifePhoto,
     husbandTimezone, wifeTimezone, messagePartner,
   } = useGlobal();
   const { messages, readTimes, status, hasEarlier, loadEarlier } = useChat();

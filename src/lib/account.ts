@@ -2,7 +2,7 @@ import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, Auth,
 } from "firebase/auth";
-import { collection, deleteDoc, doc, getDoc, runTransaction, setDoc, Timestamp, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, runTransaction, setDoc, Timestamp, writeBatch, WriteBatch, QueryDocumentSnapshot } from "firebase/firestore";
 import { app, db } from "@/lib/firebase";
 
 export type Role = "HUSBAND" | "WIFE";
@@ -50,10 +50,21 @@ export async function startHousehold(uid: string, role: Role): Promise<Membershi
   return { householdId: ref.id, role };
 }
 
+async function inBatches(docs: QueryDocumentSnapshot[], add: (batch: WriteBatch, item: QueryDocumentSnapshot) => void) {
+  for (let i = 0; i < docs.length; i += 400) {
+    const batch = writeBatch(db);
+    docs.slice(i, i + 400).forEach(item => add(batch, item));
+    await batch.commit();
+  }
+}
+
 /** Move an old PIN household to a private one. All or nothing: a failure leaves the old data in place. */
 export async function moveHousehold(uid: string, role: Role, pin: string): Promise<Membership> {
   const oldRef = doc(db, "households", pin);
   const ref = doc(collection(db, "households"));
+  // Chat messages are separate documents: copy them first, delete the originals last
+  const chat = (await Promise.all(["messages", "chat"].map(name => getDocs(collection(oldRef, name))))).flatMap(part => part.docs);
+  await inBatches(chat, (batch, old) => batch.set(doc(ref, old.ref.parent.id, old.id), old.data()));
   await runTransaction(db, async (tx) => {
     const old = await tx.get(oldRef);
     if (!old.exists()) throw new Error("No household uses that PIN.");
@@ -63,6 +74,7 @@ export async function moveHousehold(uid: string, role: Role, pin: string): Promi
     // Leave a marker instead of the data, so the partner is told what to do
     tx.set(oldRef, { moved: true });
   });
+  await inBatches(chat, (batch, old) => batch.delete(old.ref)).catch(() => {});
   return { householdId: ref.id, role };
 }
 

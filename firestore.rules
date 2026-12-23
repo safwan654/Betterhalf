@@ -34,6 +34,21 @@ service cloud.firestore {
       allow get, delete: if isMember(id);
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isMember(id) && request.resource.data.ownerUid == resource.data.ownerUid;
+
+      // Only the sender can delete a message; only its hearts can change
+      match /messages/{message} {
+        function role() { return get(userDoc(request.auth.uid)).data.role; }
+        allow read: if isMember(id);
+        allow create: if isMember(id) && request.resource.data.sender == role()
+          && request.resource.data.sentAt == request.time
+          && request.resource.data.text is string && request.resource.data.text.size() <= 2000;
+        allow update: if isMember(id)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lovedBy']);
+        allow delete: if isMember(id) && resource.data.sender == role();
+      }
+      match /chat/{state} {
+        allow read, write: if isMember(id);
+      }
     }
 
     // Codes are long and random, and can be looked up but never listed

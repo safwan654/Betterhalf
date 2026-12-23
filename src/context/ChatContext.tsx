@@ -19,7 +19,7 @@ const ChatContext = createContext<ChatContextType | null>(null);
 
 /** Listens in the background so the unread badge works on every page. */
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const { householdPin: household, activeUser } = useGlobal();
+  const { householdId: household, activeUser } = useGlobal();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [readTimes, setReadTimes] = useState<ReadTimes | null>(null);
   const [status, setStatus] = useState<ChatContextType["status"]>("LOADING");

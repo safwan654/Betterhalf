@@ -683,18 +683,18 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
 
   // A phone notification for a new chat message
   const messagePartner = (text: string) => {
-    if (!householdPin) return;
-    fetch("/api/push", {
+    if (!householdId) return;
+    authHeaders().then(headers => fetch("/api/push", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
-        householdPin,
+        householdId,
         targetUser: activeUser === "HUSBAND" ? "WIFE" : "HUSBAND",
         title: activeUser === "HUSBAND" ? husbandName : wifeName,
         body: text.slice(0, 160),
         url: "/chat"
       })
-    }).catch(err => console.error("Push notification error:", err));
+    })).catch(err => console.error("Push notification error:", err));
   };
 
   const setReminderTone = (tone: "GENTLE" | "DIRECT" | "PLAYFUL") => {
