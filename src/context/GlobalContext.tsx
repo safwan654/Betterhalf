@@ -114,6 +114,7 @@ interface GlobalContextType {
   pendingAnimation: "HUG" | "KISS" | "TASK_ALERT" | "PRAYER_ALERT" | "PRAYER_COMPLETE" | "PRAYER_CELEBRATION" | "CARE_NOTE" | "PERIOD_START" | "PERIOD_END" | null;
   interactionPayload: string | null;
   sendInteraction: (type: "HUG" | "KISS" | "TASK_ALERT" | "PRAYER_ALERT" | "PRAYER_COMPLETE" | "PRAYER_CELEBRATION" | "CARE_NOTE" | "PERIOD_START" | "PERIOD_END", payload?: string, target?: "PARTNER" | "BOTH") => void;
+  messagePartner: (text: string) => void;
   clearPendingAnimation: () => void;
   hasHusbandPush: boolean;
   hasWifePush: boolean;
@@ -680,6 +681,22 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // A phone notification for a new chat message
+  const messagePartner = (text: string) => {
+    if (!householdPin) return;
+    fetch("/api/push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        householdPin,
+        targetUser: activeUser === "HUSBAND" ? "WIFE" : "HUSBAND",
+        title: activeUser === "HUSBAND" ? husbandName : wifeName,
+        body: text.slice(0, 160),
+        url: "/chat"
+      })
+    }).catch(err => console.error("Push notification error:", err));
+  };
+
   const setReminderTone = (tone: "GENTLE" | "DIRECT" | "PLAYFUL") => {
     setReminderToneState(tone);
     localStorage.setItem("bh_reminder_tone", tone);
@@ -1039,7 +1056,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       wifeName, setWifeName,
       husbandPhoto, setHusbandPhoto,
       wifePhoto, setWifePhoto,
-      pendingAnimation, interactionPayload, sendInteraction, clearPendingAnimation,
+      pendingAnimation, interactionPayload, sendInteraction, messagePartner, clearPendingAnimation,
       hasHusbandPush, hasWifePush,
       reminderTone, setReminderTone,
       madhhab, setMadhhab,

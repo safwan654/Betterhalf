@@ -1,3 +1,4 @@
+import { ChatProvider } from "@/context/ChatContext";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import "./globals.css";
 import { Nunito } from "next/font/google";
@@ -37,12 +38,14 @@ export default function RootLayout({
     <html lang="en" className={sans.variable}>
       <body className="font-sans">
         <GlobalProvider>
-          <AuthGuard>
-            {children}
-            <BottomNavigation />
-            <EntryAnimation />
-            <NotificationAlert />
-          </AuthGuard>
+          <ChatProvider>
+            <AuthGuard>
+              {children}
+              <BottomNavigation />
+              <EntryAnimation />
+              <NotificationAlert />
+            </AuthGuard>
+          </ChatProvider>
         </GlobalProvider>
       </body>
     </html>

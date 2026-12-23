@@ -32,6 +32,10 @@ self.addEventListener('notificationclick', function(event) {
       for (let i = 0; i < clientList.length; i++) {
         const client = clientList[i];
         if (client.url && 'focus' in client) {
+          // Only chat messages open a particular page
+          if (targetUrl !== '/' && 'navigate' in client) {
+            return client.navigate(targetUrl).then(function(opened) { return (opened || client).focus(); });
+          }
           return client.focus();
         }
       }
