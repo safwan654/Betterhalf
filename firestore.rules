@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Paste into Firebase console > Firestore Database > Rules, AFTER both partners
+// have moved to an account. Old PIN households become unreadable from then on.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function household(id) { return /databases/$(database)/documents/households/$(id); }
+    function invite(code) { return /databases/$(database)/documents/invites/$(code); }
+    function isMember(id) {
+      return signedIn() && exists(userDoc(request.auth.uid))
+        && get(userDoc(request.auth.uid)).data.householdId == id;
+    }
+
+    match /users/{uid} {
+      function startsOwnHousehold() {
+        return getAfter(household(request.resource.data.householdId)).data.ownerUid == uid;
+      }
+      function hasInvite() {
+        let code = request.resource.data.inviteCode;
+        return exists(invite(code))
+          && get(invite(code)).data.householdId == request.resource.data.householdId
+          && get(invite(code)).data.role == request.resource.data.role
+          && get(invite(code)).data.expiresAt > request.time;
+      }
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['HUSBAND', 'WIFE']
+        && (startsOwnHousehold() || hasInvite());
+    }
+
+    match /households/{id} {
+      allow get, delete: if isMember(id);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isMember(id) && request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Codes are long and random, and can be looked up but never listed
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if isMember(request.resource.data.householdId);
+      allow delete: if isMember(resource.data.householdId);
+    }
+  }
+}

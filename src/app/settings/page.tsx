@@ -1,5 +1,7 @@
 "use client";
 
+import InvitePartner from "@/components/InvitePartner";
+import { authHeaders } from "@/lib/account";
 import { useGlobal } from "@/context/GlobalContext";
 import { useRouter } from "next/navigation";
 import { LogOut, Globe, HeartHandshake, Camera, Save, Check, Bell, Clock, Trash2, User, Sparkles } from "lucide-react";
@@ -39,7 +41,7 @@ export default function Settings() {
   const handleEnablePush = async () => {
     setIsSubscribing(true);
     setPushStatus(null);
-    const res = await subscribeUserToPush(globalContext.activeUser, globalContext.householdPin || "");
+    const res = await subscribeUserToPush(globalContext.activeUser, globalContext.householdId || "");
     setIsSubscribing(false);
     if (res.success) {
       setPushStatus("✅ Push Notifications Enabled Successfully!");
@@ -53,9 +55,9 @@ export default function Settings() {
     try {
       const res = await fetch("/api/push", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({
-          householdPin: globalContext.householdPin,
+          householdId: globalContext.householdId,
           targetUser: globalContext.activeUser,
           title: "Test Notification 🔔",
           body: "If you see this, push notifications are working on your phone!"
@@ -680,7 +682,7 @@ export default function Settings() {
           className={`w-full mt-2 flex items-center justify-center gap-2 font-bold text-sm py-4 rounded-2xl transition-all shadow-lg active:scale-95 ${
             isSaved 
               ? "bg-emerald-500 text-white" 
-              : "bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-zinc-900"
+              : "bg-brand-600 hover:bg-brand-700 text-white dark:bg-white dark:text-zinc-900"
           }`}
         >
           {isSaving ? (
@@ -695,6 +697,8 @@ export default function Settings() {
             </>
           )}
         </button>
+
+        <InvitePartner />
 
         {/* Danger Zone */}
         <section className="flex flex-col gap-3 mt-4">

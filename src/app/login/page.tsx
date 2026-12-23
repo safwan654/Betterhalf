@@ -1,104 +1,169 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Heart } from "lucide-react";
 import { useGlobal } from "@/context/GlobalContext";
-import { Heart, Lock } from "lucide-react";
+import {
+  accountError, joinHousehold, loadMembership, moveHousehold, resetPassword, signIn, signUp, startHousehold, Role,
+} from "@/lib/account";
+
+const input = "w-full rounded-xl border border-line bg-sunk px-4 py-3 text-base font-medium text-ink placeholder:text-muted-ink focus:border-brand-500 focus:outline-none";
+const primary = "w-full rounded-xl bg-brand-600 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50";
+const choice = (on: boolean) =>
+  `rounded-xl border px-3 py-3 text-sm font-bold transition-colors ${on ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line text-muted-ink hover:border-brand-300"}`;
+
+type Start = "NEW" | "INVITE" | "PIN";
 
 export default function Login() {
-  const [pin, setPin] = useState("");
-  const [selectedUser, setSelectedUser] = useState<"HUSBAND" | "WIFE" | null>(null);
-  const [error, setError] = useState(false);
-  const { login } = useGlobal();
+  const { isAuthenticated, uid, legacy, enterHousehold, logout } = useGlobal();
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const [creating, setCreating] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<Role | null>(null);
+  const [start, setStart] = useState<Start>("NEW");
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) router.replace("/");
+  }, [isAuthenticated, router]);
+
+  // Someone who used a PIN on this phone is most likely here to move their data
+  useEffect(() => {
+    if (!legacy) return;
+    setCreating(true);
+    setStart("PIN");
+    setRole(legacy.role);
+    setCode(legacy.pin);
+  }, [legacy]);
+
+  const run = async (action: () => Promise<unknown>) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await action();
+    } catch (error) {
+      setMessage(accountError(error));
+    }
+    setBusy(false);
+  };
+
+  const submitAccount = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUser) {
-      setError(true);
-      return;
-    }
-    
-    const success = login(pin, selectedUser);
-    if (success) {
-      router.replace("/");
-    } else {
-      setError(true);
-      setPin("");
-    }
+    run(() => (creating ? signUp(email, password) : signIn(email, password)));
+  };
+
+  const submitReset = () => {
+    if (!email.trim()) return setMessage("Enter your email first, then tap this again.");
+    run(async () => {
+      await resetPassword(email);
+      setMessage("If that email has an account, a reset link is on its way.");
+    });
+  };
+
+  const submitHousehold = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uid) return;
+    run(async () => {
+      // A bad connection at sign-in can land someone here who already has a household
+      const existing = await loadMembership(uid);
+      if (existing) return enterHousehold(existing);
+      if (start === "INVITE") {
+        const { movedFromPin, ...membership } = await joinHousehold(uid, code);
+        enterHousehold(membership, movedFromPin);
+        return;
+      }
+      if (!role) throw new Error("Choose whether you're the husband or the wife.");
+      if (start === "PIN") enterHousehold(await moveHousehold(uid, role, code.trim()), code.trim());
+      else enterHousehold(await startHousehold(uid, role));
+    });
+  };
+
+  const pickStart = (next: Start) => {
+    setStart(next);
+    setCode(next === "PIN" ? legacy?.pin ?? "" : "");
+    setMessage(null);
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm flex flex-col gap-8 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-slate-100 dark:border-zinc-800">
-        
-        <div className="flex flex-col items-center text-center gap-3">
-          <div className="h-16 w-16 rounded-full bg-brand-600 flex items-center justify-center mb-2">
-            <Heart className="h-8 w-8 text-white fill-current" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="flex w-full max-w-sm flex-col gap-6 rounded-3xl border border-line bg-surface p-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600">
+            <Heart className="h-6 w-6 fill-current text-white" />
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-800 dark:text-zinc-100">BetterHalf OS</h1>
-          <p className="text-xs font-semibold text-slate-400 dark:text-zinc-500 max-w-[80%]">
-            Enter your household PIN to sync your shared life.
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
+            {uid ? "Set up your household" : creating ? "Create your account" : "Welcome back"}
+          </h1>
+          <p className="text-sm font-medium text-muted-ink">
+            {uid
+              ? "One of you starts or moves the household. The other joins with an invite code."
+              : legacy
+              ? "BetterHalf now uses private accounts instead of a PIN. Create one and your data moves with you."
+              : "Prayers, plans and little notes, shared by just the two of you."}
           </p>
         </div>
 
-        <form onSubmit={handleLogin} className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">Who is logging in?</span>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => { setSelectedUser("HUSBAND"); setError(false); }}
-                className={`py-3 rounded-2xl border-2 font-bold text-sm transition-all active:scale-95 ${
-                  selectedUser === "HUSBAND" 
-                    ? "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-500" 
-                    : "border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:border-slate-200 dark:hover:border-zinc-700"
-                }`}
-              >
-                Husband
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSelectedUser("WIFE"); setError(false); }}
-                className={`py-3 rounded-2xl border-2 font-bold text-sm transition-all active:scale-95 ${
-                  selectedUser === "WIFE" 
-                    ? "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-500" 
-                    : "border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:border-slate-200 dark:hover:border-zinc-700"
-                }`}
-              >
-                Wife
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2 relative mt-2">
-            <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+        {!uid ? (
+          <form onSubmit={submitAccount} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink">
+              Email
+              <input className={input} type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink">
+              Password
               <input
-                type="password"
-                placeholder="Household PIN"
-                value={pin}
-                onChange={(e) => { setPin(e.target.value); setError(false); }}
-                maxLength={4}
-                inputMode="numeric"
-                className="w-full bg-slate-50 dark:bg-zinc-950 border-2 border-slate-100 dark:border-zinc-800 rounded-2xl pl-12 pr-4 py-4 text-center text-lg font-black tracking-[0.5em] placeholder:text-base placeholder:font-medium placeholder:tracking-normal focus:outline-none focus:border-brand-500 transition-colors"
+                className={input} type="password" required minLength={6}
+                autoComplete={creating ? "new-password" : "current-password"}
+                value={password} onChange={e => setPassword(e.target.value)}
               />
+            </label>
+            {message && <p role="alert" className="text-xs font-semibold text-rose-600">{message}</p>}
+            <button className={`${primary} mt-2`} disabled={busy}>{busy ? "Please wait..." : creating ? "Create account" : "Sign in"}</button>
+            <div className="flex items-center justify-between text-xs font-semibold text-brand-600">
+              <button type="button" className="py-2" onClick={() => { setCreating(!creating); setMessage(null); }}>
+                {creating ? "I already have an account" : "Create an account"}
+              </button>
+              {!creating && <button type="button" className="py-2" onClick={submitReset}>Forgot password?</button>}
             </div>
-            {error && <span className="text-[11px] font-bold text-rose-500 text-center animate-pulse">Invalid credentials or user not selected.</span>}
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-brand-600 hover:bg-brand-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold py-4 rounded-2xl shadow-lg transition-all active:scale-95 mt-2"
-          >
-            Access Household
-          </button>
-          
-          <div className="text-center text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-            Enter ANY 4-digit PIN to Create or Join a Household
-          </div>
-        </form>
-
+          </form>
+        ) : (
+          <form onSubmit={submitHousehold} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <button type="button" className={choice(start === "NEW")} onClick={() => pickStart("NEW")}>Start a new household</button>
+              <button type="button" className={choice(start === "INVITE")} onClick={() => pickStart("INVITE")}>Join with an invite code</button>
+              <button type="button" className={choice(start === "PIN")} onClick={() => pickStart("PIN")}>Move my old PIN household</button>
+            </div>
+            {start !== "NEW" && (
+              <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink">
+                {start === "PIN" ? "Your old PIN" : "Invite code"}
+                <input
+                  className={input} required autoComplete="off" value={code} onChange={e => setCode(e.target.value)}
+                  type={start === "PIN" ? "password" : "text"} maxLength={start === "PIN" ? 4 : 20}
+                  inputMode={start === "PIN" ? "numeric" : "text"} autoCapitalize="characters"
+                />
+              </label>
+            )}
+            {start !== "INVITE" && (
+              <fieldset className="flex flex-col gap-1.5 text-xs font-semibold text-ink">
+                <legend className="mb-1.5">I am the</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" className={choice(role === "HUSBAND")} onClick={() => setRole("HUSBAND")}>Husband</button>
+                  <button type="button" className={choice(role === "WIFE")} onClick={() => setRole("WIFE")}>Wife</button>
+                </div>
+              </fieldset>
+            )}
+            {message && <p role="alert" className="text-xs font-semibold text-rose-600">{message}</p>}
+            <button className={primary} disabled={busy}>
+              {busy ? "Please wait..." : start === "NEW" ? "Start household" : start === "INVITE" ? "Join household" : "Move household"}
+            </button>
+            <button type="button" className="py-1 text-xs font-semibold text-muted-ink" onClick={logout}>Use a different account</button>
+          </form>
+        )}
       </div>
     </div>
   );

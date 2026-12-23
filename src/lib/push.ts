@@ -1,5 +1,6 @@
 import { db } from "@/lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
+import { VAPID_PUBLIC_KEY } from "@/lib/vapid";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -12,7 +13,7 @@ function urlBase64ToUint8Array(base64String: string) {
   return outputArray;
 }
 
-export async function subscribeUserToPush(activeUser: "HUSBAND" | "WIFE", householdPin: string) {
+export async function subscribeUserToPush(activeUser: "HUSBAND" | "WIFE", householdId: string) {
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
     return { success: false, reason: "Push notifications are not supported on this device/browser. (Note: On iOS/iPhone, you must tap 'Share' -> 'Add to Home Screen' first!)" };
   }
@@ -26,10 +27,15 @@ export async function subscribeUserToPush(activeUser: "HUSBAND" | "WIFE", househ
     const registration = await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
 
-    const publicVapidKey = "BIuzEdSjTjc7Jv2TLbkiz76KjuzA71LFh1CtHaMuPJbq624HYqvQN_kf55cgJgecsB_s2pIGQU2j6GEeRyHRMOc";
-    const convertedKey = urlBase64ToUint8Array(publicVapidKey);
+    const convertedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
 
     let subscription = await registration.pushManager.getSubscription();
+    // A subscription made with a replaced key can no longer receive anything
+    const usedKey = subscription?.options.applicationServerKey;
+    if (subscription && usedKey && new Uint8Array(usedKey).join() !== convertedKey.join()) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -39,7 +45,7 @@ export async function subscribeUserToPush(activeUser: "HUSBAND" | "WIFE", househ
 
     // Save subscription object to Firebase
     const subField = activeUser === "HUSBAND" ? "husbandPushSubscription" : "wifePushSubscription";
-    const docRef = doc(db, "households", householdPin);
+    const docRef = doc(db, "households", householdId);
     await setDoc(docRef, { [subField]: subscription.toJSON() }, { merge: true });
 
     return { success: true };

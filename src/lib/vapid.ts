@@ -1,0 +1,2 @@
+export const VAPID_PUBLIC_KEY =
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "BIuzEdSjTjc7Jv2TLbkiz76KjuzA71LFh1CtHaMuPJbq624HYqvQN_kf55cgJgecsB_s2pIGQU2j6GEeRyHRMOc";

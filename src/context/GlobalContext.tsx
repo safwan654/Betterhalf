@@ -6,6 +6,8 @@ import { db } from "@/lib/firebase";
 import { doc, onSnapshot, setDoc, runTransaction, deleteField } from "firebase/firestore";
 import { UserLocation, CITY_PRESETS } from "@/lib/prayer-times";
 import { JournalDayEntry, SingleJournalEntry, withoutSamples, unsyncedEntries, mergeEntries } from "@/lib/journal";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth, authHeaders, endSession, loadMembership, Membership } from "@/lib/account";
 import { listChange, mapChange, ListChange } from "@/lib/sync";
 
 export type PrayerStatus = "ON_TIME" | "LATE" | "QADA" | "EXEMPT" | "MISSED" | null;
@@ -68,10 +70,13 @@ export interface CoupleDailyAnswer {
 
 interface GlobalContextType {
   isAuthenticated: boolean;
-  login: (pin: string, user: "HUSBAND" | "WIFE") => boolean;
+  /** Signed-in account, which may not have a household yet */
+  uid: string | null;
+  /** PIN login left on this device by earlier versions */
+  legacy: { pin: string; role: "HUSBAND" | "WIFE" } | null;
+  enterHousehold: (membership: Membership, movedFromPin?: string) => void;
   logout: () => void;
   activeUser: "HUSBAND" | "WIFE";
-  setActiveUser: (user: "HUSBAND" | "WIFE") => void;
   
   relationshipMode: "TOGETHER" | "DISTANCE";
   setRelationshipMode: (mode: "TOGETHER" | "DISTANCE") => void;
@@ -141,7 +146,7 @@ interface GlobalContextType {
   currency: string;
   setCurrency: (currency: string) => void;
   
-  householdPin: string | null;
+  householdId: string | null;
 
   // App Data
   globalSelectedDate: string;
@@ -197,9 +202,12 @@ export const initialPrayers: Prayer[] = [
 
 export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [isMounted, setIsMounted] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [householdPin, setHouseholdPin] = useState<string | null>(null);
+  const [uid, setUid] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [legacy, setLegacy] = useState<GlobalContextType["legacy"]>(null);
+  const [householdId, setHouseholdId] = useState<string | null>(null);
   const [activeUser, setActiveUserState] = useState<"HUSBAND" | "WIFE">("HUSBAND");
+  const isAuthenticated = !!uid && !!householdId;
   const activeUserRef = useRef<"HUSBAND" | "WIFE">(activeUser);
 
   useEffect(() => {
@@ -269,13 +277,10 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   // 1. Initial Load of Auth from LocalStorage
   useEffect(() => {
     setIsMounted(true);
-    const auth = localStorage.getItem("bh_auth") === "true";
     const pin = localStorage.getItem("bh_household_pin");
-    const user = localStorage.getItem("bh_user") as "HUSBAND" | "WIFE" | null;
-
-    if (auth) setIsAuthenticated(true);
-    if (pin) setHouseholdPin(pin);
-    if (user) setActiveUserState(user);
+    if (pin) {
+      setLegacy({ pin, role: localStorage.getItem("bh_user") === "WIFE" ? "WIFE" : "HUSBAND" });
+    }
 
     // Fallback load from localStorage for instant UI before Firebase syncs
     const savedPrayers = localStorage.getItem("bh_prayers_by_date");
@@ -319,20 +324,47 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Follow the signed-in account to its household
+  useEffect(() => onAuthStateChanged(auth(), async (user) => {
+    if (!user) {
+      setUid(null);
+      setHouseholdId(null);
+      setAuthReady(true);
+      return;
+    }
+    const cacheKey = `bh_membership_${user.uid}`;
+    let membership: Membership | null = null;
+    try { membership = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (e) {}
+    if (!membership) {
+      try {
+        membership = await loadMembership(user.uid);
+        if (membership) localStorage.setItem(cacheKey, JSON.stringify(membership));
+      } catch (e) {
+        console.error("Could not load household:", e);
+        setSaveFailed(true);
+      }
+    }
+    if (membership) {
+      setActiveUserState(membership.role);
+      setHouseholdId(membership.householdId);
+    }
+    setUid(user.uid);
+    setAuthReady(true);
+  }), []);
+
   // 2. Firebase Sync - Subscribe to Household Document
   useEffect(() => {
-    if (!householdPin) return;
+    if (!householdId) return;
 
-    const docRef = doc(db, "households", householdPin);
-    setJournalEntriesState(readJournal(journalKey(householdPin)));
+    const docRef = doc(db, "households", householdId);
+    setJournalEntriesState(readJournal(journalKey(householdId)));
     let journalRecovered = false;
     
     // Subscribe to real-time changes
-    const unsubscribe = onSnapshot(docRef, async (snapshot) => {
-      // Offline, a household that has not loaded yet looks like it doesn't exist.
-      // Creating it here would overwrite the real data on reconnect.
-      if (!snapshot.exists() && snapshot.metadata.fromCache) return;
-
+    // Metadata changes are needed to hear when cached data is confirmed by the server
+    const unsubscribe = onSnapshot(docRef, { includeMetadataChanges: true }, (snapshot) => {
+      // Never create a missing household here: offline, one that has not loaded
+      // yet looks missing, and blank data would overwrite the real data.
       if (snapshot.exists()) {
         const data = withPendingEdits(snapshot.data());
         if (data.relationshipMode) setRelationshipModeState(data.relationshipMode);
@@ -341,10 +373,10 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
 
         // Show the server's journal plus anything still stuck on this device
         const serverJournal = withoutSamples(data.journalEntries || {});
-        const unsynced = unsyncedEntries(readJournal(journalKey(householdPin)), serverJournal);
+        const unsynced = unsyncedEntries(readJournal(journalKey(householdId)), serverJournal);
         const journal = mergeEntries(serverJournal, unsynced);
         setJournalEntriesState(journal);
-        try { localStorage.setItem(journalKey(householdPin), JSON.stringify(journal)); } catch (e) {}
+        try { localStorage.setItem(journalKey(householdId), JSON.stringify(journal)); } catch (e) {}
         if (!journalRecovered && !snapshot.metadata.fromCache) {
           journalRecovered = true;
           if (Object.keys(unsynced).length > 0) updateFirebase({ journalEntries: unsynced });
@@ -417,33 +449,6 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         if (data.doctorVisits) setDoctorVisitsState(data.doctorVisits);
         if (data.financeTransactions) setFinanceTransactionsState(data.financeTransactions);
         if (data.liquidBalances) setLiquidBalancesState({ husband: 0, wife: 0, ...data.liquidBalances });
-      } else {
-        // First time this household is created on Firebase, initialize it
-        await setDoc(docRef, {
-          relationshipMode: "TOGETHER",
-          husbandTimezone: "America/New_York",
-          wifeTimezone: "America/Los_Angeles",
-          husbandName: "Husband",
-          wifeName: "Wife",
-          husbandPhoto: null,
-          wifePhoto: null,
-          pendingAnimation: null,
-          currency: "$",
-          prayersByDate: {},
-          tasks: [],
-          pantryItems: [],
-          workoutsByDate: {},
-          nutritionByDate: {},
-          callsByDate: {},
-          vaultRecords: [],
-          healthProfiles: {
-            husband: { height: "", weight: "", bloodType: "", allergies: "", notes: "" },
-            wife: { height: "", weight: "", bloodType: "", allergies: "", notes: "" }
-          },
-          doctorVisits: [],
-          financeTransactions: [],
-          liquidBalances: { husband: 0, wife: 0 }
-        }, { merge: true });
       }
     }, (error) => {
       console.error("Lost connection to household:", error);
@@ -451,15 +456,15 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, [householdPin]);
+  }, [householdId]);
 
   // Utility to push updates to Firebase. Always a merge, so send only what changed.
   const updateFirebase = async (updates: any) => {
-    if (!householdPin) return;
+    if (!householdId) return;
     // Offline saves wait silently for a connection, so say so when one is slow
     const slow = setTimeout(() => setSaveFailed(true), SLOW_SAVE_MS);
     try {
-      await setDoc(doc(db, "households", householdPin), updates, { merge: true });
+      await setDoc(doc(db, "households", householdId), updates, { merge: true });
       setSaveFailed(false);
     } catch (e) {
       console.error("Error writing to Firebase:", e);
@@ -473,7 +478,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const withPendingEdits = (serverData: any) => {
     const data = { ...serverData };
     for (const { household, field, date, apply } of pendingEdits.current) {
-      if (household !== householdPin) continue;
+      if (household !== householdId) continue;
       data[field] = date ? { ...data[field], [date]: apply(data[field]?.[date]) } : apply(data[field]);
     }
     return data;
@@ -481,9 +486,9 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
 
   // Replay a list edit on the latest server copy, one at a time and in order
   const saveListEdit = (field: string, apply: ListChange<any> | null, date?: string) => {
-    if (!householdPin || !apply) return;
-    const docRef = doc(db, "households", householdPin);
-    const edit: PendingEdit = { household: householdPin, field, date, apply };
+    if (!householdId || !apply) return;
+    const docRef = doc(db, "households", householdId);
+    const edit: PendingEdit = { household: householdId, field, date, apply };
     pendingEdits.current = [...pendingEdits.current, edit];
 
     editQueue.current = editQueue.current.then(async () => {
@@ -523,27 +528,33 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     if (patch) updateFirebase({ [field]: patch });
   };
 
-  const login = (pin: string, user: "HUSBAND" | "WIFE") => {
-    if (pin.length >= 4) { 
-      setIsAuthenticated(true);
-      setActiveUserState(user);
-      setHouseholdPin(pin);
-      localStorage.setItem("bh_auth", "true");
-      localStorage.setItem("bh_user", user);
-      localStorage.setItem("bh_household_pin", pin);
-      return true;
+  const enterHousehold = ({ householdId: id, role }: Membership, movedFromPin?: string) => {
+    const uid = auth().currentUser?.uid;
+    if (!uid) return;
+    // Bring along notes that only exist on this phone, but only from the same household
+    if (movedFromPin) {
+      try {
+        const notes = mergeEntries(readJournal(journalKey(movedFromPin)), readJournal(journalKey(id)));
+        localStorage.setItem(journalKey(id), JSON.stringify(notes));
+      } catch (e) {}
     }
-    return false;
-  };
-
-  const logout = () => {
-    setIsAuthenticated(false);
+    localStorage.setItem(`bh_membership_${uid}`, JSON.stringify({ householdId: id, role }));
+    localStorage.removeItem("bh_household_pin");
     localStorage.removeItem("bh_auth");
+    localStorage.removeItem("bh_user");
+    setLegacy(null);
+    setActiveUserState(role);
+    setHouseholdId(id);
   };
 
-  const setActiveUser = (user: "HUSBAND" | "WIFE") => {
-    setActiveUserState(user);
-    localStorage.setItem("bh_user", user);
+  const logout = async () => {
+    await endSession();
+    // Clear private data from the device, keeping notes that may not be uploaded and the old PIN login
+    for (const key of Object.keys(localStorage)) {
+      const keep = key.startsWith("bh_journal_entries") || ["bh_household_pin", "bh_auth", "bh_user"].includes(key);
+      if (key.startsWith("bh_") && !keep) localStorage.removeItem(key);
+    }
+    window.location.assign("/login");
   };
 
   // State setters now write to Firebase directly.
@@ -609,7 +620,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    if (householdPin) {
+    if (householdId) {
       const partner = activeUser === "HUSBAND" ? "WIFE" : "HUSBAND";
       const senderName = activeUser === "HUSBAND" ? husbandName : wifeName;
       const targetUser = target === "BOTH" ? "BOTH" : partner;
@@ -656,16 +667,16 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         body = `${senderName} assigned a task: ${payload || "Check tasks"}`;
       }
 
-      fetch("/api/push", {
+      authHeaders().then(headers => fetch("/api/push", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
-          householdPin,
+          householdId,
           targetUser,
           title,
           body
         })
-      }).catch(err => console.error("Push notification error:", err));
+      })).catch(err => console.error("Push notification error:", err));
     }
   };
 
@@ -983,7 +994,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     };
 
     setJournalEntriesState(updatedAll);
-    if (householdPin) try { localStorage.setItem(journalKey(householdPin), JSON.stringify(updatedAll)); } catch (e) {}
+    if (householdId) try { localStorage.setItem(journalKey(householdId), JSON.stringify(updatedAll)); } catch (e) {}
     // Only my own note, so my partner's can never be overwritten
     const person = isHusband ? "husband" : "wife";
     updateFirebase({ journalEntries: { [date]: { date, [person]: updatedUserEntry } } });
@@ -1005,17 +1016,17 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       [date]: updatedDay
     };
     setJournalEntriesState(updatedAll);
-    if (householdPin) try { localStorage.setItem(journalKey(householdPin), JSON.stringify(updatedAll)); } catch (e) {}
+    if (householdId) try { localStorage.setItem(journalKey(householdId), JSON.stringify(updatedAll)); } catch (e) {}
     updateFirebase({ journalEntries: { [date]: { date, reactions: { [isHusband ? "husband" : "wife"]: reactionEmoji } } } });
     sendInteraction("KISS", `Reacted ${reactionEmoji} to your diary entry!`, "PARTNER");
   };
 
-  if (!isMounted) return null;
+  if (!isMounted || !authReady) return null;
 
   return (
     <GlobalContext.Provider value={{
-      isAuthenticated, login, logout,
-      activeUser, setActiveUser,
+      isAuthenticated, uid, legacy, enterHousehold, logout,
+      activeUser,
       relationshipMode, setRelationshipMode,
       relationshipStartDate, setRelationshipStartDate,
       coupleDailyAnswers, submitCoupleDailyAnswer, undoCoupleDailyAnswer,
@@ -1037,7 +1048,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       ovulationLogs, logDailyFertility, deleteDailyFertility,
       markPeriodStart, markPeriodEnd, updatePeriodCycle, deletePeriodCycle, addPastPeriodCycle, setSharePeriodStatus, sendCareNote,
       currency, setCurrency,
-      householdPin,
+      householdId,
       globalSelectedDate, setGlobalSelectedDate,
       prayersByDate, setPrayersByDate,
       tasks, setTasks,
