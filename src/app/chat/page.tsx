@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, isToday, isYesterday } from "date-fns";
 import { Check, CheckCheck, ChevronLeft, Clock, Copy, Heart, Reply, SendHorizontal, Trash2, X } from "lucide-react";
@@ -18,22 +18,37 @@ const dayLabel = (time: number) =>
 const BIG_EMOJI = new RegExp("^(?:\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\u200d\\ufe0f\\p{Extended_Pictographic}]*\\s*){1,3}$", "u");
 const isBigEmoji = (text: string) => text.length <= 24 && BIG_EMOJI.test(text);
 
-/** Keeps the page exactly as tall as the space above the phone's keyboard. */
-function useVisibleArea() {
-  const [area, setArea] = useState<{ height: number; top: number } | null>(null);
-  useEffect(() => {
+/**
+ * Pins the chat to the space above the phone's keyboard and stops the page
+ * behind it from moving, so only the messages scroll. Styles are set directly
+ * because re-rendering on every viewport event makes scrolling stutter.
+ */
+function useFixedScreen(screen: RefObject<HTMLDivElement>) {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("chat-open");
+    window.scrollTo(0, 0);
+
     const viewport = window.visualViewport;
-    if (!viewport) return;
-    const update = () => setArea({ height: viewport.height, top: viewport.offsetTop });
-    update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
-    return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
+    const fit = () => {
+      if (!viewport || !screen.current) return;
+      // iPhones push the page up when the keyboard opens
+      if (window.scrollY) window.scrollTo(0, 0);
+      const keyboardOpen = window.innerHeight - viewport.height > 80;
+      const { style } = screen.current;
+      style.height = keyboardOpen ? `${viewport.height}px` : "";
+      style.top = keyboardOpen ? `${viewport.offsetTop}px` : "";
+      screen.current.toggleAttribute("data-keyboard", keyboardOpen);
     };
-  }, []);
-  return area;
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      root.classList.remove("chat-open");
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+    };
+  }, [screen]);
 }
 
 export default function ChatPage() {
@@ -43,7 +58,8 @@ export default function ChatPage() {
     husbandTimezone, wifeTimezone, messagePartner,
   } = useGlobal();
   const { messages, readTimes, status, hasEarlier, loadEarlier } = useChat();
-  const area = useVisibleArea();
+  const screen = useRef<HTMLDivElement>(null);
+  useFixedScreen(screen);
 
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
@@ -102,7 +118,18 @@ export default function ChatPage() {
     } else if (atBottom.current) {
       el.scrollTop = el.scrollHeight;
     }
-  }, [messages, area, replyTo, openId]);
+  }, [messages, replyTo, openId]);
+
+  // Keep the newest message in view when the keyboard or message box changes size
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Grow the box with the message
   useLayoutEffect(() => {
@@ -138,8 +165,8 @@ export default function ChatPage() {
 
   return (
     <div
-      className="fixed inset-x-0 top-0 z-30 flex h-[100dvh] flex-col bg-background/70 text-ink"
-      style={area ? { height: area.height, top: area.top } : undefined}
+      ref={screen}
+      className="chat-screen fixed inset-x-0 top-0 z-30 flex h-[100dvh] flex-col text-ink"
     >
       <header className="z-10 border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-md items-center gap-2 px-2">
@@ -163,9 +190,9 @@ export default function ChatPage() {
           atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM;
           if (atBottom.current) place.current = null;
         }}
-        className="flex-1 overflow-y-auto overscroll-contain"
+        className="chat-scroll min-h-0 flex-1"
       >
-        <div role="log" aria-label={`Chat with ${partnerName}`} className="mx-auto flex min-h-full max-w-md flex-col justify-end px-3 py-4">
+        <div role="log" aria-label={`Chat with ${partnerName}`} className="mx-auto flex min-h-[calc(100%+1px)] max-w-md flex-col justify-end px-3 py-4">
           {status === "LOADING" && <p className="m-auto text-sm text-muted-ink">Loading messages…</p>}
           {status === "ERROR" && <p className="m-auto text-center text-sm text-muted-ink">Messages couldn&apos;t load. Close the app and open it again.</p>}
           {status === "READY" && messages.length === 0 && (
@@ -256,7 +283,7 @@ export default function ChatPage() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-md px-3 pb-[max(calc(env(safe-area-inset-bottom)-10px),10px)] pt-1">
+      <div className="chat-composer mx-auto w-full max-w-md px-3 pt-1">
         {problem && <p role="alert" className="mb-2 rounded-2xl bg-ink px-4 py-2.5 text-center text-xs font-semibold text-white">{problem}</p>}
         <div className="liquid-glass rounded-[26px] p-1.5">
           {replyTo && (
@@ -277,7 +304,7 @@ export default function ChatPage() {
               onChange={e => setDraft(e.target.value)}
               placeholder={`Message ${partnerName}`}
               aria-label={`Message ${partnerName}`}
-              className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-base leading-6 placeholder:text-muted-ink focus:outline-none"
+              className="max-h-[120px] min-w-0 touch-pan-y overscroll-contain flex-1 resize-none bg-transparent px-3 py-2 text-base leading-6 placeholder:text-muted-ink focus:outline-none"
             />
             {/* Keeps the keyboard open after sending */}
             <button

@@ -190,3 +190,20 @@
 /* A new chat bubble */
 @keyframes chat-pop { from { transform: translateY(8px) scale(0.96); opacity: 0; } }
 .chat-pop { animation: chat-pop 0.22s ease-out backwards; }
+
+/* While the chat is open the page itself stays still; only the messages move */
+.chat-open,
+.chat-open body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.chat-screen > header { touch-action: none; }
+.chat-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.chat-composer { padding-bottom: max(calc(env(safe-area-inset-bottom) - 10px), 10px); }
+[data-keyboard] .chat-composer { padding-bottom: 8px; }
