@@ -1,5 +1,5 @@
 import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, Auth,
 } from "firebase/auth";
 import { collection, deleteDoc, doc, getDoc, getDocs, runTransaction, setDoc, Timestamp, writeBatch, WriteBatch, QueryDocumentSnapshot } from "firebase/firestore";
@@ -13,7 +13,29 @@ const INVITE_LENGTH = 12;
 // No 0/O, 1/I/L, so codes are easy to read aloud
 const INVITE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
-export const auth = (): Auth => getAuth(app);
+let instance: Auth | undefined;
+/** Unlike getAuth, this leaves out Google's pop-up sign-in, which held up every start on phones. */
+export const auth = (): Auth =>
+  (instance ??= initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }));
+
+const MEMBERSHIP = "bh_membership_";
+export function saveMembership(uid: string, { householdId, role }: Membership) {
+  forgetSessions();
+  localStorage.setItem(MEMBERSHIP + uid, JSON.stringify({ householdId, role }));
+}
+export function savedMembership(uid: string): Membership | null {
+  try { return JSON.parse(localStorage.getItem(MEMBERSHIP + uid) || "null"); } catch { return null; }
+}
+/** Who used this phone last, so the app can open before the account check finishes. */
+export function lastSession(): (Membership & { uid: string }) | null {
+  const keys = Object.keys(localStorage).filter(key => key.startsWith(MEMBERSHIP));
+  if (keys.length !== 1) return null;
+  const uid = keys[0].slice(MEMBERSHIP.length), membership = savedMembership(uid);
+  return membership?.householdId ? { uid, ...membership } : null;
+}
+export function forgetSessions() {
+  Object.keys(localStorage).filter(key => key.startsWith(MEMBERSHIP)).forEach(key => localStorage.removeItem(key));
+}
 
 export const signUp = (email: string, password: string) => createUserWithEmailAndPassword(auth(), email.trim(), password);
 export const signIn = (email: string, password: string) => signInWithEmailAndPassword(auth(), email.trim(), password);

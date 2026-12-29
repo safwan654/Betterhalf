@@ -7,7 +7,8 @@ import { doc, onSnapshot, setDoc, runTransaction, deleteField } from "firebase/f
 import { UserLocation, CITY_PRESETS } from "@/lib/prayer-times";
 import { JournalDayEntry, SingleJournalEntry, withoutSamples, unsyncedEntries, mergeEntries } from "@/lib/journal";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth, authHeaders, endSession, loadMembership, Membership } from "@/lib/account";
+import { auth, authHeaders, endSession, forgetSessions, lastSession, loadMembership, Membership, saveMembership, savedMembership } from "@/lib/account";
+import Splash from "@/components/layout/splash";
 import { listChange, mapChange, ListChange } from "@/lib/sync";
 import { Account, AccountCurrency, BalanceSetAt, FinanceTransaction, LiquidBalances, balancesAfter } from "@/lib/money";
 
@@ -204,6 +205,19 @@ export const initialPrayers: Prayer[] = [
   { id: "isha", name: "Isha", time: "8:45 PM", husband: null, wife: null },
 ];
 
+// The household as this phone last saw it, so the app opens with it instead of waiting.
+// Photos and the journal have their own copies, and vault records are never kept here.
+const COPY_KEY = "bh_household_copy";
+function saveCopy(household: string, { husbandPhoto, wifePhoto, journalEntries, vaultRecords, ...data }: any) {
+  try { localStorage.setItem(COPY_KEY, JSON.stringify({ household, data })); } catch (e) { localStorage.removeItem(COPY_KEY); }
+}
+function savedCopy(household: string) {
+  try {
+    const copy = JSON.parse(localStorage.getItem(COPY_KEY) || "null");
+    return copy?.household === household ? copy.data : null;
+  } catch (e) { return null; }
+}
+
 export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [isMounted, setIsMounted] = useState(false);
   const [uid, setUid] = useState<string | null>(null);
@@ -280,6 +294,64 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const pendingEdits = useRef<PendingEdit[]>([]);
   const editQueue = useRef<Promise<void>>(Promise.resolve());
 
+  const show = (data: any) => {
+    if (data.relationshipMode) setRelationshipModeState(data.relationshipMode);
+    if (data.relationshipStartDate) setRelationshipStartDateState(data.relationshipStartDate);
+    if (data.coupleDailyAnswers) setCoupleDailyAnswersState(data.coupleDailyAnswers);
+    if (data.husbandTimezone) setHusbandTimezoneState(data.husbandTimezone);
+    if (data.wifeTimezone) setWifeTimezoneState(data.wifeTimezone);
+    if (data.husbandName) setHusbandNameState(data.husbandName);
+    if (data.wifeName) setWifeNameState(data.wifeName);
+    if (data.husbandPhoto !== undefined) {
+      setHusbandPhotoState(data.husbandPhoto);
+      if (data.husbandPhoto) try { localStorage.setItem("bh_husband_photo", data.husbandPhoto); } catch (e) {}
+    }
+    if (data.wifePhoto !== undefined) {
+      setWifePhotoState(data.wifePhoto);
+      if (data.wifePhoto) try { localStorage.setItem("bh_wife_photo", data.wifePhoto); } catch (e) {}
+    }
+    if (data.currency) setCurrencyState(data.currency);
+    if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
+    if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
+    if (data.reminderTone) setReminderToneState(data.reminderTone);
+    if (data.madhhab) setMadhhabState(data.madhhab);
+    if (data.husbandLocation) setHusbandLocationState(data.husbandLocation);
+    if (data.wifeLocation) setWifeLocationState(data.wifeLocation);
+    if (data.periodActive !== undefined) setPeriodActiveState(data.periodActive);
+    if (data.periodStartDate !== undefined) setPeriodStartDateState(data.periodStartDate);
+    if (data.periodEndDate !== undefined) setPeriodEndDateState(data.periodEndDate);
+    if (data.periodCycles) setPeriodCyclesState(data.periodCycles);
+    if (data.sharePeriodStatus !== undefined) setSharePeriodStatusState(data.sharePeriodStatus);
+    if (data.cycleSettings) setCycleSettingsState(data.cycleSettings);
+    if (data.ovulationLogs) setOvulationLogsState(data.ovulationLogs);
+    setHasHusbandPush(!!data.husbandPushSubscription);
+    setHasWifePush(!!data.wifePushSubscription);
+    // Handle legacy flat prayers array migration to object
+    if (data.prayersByDate) {
+      setPrayersByDateState(data.prayersByDate);
+    } else if (data.prayers && Array.isArray(data.prayers)) {
+      // Migrate old data
+      const todayStr = format(new Date(), "yyyy-MM-dd");
+      const migrated = { [todayStr]: data.prayers };
+      setPrayersByDateState(migrated);
+    }
+
+    if (data.tasks) setTasksState(data.tasks);
+
+    if (data.pantryItems) setPantryItemsState(data.pantryItems);
+    if (data.workoutsByDate) setWorkoutsByDateState(data.workoutsByDate);
+    if (data.nutritionByDate) setNutritionByDateState(data.nutritionByDate);
+    if (data.callsByDate) setCallsByDateState(data.callsByDate);
+    if (data.vaultRecords) setVaultRecordsState(data.vaultRecords);
+    if (data.healthProfiles) setHealthProfilesState({
+      husband: { ...EMPTY_PROFILE, ...data.healthProfiles.husband },
+      wife: { ...EMPTY_PROFILE, ...data.healthProfiles.wife }
+    });
+    if (data.doctorVisits) setDoctorVisitsState(data.doctorVisits);
+    if (data.financeTransactions) setFinanceTransactionsState(data.financeTransactions);
+    if (data.liquidBalances) setLiquidBalancesState({ husband: 0, wife: 0, ...data.liquidBalances });
+  };
+
   // 1. Initial Load of Auth from LocalStorage
   useEffect(() => {
     setIsMounted(true);
@@ -328,23 +400,37 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("bh_journal_entries");
       } catch (e) {}
     }
+
+    // Open right away as whoever used this phone last. The account is still checked below,
+    // and the database refuses everything until it is.
+    const last = lastSession();
+    if (last) {
+      const copy = savedCopy(last.householdId);
+      if (copy) {
+        show(copy);
+        setActiveUserState(last.role);
+        setHouseholdId(last.householdId);
+        setUid(last.uid);
+        setAuthReady(true);
+      }
+    }
   }, []);
 
   // Follow the signed-in account to its household
   useEffect(() => onAuthStateChanged(auth(), async (user) => {
     if (!user) {
+      forgetSessions();
+      localStorage.removeItem(COPY_KEY);
       setUid(null);
       setHouseholdId(null);
       setAuthReady(true);
       return;
     }
-    const cacheKey = `bh_membership_${user.uid}`;
-    let membership: Membership | null = null;
-    try { membership = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (e) {}
+    let membership = savedMembership(user.uid);
     if (!membership) {
       try {
         membership = await loadMembership(user.uid);
-        if (membership) localStorage.setItem(cacheKey, JSON.stringify(membership));
+        if (membership) saveMembership(user.uid, membership);
       } catch (e) {
         console.error("Could not load household:", e);
         setSaveFailed(true);
@@ -373,9 +459,8 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       // yet looks missing, and blank data would overwrite the real data.
       if (snapshot.exists()) {
         const data = withPendingEdits(snapshot.data());
-        if (data.relationshipMode) setRelationshipModeState(data.relationshipMode);
-        if (data.relationshipStartDate) setRelationshipStartDateState(data.relationshipStartDate);
-        if (data.coupleDailyAnswers) setCoupleDailyAnswersState(data.coupleDailyAnswers);
+        show(data);
+        saveCopy(householdId, data);
 
         // Show the server's journal plus anything still stuck on this device
         const serverJournal = withoutSamples(data.journalEntries || {});
@@ -388,35 +473,6 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
           if (Object.keys(unsynced).length > 0) updateFirebase({ journalEntries: unsynced });
         }
 
-        if (data.husbandTimezone) setHusbandTimezoneState(data.husbandTimezone);
-        if (data.wifeTimezone) setWifeTimezoneState(data.wifeTimezone);
-        if (data.husbandName) setHusbandNameState(data.husbandName);
-        if (data.wifeName) setWifeNameState(data.wifeName);
-        if (data.husbandPhoto !== undefined) {
-          setHusbandPhotoState(data.husbandPhoto);
-          if (data.husbandPhoto) try { localStorage.setItem("bh_husband_photo", data.husbandPhoto); } catch (e) {}
-        }
-        if (data.wifePhoto !== undefined) {
-          setWifePhotoState(data.wifePhoto);
-          if (data.wifePhoto) try { localStorage.setItem("bh_wife_photo", data.wifePhoto); } catch (e) {}
-        }
-        if (data.currency) setCurrencyState(data.currency);
-        if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
-        if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
-        if (data.reminderTone) setReminderToneState(data.reminderTone);
-        if (data.madhhab) setMadhhabState(data.madhhab);
-        if (data.husbandLocation) setHusbandLocationState(data.husbandLocation);
-        if (data.wifeLocation) setWifeLocationState(data.wifeLocation);
-        if (data.periodActive !== undefined) setPeriodActiveState(data.periodActive);
-        if (data.periodStartDate !== undefined) setPeriodStartDateState(data.periodStartDate);
-        if (data.periodEndDate !== undefined) setPeriodEndDateState(data.periodEndDate);
-        if (data.periodCycles) setPeriodCyclesState(data.periodCycles);
-        if (data.sharePeriodStatus !== undefined) setSharePeriodStatusState(data.sharePeriodStatus);
-        if (data.cycleSettings) setCycleSettingsState(data.cycleSettings);
-        if (data.ovulationLogs) setOvulationLogsState(data.ovulationLogs);
-        setHasHusbandPush(!!data.husbandPushSubscription);
-        setHasWifePush(!!data.wifePushSubscription);
-        
         // Handle incoming interactions
         if (data.lastInteraction) {
           const { type, sender, timestamp, payload } = data.lastInteraction;
@@ -433,30 +489,6 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
           }
         }
         
-        // Handle legacy flat prayers array migration to object
-        if (data.prayersByDate) {
-          setPrayersByDateState(data.prayersByDate);
-        } else if (data.prayers && Array.isArray(data.prayers)) {
-          // Migrate old data
-          const todayStr = format(new Date(), "yyyy-MM-dd");
-          const migrated = { [todayStr]: data.prayers };
-          setPrayersByDateState(migrated);
-        }
-
-        if (data.tasks) setTasksState(data.tasks);
-
-        if (data.pantryItems) setPantryItemsState(data.pantryItems);
-        if (data.workoutsByDate) setWorkoutsByDateState(data.workoutsByDate);
-        if (data.nutritionByDate) setNutritionByDateState(data.nutritionByDate);
-        if (data.callsByDate) setCallsByDateState(data.callsByDate);
-        if (data.vaultRecords) setVaultRecordsState(data.vaultRecords);
-        if (data.healthProfiles) setHealthProfilesState({
-          husband: { ...EMPTY_PROFILE, ...data.healthProfiles.husband },
-          wife: { ...EMPTY_PROFILE, ...data.healthProfiles.wife }
-        });
-        if (data.doctorVisits) setDoctorVisitsState(data.doctorVisits);
-        if (data.financeTransactions) setFinanceTransactionsState(data.financeTransactions);
-        if (data.liquidBalances) setLiquidBalancesState({ husband: 0, wife: 0, ...data.liquidBalances });
       }
     }, (error) => {
       console.error("Lost connection to household:", error);
@@ -554,7 +586,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(journalKey(id), JSON.stringify(notes));
       } catch (e) {}
     }
-    localStorage.setItem(`bh_membership_${uid}`, JSON.stringify({ householdId: id, role }));
+    saveMembership(uid, { householdId: id, role });
     localStorage.removeItem("bh_household_pin");
     localStorage.removeItem("bh_auth");
     localStorage.removeItem("bh_user");
@@ -1056,7 +1088,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     sendInteraction("KISS", `Reacted ${reactionEmoji} to your diary entry!`, "PARTNER");
   };
 
-  if (!isMounted || !authReady) return null;
+  if (!isMounted || !authReady) return <Splash />;
 
   return (
     <GlobalContext.Provider value={{

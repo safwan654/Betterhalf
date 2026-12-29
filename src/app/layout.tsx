@@ -36,6 +36,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={sans.variable}>
+      <head>
+        <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossOrigin="anonymous" />
+      </head>
       <body className="font-sans">
         <GlobalProvider>
           <ChatProvider>
