@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useKeyboardFit } from "@/lib/use-keyboard-fit";
 
 export const field = "w-full rounded-2xl border border-line bg-sunk px-3.5 py-3 text-base font-bold text-ink placeholder:font-medium placeholder:text-muted-ink focus:border-brand-400 focus:outline-none";
 export const label = "flex min-w-0 flex-col gap-1.5 text-xs font-bold text-muted-ink";
 
 /** A panel that slides up from the bottom, where thumbs are */
 export default function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const screen = useRef<HTMLDivElement>(null);
+  useKeyboardFit(screen);
+
   useEffect(() => {
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
@@ -21,13 +25,13 @@ export default function Sheet({ title, onClose, children }: { title: string; onC
   }, [onClose]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-ink/50 animate-in fade-in" onClick={onClose}>
+    <div ref={screen} className="fixed inset-x-0 top-0 z-[9999] flex h-[100dvh] items-end justify-center bg-ink/50 animate-in fade-in" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={e => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(env(safe-area-inset-bottom),20px)] text-ink shadow-2xl animate-in slide-in-from-bottom-8 duration-200"
+        className="flex max-h-[92%] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(env(safe-area-inset-bottom),20px)] text-ink shadow-2xl animate-in slide-in-from-bottom-8 duration-200"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-black">{title}</h3>

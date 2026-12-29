@@ -7,6 +7,7 @@ import { Check, CheckCheck, ChevronLeft, Clock, Copy, Heart, Reply, SendHorizont
 import { useGlobal } from "@/context/GlobalContext";
 import { useChat } from "@/context/ChatContext";
 import { ChatMessage, markReadUpTo, MAX_LENGTH, postMessage, removeMessage, setLoved } from "@/lib/chat";
+import { useKeyboardFit } from "@/lib/use-keyboard-fit";
 import { cn } from "@/lib/utils";
 
 const STARTERS = ["Good morning, love ☀️", "Thinking of you 💗", "How is your day going?"];
@@ -28,27 +29,9 @@ function useFixedScreen(screen: RefObject<HTMLDivElement>) {
     const root = document.documentElement;
     root.classList.add("chat-open");
     window.scrollTo(0, 0);
-
-    const viewport = window.visualViewport;
-    const fit = () => {
-      if (!viewport || !screen.current) return;
-      // iPhones push the page up when the keyboard opens
-      if (window.scrollY) window.scrollTo(0, 0);
-      const keyboardOpen = window.innerHeight - viewport.height > 80;
-      const { style } = screen.current;
-      style.height = keyboardOpen ? `${viewport.height}px` : "";
-      style.top = keyboardOpen ? `${viewport.offsetTop}px` : "";
-      screen.current.toggleAttribute("data-keyboard", keyboardOpen);
-    };
-    fit();
-    viewport?.addEventListener("resize", fit);
-    viewport?.addEventListener("scroll", fit);
-    return () => {
-      root.classList.remove("chat-open");
-      viewport?.removeEventListener("resize", fit);
-      viewport?.removeEventListener("scroll", fit);
-    };
-  }, [screen]);
+    return () => root.classList.remove("chat-open");
+  }, []);
+  useKeyboardFit(screen, { pinPage: true });
 }
 
 export default function ChatPage() {
