@@ -9,6 +9,7 @@ import { JournalDayEntry, SingleJournalEntry, withoutSamples, unsyncedEntries, m
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, authHeaders, endSession, loadMembership, Membership } from "@/lib/account";
 import { listChange, mapChange, ListChange } from "@/lib/sync";
+import { Account, AccountCurrency, BalanceSetAt, FinanceTransaction, LiquidBalances, balancesAfter } from "@/lib/money";
 
 export type PrayerStatus = "ON_TIME" | "LATE" | "QADA" | "EXEMPT" | "MISSED" | null;
 export interface Prayer { id: string; name: string; time: string; husband: PrayerStatus; wife: PrayerStatus; }
@@ -23,8 +24,6 @@ export interface Task {
   createdAt?: number;
   assignedTo?: "HUSBAND" | "WIFE" | "SHARED";
 }
-export interface FinanceTransaction { id: string; name: string; amount: number; date: string; type: "PENDING" | "SPENT"; allocation: "HUSBAND" | "WIFE" | "SHARED"; }
-export interface LiquidBalances { husband: number; wife: number; }
 
 export interface PantryItem { id: number; name: string; quantity: string; category: string; checked: boolean; }
 export interface Workout { id: number; activity: string; duration: number; notes: string; spender: string; }
@@ -114,7 +113,7 @@ interface GlobalContextType {
   pendingAnimation: "HUG" | "KISS" | "TASK_ALERT" | "PRAYER_ALERT" | "PRAYER_COMPLETE" | "PRAYER_CELEBRATION" | "CARE_NOTE" | "PERIOD_START" | "PERIOD_END" | null;
   interactionPayload: string | null;
   sendInteraction: (type: "HUG" | "KISS" | "TASK_ALERT" | "PRAYER_ALERT" | "PRAYER_COMPLETE" | "PRAYER_CELEBRATION" | "CARE_NOTE" | "PERIOD_START" | "PERIOD_END", payload?: string, target?: "PARTNER" | "BOTH") => void;
-  messagePartner: (text: string) => void;
+  messagePartner: (text: string, url?: string) => void;
   clearPendingAnimation: () => void;
   hasHusbandPush: boolean;
   hasWifePush: boolean;
@@ -144,8 +143,10 @@ interface GlobalContextType {
   setSharePeriodStatus: (share: boolean) => void;
   sendCareNote: (message: string) => void;
 
-  currency: string;
-  setCurrency: (currency: string) => void;
+  /** What each account is counted in */
+  currencies: Record<Account, string>;
+  accountCurrency: AccountCurrency;
+  setAccountCurrency: (currency: AccountCurrency) => void;
   
   householdId: string | null;
 
@@ -175,13 +176,15 @@ interface GlobalContextType {
   financeTransactions: FinanceTransaction[];
   setFinanceTransactions: (transactions: FinanceTransaction[]) => void;
   liquidBalances: LiquidBalances;
-  setLiquidBalances: (balances: LiquidBalances) => void;
+  balanceSetAt: BalanceSetAt;
+  setAccountBalance: (account: Account, amount: number) => void;
 }
 
 const EMPTY_PROFILE: HealthProfile = { height: "", weight: "", bloodType: "", allergies: "", notes: "" };
 
 // A list edit waiting to reach the server. `date` is set for lists grouped by day.
 interface PendingEdit { household: string; field: string; date?: string; apply: ListChange<any>; }
+
 
 const SLOW_SAVE_MS = 4000;
 
@@ -235,6 +238,8 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [reminderTone, setReminderToneState] = useState<"GENTLE" | "DIRECT" | "PLAYFUL">("GENTLE");
   const [madhhab, setMadhhabState] = useState<"STANDARD" | "HANAFI">("STANDARD");
   const [currency, setCurrencyState] = useState<string>("$");
+  const [accountCurrency, setAccountCurrencyState] = useState<AccountCurrency>({});
+  const [balanceSetAt, setBalanceSetAtState] = useState<BalanceSetAt>({});
 
   // Dual Locations & Timezones
   const [husbandLocation, setHusbandLocationState] = useState<UserLocation>(CITY_PRESETS["Dubai, UAE"]);
@@ -396,6 +401,8 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
           if (data.wifePhoto) try { localStorage.setItem("bh_wife_photo", data.wifePhoto); } catch (e) {}
         }
         if (data.currency) setCurrencyState(data.currency);
+        if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
+        if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
         if (data.reminderTone) setReminderToneState(data.reminderTone);
         if (data.madhhab) setMadhhabState(data.madhhab);
         if (data.husbandLocation) setHusbandLocationState(data.husbandLocation);
@@ -475,12 +482,19 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Balances move in the same save as the entry that moved them
+  const followUp = (field: string, data: any, value: any) =>
+    field === "financeTransactions"
+      ? { liquidBalances: balancesAfter(data?.liquidBalances, data?.financeTransactions, value, data?.balanceSetAt) }
+      : {};
+
   // Keep edits that are still being saved visible when an older server copy arrives
   const withPendingEdits = (serverData: any) => {
     const data = { ...serverData };
     for (const { household, field, date, apply } of pendingEdits.current) {
       if (household !== householdId) continue;
-      data[field] = date ? { ...data[field], [date]: apply(data[field]?.[date]) } : apply(data[field]);
+      const value = date ? { ...data[field], [date]: apply(data[field]?.[date]) } : apply(data[field]);
+      Object.assign(data, { [field]: value, ...followUp(field, data, value) });
     }
     return data;
   };
@@ -497,9 +511,10 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       for (;;) {
         try {
           await runTransaction(db, async (tx) => {
-            const current = (await tx.get(docRef)).data()?.[field];
+            const data = (await tx.get(docRef)).data();
+            const current = data?.[field];
             const value = date ? { [date]: apply(current?.[date]) } : apply(current);
-            tx.set(docRef, { [field]: value }, { merge: true });
+            tx.set(docRef, { [field]: value, ...followUp(field, data, value) }, { merge: true });
           });
           setSaveFailed(false);
           break;
@@ -682,7 +697,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   };
 
   // A phone notification for a new chat message
-  const messagePartner = (text: string) => {
+  const messagePartner = (text: string, url = "/chat") => {
     if (!householdId) return;
     authHeaders().then(headers => fetch("/api/push", {
       method: "POST",
@@ -692,7 +707,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
         targetUser: activeUser === "HUSBAND" ? "WIFE" : "HUSBAND",
         title: activeUser === "HUSBAND" ? husbandName : wifeName,
         body: text.slice(0, 160),
-        url: "/chat"
+        url
       })
     })).catch(err => console.error("Push notification error:", err));
   };
@@ -879,9 +894,9 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     sendInteraction("CARE_NOTE", message, "PARTNER");
   };
 
-  const setCurrency = (c: string) => {
-    setCurrencyState(c);
-    updateFirebase({ currency: c });
+  const setAccountCurrency = (c: AccountCurrency) => {
+    setAccountCurrencyState({ ...accountCurrency, ...c });
+    updateFirebase({ accountCurrency: c });
   };
 
   const setPrayersByDate = (p: Record<string, Prayer[]>) => {
@@ -933,12 +948,15 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
 
   const setFinanceTransactions = (transactions: FinanceTransaction[]) => {
     setFinanceTransactionsState(transactions);
+    setLiquidBalancesState(balancesAfter(liquidBalances, financeTransactions, transactions, balanceSetAt));
     saveListEdit("financeTransactions", listChange(financeTransactions, transactions));
   };
 
-  const setLiquidBalances = (balances: LiquidBalances) => {
-    setLiquidBalancesState(balances);
-    saveMapChange("liquidBalances", liquidBalances, balances);
+  const setAccountBalance = (account: Account, amount: number) => {
+    const set = { at: Date.now(), date: format(new Date(), "yyyy-MM-dd") };
+    setLiquidBalancesState({ ...liquidBalances, [account]: amount });
+    setBalanceSetAtState({ ...balanceSetAt, [account]: set });
+    updateFirebase({ liquidBalances: { [account]: amount }, balanceSetAt: { [account]: set } });
   };
 
   const setCycleSettings = (settings: CycleSettings) => {
@@ -1064,7 +1082,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       cycleSettings, setCycleSettings,
       ovulationLogs, logDailyFertility, deleteDailyFertility,
       markPeriodStart, markPeriodEnd, updatePeriodCycle, deletePeriodCycle, addPastPeriodCycle, setSharePeriodStatus, sendCareNote,
-      currency, setCurrency,
+      currencies: { husband: accountCurrency.husband ?? currency, wife: accountCurrency.wife ?? currency }, accountCurrency, setAccountCurrency,
       householdId,
       globalSelectedDate, setGlobalSelectedDate,
       prayersByDate, setPrayersByDate,
@@ -1077,7 +1095,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       healthProfiles, setHealthProfiles,
       doctorVisits, setDoctorVisits,
       financeTransactions, setFinanceTransactions,
-      liquidBalances, setLiquidBalances
+      liquidBalances, balanceSetAt, setAccountBalance
     }}>
       {children}
       {saveFailed && isAuthenticated && (

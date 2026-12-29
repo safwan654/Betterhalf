@@ -7,11 +7,13 @@ import { useRouter } from "next/navigation";
 import { LogOut, Globe, HeartHandshake, Camera, Save, Check, Bell, Clock, Trash2, User, Sparkles } from "lucide-react";
 import { useMemo, useEffect, useState, useRef } from "react";
 import { subscribeUserToPush } from "@/lib/push";
+import { CURRENCIES } from "@/lib/money";
 import { CITY_PRESETS, UserLocation } from "@/lib/prayer-times";
 import { compressImage } from "@/lib/image-utils";
 
 export default function Settings() {
   const globalContext = useGlobal();
+  const { husband: husbandCurrency, wife: wifeCurrency } = globalContext.currencies;
   const router = useRouter();
   
   const [mounted, setMounted] = useState(false);
@@ -28,7 +30,7 @@ export default function Settings() {
   const [localWifeTimezone, setLocalWifeTimezone] = useState("");
   const [localHusbandLocation, setLocalHusbandLocation] = useState<UserLocation>(CITY_PRESETS["Dubai, UAE"]);
   const [localWifeLocation, setLocalWifeLocation] = useState<UserLocation>(CITY_PRESETS["Mumbai, India"]);
-  const [localCurrency, setLocalCurrency] = useState("$");
+  const [localCurrencies, setLocalCurrencies] = useState({ husband: "$", wife: "$" });
   const [localRelationshipStartDate, setLocalRelationshipStartDate] = useState("2024-01-01");
   const [localReminderTone, setLocalReminderTone] = useState<"GENTLE" | "DIRECT" | "PLAYFUL">("GENTLE");
   const [localMadhhab, setLocalMadhhab] = useState<"STANDARD" | "HANAFI">("STANDARD");
@@ -83,7 +85,7 @@ export default function Settings() {
     setLocalRelationshipStartDate(globalContext.relationshipStartDate || "2024-01-01");
     setLocalHusbandTimezone(globalContext.husbandTimezone);
     setLocalWifeTimezone(globalContext.wifeTimezone);
-    setLocalCurrency(globalContext.currency || "$");
+    setLocalCurrencies({ husband: husbandCurrency, wife: wifeCurrency });
     setLocalReminderTone(globalContext.reminderTone || "GENTLE");
     setLocalMadhhab(globalContext.madhhab || "STANDARD");
     if (globalContext.husbandLocation) setLocalHusbandLocation(globalContext.husbandLocation);
@@ -92,7 +94,7 @@ export default function Settings() {
   }, [
     globalContext.husbandName, globalContext.wifeName, globalContext.husbandPhoto, 
     globalContext.wifePhoto, globalContext.relationshipMode, globalContext.relationshipStartDate,
-    globalContext.husbandTimezone, globalContext.wifeTimezone, globalContext.currency, 
+    globalContext.husbandTimezone, globalContext.wifeTimezone, husbandCurrency, wifeCurrency, 
     globalContext.reminderTone, globalContext.madhhab, globalContext.husbandLocation, globalContext.wifeLocation
   ]);
 
@@ -157,7 +159,9 @@ export default function Settings() {
     globalContext.setWifeTimezone(localWifeTimezone);
     globalContext.setHusbandLocation(localHusbandLocation);
     globalContext.setWifeLocation(localWifeLocation);
-    globalContext.setCurrency(localCurrency);
+    if (localCurrencies.husband !== husbandCurrency || localCurrencies.wife !== wifeCurrency) {
+      globalContext.setAccountCurrency(localCurrencies);
+    }
     globalContext.setReminderTone(localReminderTone);
     globalContext.setMadhhab(localMadhhab);
     
@@ -444,27 +448,24 @@ export default function Settings() {
             )}
             
             <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-slate-100 dark:border-zinc-800">
-              <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
-                Household Currency
-              </label>
-              <p className="text-[11px] text-slate-400 dark:text-zinc-500 mb-1">
-                Select the primary currency for your shared finance tracker.
+              <span className="text-xs font-bold text-ink">Money Currencies</span>
+              <p className="text-[11px] text-muted-ink mb-1">
+                Each of you can use your own. Changing one doesn&apos;t convert amounts you already saved.
               </p>
-              <select 
-                value={localCurrency}
-                onChange={(e) => setLocalCurrency(e.target.value)}
-                className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs rounded-xl px-2.5 py-2 font-medium focus:outline-none focus:border-emerald-500/50"
-              >
-                <option value="$">$ (USD / AUD / CAD)</option>
-                <option value="€">€ (EUR)</option>
-                <option value="£">£ (GBP)</option>
-                <option value="AED">AED (UAE Dirham)</option>
-                <option value="SAR">SAR (Saudi Riyal)</option>
-                <option value="INR">₹ (INR)</option>
-                <option value="EGP">EGP (Egyptian Pound)</option>
-                <option value="PKR">PKR (Pakistani Rupee)</option>
-                <option value="BDT">BDT (Bangladeshi Taka)</option>
-              </select>
+              <div className="grid grid-cols-2 gap-2">
+                {(["husband", "wife"] as const).map(who => (
+                  <label key={who} className="flex min-w-0 flex-col gap-1 text-[11px] font-bold text-muted-ink">
+                    {who === "husband" ? localHusbandName : localWifeName}
+                    <select
+                      value={localCurrencies[who]}
+                      onChange={(e) => setLocalCurrencies({ ...localCurrencies, [who]: e.target.value })}
+                      className="w-full rounded-xl border border-line bg-sunk px-2.5 py-2 text-xs font-medium text-ink focus:border-emerald-500/50 focus:outline-none"
+                    >
+                      {CURRENCIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
             </div>
 
             {/* Phone Push Notifications */}

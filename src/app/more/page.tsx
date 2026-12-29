@@ -3,6 +3,7 @@
 import Header from "@/components/layout/header";
 import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet } from "lucide-react";
 import Link from "next/link";
+import { money } from "@/lib/money";
 import { useGlobal } from "@/context/GlobalContext";
 
 export default function MoreIndex() {
@@ -16,7 +17,7 @@ export default function MoreIndex() {
     globalSelectedDate, 
     journalEntries,
     liquidBalances,
-    currency
+    currencies
   } = useGlobal();
 
   const currentWorkouts = workoutsByDate[globalSelectedDate] || [];
@@ -41,14 +42,13 @@ export default function MoreIndex() {
         : `${activeTasks.length} active ${activeTasks.length === 1 ? "task" : "tasks"}`;
 
   const totalDiaries = Object.keys(journalEntries || {}).length;
-  const totalLiquid = (liquidBalances?.husband || 0) + (liquidBalances?.wife || 0);
 
   const modules = [
     {
       id: "finance",
-      title: "Shared Finances & Wealth",
-      desc: "Track shared pool, liquid balances & bills.",
-      status: `${currency}${totalLiquid.toLocaleString()} liquid`,
+      title: "Our Money",
+      desc: "Money sent, spending, balances & bills.",
+      status: `${money(liquidBalances.wife, currencies.wife)} left`,
       icon: Wallet,
       color: "text-emerald-500",
       bg: "bg-emerald-500/10",

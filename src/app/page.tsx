@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { money } from "@/lib/money";
 import { useGlobal, initialPrayers, Task } from "@/context/GlobalContext";
 import Header from "@/components/layout/header";
 import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
@@ -39,7 +40,7 @@ export default function Dashboard() {
     setTasks, 
     financeTransactions, 
     liquidBalances, 
-    currency, 
+    currencies, 
     globalSelectedDate,
     periodActive, 
     sharePeriodStatus,
@@ -69,7 +70,6 @@ export default function Dashboard() {
 
   const currentPrayers = prayersByDate[globalSelectedDate] || initialPrayers;
   const pendingBills = financeTransactions.filter(t => t.type === "PENDING");
-  const totalLiquid = liquidBalances.husband + liquidBalances.wife;
 
   return (
     <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
@@ -303,7 +303,7 @@ export default function Dashboard() {
                 <Wallet className="h-4 w-4" />
               </div>
               <h3 className="text-xs font-black text-ink dark:text-zinc-200">
-                <span className="font-black">Shared Finances</span> &amp; Bills
+                Our Money
               </h3>
             </div>
             <Link 
@@ -315,12 +315,16 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50/50 border border-emerald-100">
-            <div className="flex flex-col">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Combined Liquid Balance</span>
-              <span className="text-lg font-black text-emerald-900">{currency}{totalLiquid.toLocaleString()}</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              {(["wife", "husband"] as const).filter(who => who === "wife" || liquidBalances.husband > 0).map(who => (
+                <span key={who} className="flex flex-wrap items-baseline gap-x-2 text-lg font-black text-emerald-900">
+                  {money(liquidBalances[who], currencies[who])}
+                  <span className="text-xs font-bold text-emerald-700">{who === "wife" ? wifeName : husbandName}</span>
+                </span>
+              ))}
             </div>
             <span className="text-[11px] whitespace-nowrap font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-2xs border border-emerald-100">
-              {pendingBills.length} Bills Pending
+              {pendingBills.length} {pendingBills.length === 1 ? "bill" : "bills"} to pay
             </span>
           </div>
         </section>

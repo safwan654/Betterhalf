@@ -1,435 +1,196 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useState } from "react";
+import { addMonths, format, parseISO } from "date-fns";
+import { ChevronLeft, ChevronRight, Pencil, Plus, Send, ShoppingBag, Wallet } from "lucide-react";
 import Header from "@/components/layout/header";
-import { Wallet, Plus, ArrowUpRight, ArrowDownRight, X, Clock, PenLine, Landmark, CreditCard, Users, User, ArrowRight } from "lucide-react";
-import { useGlobal, FinanceTransaction } from "@/context/GlobalContext";
-import { format, parseISO } from "date-fns";
+import EntrySheet, { CATEGORIES, EntryType, emojiFor } from "@/components/finance/entry-sheet";
+import { BalanceSheet, CurrencySheet } from "@/components/finance/account-sheets";
+import { useGlobal } from "@/context/GlobalContext";
+import { Account, FinanceTransaction, Person, accountOf, money, partnerOf, round } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+type Open =
+  | { sheet: "entry"; type: EntryType; entry?: FinanceTransaction }
+  | { sheet: "currency"; then?: EntryType }
+  | { sheet: "balance"; account: Account };
+
+const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
+
 export default function Finance() {
-  const { financeTransactions, setFinanceTransactions, liquidBalances, setLiquidBalances, currency } = useGlobal();
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showBalanceModal, setShowBalanceModal] = useState(false);
-  const [editingTxId, setEditingTxId] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-  
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-  
-  // Transaction Form State
-  const [newTxName, setNewTxName] = useState("");
-  const [newTxAmount, setNewTxAmount] = useState("");
-  const [newTxDate, setNewTxDate] = useState(format(new Date(), "yyyy-MM-dd"));
-  const [newTxType, setNewTxType] = useState<"PENDING" | "SPENT">("PENDING");
-  const [newTxAllocation, setNewTxAllocation] = useState<"HUSBAND" | "WIFE" | "SHARED">("SHARED");
+  const { financeTransactions, setFinanceTransactions, liquidBalances, balanceSetAt, currencies, accountCurrency, activeUser, husbandName, wifeName } = useGlobal();
+  const [open, setOpen] = useState<Open | null>(null);
+  const [month, setMonth] = useState(() => format(new Date(), "yyyy-MM"));
+  const close = useCallback(() => setOpen(null), []);
 
-  // Balance Form State
-  const [editHusbandBalance, setEditHusbandBalance] = useState(liquidBalances.husband.toString());
-  const [editWifeBalance, setEditWifeBalance] = useState(liquidBalances.wife.toString());
+  const me: Person = activeUser === "WIFE" ? "WIFE" : "HUSBAND";
+  const today = format(new Date(), "yyyy-MM-dd"), thisMonth = today.slice(0, 7);
+  const nameOf = (p: Person) => (p === "HUSBAND" ? husbandName : wifeName);
+  const needsCurrency = !accountCurrency.husband || !accountCurrency.wife;
+  const start = (type: EntryType) => setOpen(needsCurrency ? { sheet: "currency", then: type } : { sheet: "entry", type });
+  const moveMonth = (by: number) => setMonth(format(addMonths(parseISO(`${month}-01`), by), "yyyy-MM"));
 
-  const pendingBills = financeTransactions.filter(t => t.type === "PENDING");
-  const spentTransactions = financeTransactions.filter(t => t.type === "SPENT");
+  const bills = financeTransactions.filter(t => t.type === "PENDING").sort((a, b) => a.date.localeCompare(b.date));
+  const entries = financeTransactions.filter(t => t.type !== "PENDING" && t.date.startsWith(month))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.at ?? 0) - (a.at ?? 0));
+  const days = Array.from(new Set(entries.map(t => t.date)));
+  const spentBy = (p: Person, list = entries) => sum(list.filter(t => t.type === "SPENT").map(t => (t.allocation === p ? t.amount : t.allocation === "SHARED" ? t.amount / 2 : 0)));
 
-  const totalPending = pendingBills.reduce((acc, t) => acc + t.amount, 0);
-  const totalSpent = spentTransactions.reduce((acc, t) => acc + t.amount, 0);
-  const totalLiquid = liquidBalances.husband + liquidBalances.wife;
+  // The person who gets the money is the one with something to track
+  const senders = (["HUSBAND", "WIFE"] as const).map(p => ({ p, list: entries.filter(t => t.type === "SENT" && t.allocation === p) }));
+  const sent = senders.find(s => s.list.length) ?? senders[0];
+  const receiver = partnerOf(sent.p), receiverCurrency = currencies[accountOf(receiver)];
+  const got = sum(sent.list.map(t => t.received ?? t.amount)), used = spentBy(receiver);
+  const categories = CATEGORIES.map(([name, emoji]) => ({ name, emoji, total: spentBy(receiver, entries.filter(t => (t.category ?? "Other") === name)) }))
+    .filter(c => c.total > 0).sort((a, b) => b.total - a.total);
 
-  const deductBalance = (amount: number, allocation: "HUSBAND" | "WIFE" | "SHARED") => {
-    if (allocation === "HUSBAND") {
-      setLiquidBalances({ ...liquidBalances, husband: liquidBalances.husband - amount });
-    } else if (allocation === "WIFE") {
-      setLiquidBalances({ ...liquidBalances, wife: liquidBalances.wife - amount });
-    } else {
-      setLiquidBalances({ husband: liquidBalances.husband - (amount / 2), wife: liquidBalances.wife - (amount / 2) });
-    }
+  const pay = (bill: FinanceTransaction) =>
+    setFinanceTransactions(financeTransactions.map(t => (t.id === bill.id ? { ...t, type: "SPENT", date: today, at: Date.now() } : t)));
+
+  const amountOf = (t: FinanceTransaction) => {
+    if (t.allocation === "SHARED") return money(t.amount, currencies.husband);
+    return money(t.amount, currencies[accountOf(t.allocation)]);
   };
 
-  const addBalance = (amount: number, allocation: "HUSBAND" | "WIFE" | "SHARED") => {
-    if (allocation === "HUSBAND") {
-      setLiquidBalances({ ...liquidBalances, husband: liquidBalances.husband + amount });
-    } else if (allocation === "WIFE") {
-      setLiquidBalances({ ...liquidBalances, wife: liquidBalances.wife + amount });
-    } else {
-      setLiquidBalances({ husband: liquidBalances.husband + (amount / 2), wife: liquidBalances.wife + (amount / 2) });
-    }
-  };
-
-  const handleAddTransaction = () => {
-    if (!newTxName || !newTxAmount) return;
-    const amount = Number(newTxAmount);
-    
-    let husbandChange = 0;
-    let wifeChange = 0;
-
-    if (editingTxId) {
-      const oldTx = financeTransactions.find(t => t.id === editingTxId);
-      if (oldTx && oldTx.type === "SPENT") {
-        if (oldTx.allocation === "HUSBAND") husbandChange += oldTx.amount;
-        else if (oldTx.allocation === "WIFE") wifeChange += oldTx.amount;
-        else { husbandChange += oldTx.amount / 2; wifeChange += oldTx.amount / 2; }
-      }
-    }
-
-    if (newTxType === "SPENT") {
-      if (newTxAllocation === "HUSBAND") husbandChange -= amount;
-      else if (newTxAllocation === "WIFE") wifeChange -= amount;
-      else { husbandChange -= amount / 2; wifeChange -= amount / 2; }
-    }
-
-    if (husbandChange !== 0 || wifeChange !== 0) {
-      setLiquidBalances({
-        husband: liquidBalances.husband + husbandChange,
-        wife: liquidBalances.wife + wifeChange
-      });
-    }
-
-    const tx: FinanceTransaction = {
-      id: editingTxId || Date.now().toString(),
-      name: newTxName,
-      amount: amount,
-      date: editingTxId && newTxType === "SPENT" ? financeTransactions.find(t => t.id === editingTxId)?.date || format(new Date(), "yyyy-MM-dd") : (newTxType === "PENDING" ? newTxDate : format(new Date(), "yyyy-MM-dd")),
-      type: newTxType,
-      allocation: newTxAllocation
-    };
-    
-    if (editingTxId) {
-      setFinanceTransactions(financeTransactions.map(t => t.id === editingTxId ? tx : t).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
-    } else {
-      setFinanceTransactions([...financeTransactions, tx].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
-    }
-
-    setNewTxName("");
-    setNewTxAmount("");
-    setEditingTxId(null);
-    setShowAddModal(false);
-  };
-
-  const openEditModal = (tx: FinanceTransaction) => {
-    setEditingTxId(tx.id);
-    setNewTxName(tx.name);
-    setNewTxAmount(tx.amount.toString());
-    setNewTxDate(tx.date);
-    setNewTxType(tx.type);
-    setNewTxAllocation(tx.allocation);
-    setShowAddModal(true);
-  };
-
-  const markAsPaid = (id: string) => {
-    const tx = financeTransactions.find(t => t.id === id);
-    if (!tx) return;
-    
-    deductBalance(tx.amount, tx.allocation);
-    
-    setFinanceTransactions(financeTransactions.map(t => 
-      t.id === id ? { ...t, type: "SPENT", date: format(new Date(), "yyyy-MM-dd") } : t
-    ));
-  };
-
-  const deleteTransaction = (id: string) => {
-    const tx = financeTransactions.find(t => t.id === id);
-    if (tx && tx.type === "SPENT") {
-      addBalance(tx.amount, tx.allocation);
-    }
-    setFinanceTransactions(financeTransactions.filter(t => t.id !== id));
-  };
-
-  const handleSaveBalances = () => {
-    setLiquidBalances({
-      husband: Number(editHusbandBalance) || 0,
-      wife: Number(editWifeBalance) || 0
-    });
-    setShowBalanceModal(false);
+  const card = (person: Person) => {
+    const account = accountOf(person), balance = liquidBalances[account];
+    const known = !!balanceSetAt[account] || balance > 0 || financeTransactions.some(t => t.type === "SENT" && t.allocation !== person);
+    return (
+      <button
+        key={person}
+        onClick={() => setOpen(needsCurrency ? { sheet: "currency" } : { sheet: "balance", account })}
+        className={cn("flex min-w-0 flex-col gap-1 rounded-3xl p-4 text-left transition-transform active:scale-95", person === "WIFE" ? "bg-blush text-berry" : "bg-mint text-leaf")}
+      >
+        <span className="flex items-center justify-between gap-2 text-xs font-bold">
+          <span className="truncate">{nameOf(person)} has</span><Pencil aria-hidden className="h-3.5 w-3.5 shrink-0" />
+        </span>
+        {known
+          ? <span className="break-words text-xl font-black leading-tight">{money(balance, currencies[account])}</span>
+          : <span className="text-sm font-bold leading-snug">Add balance<br /><span className="text-xs font-semibold">(optional)</span></span>}
+      </button>
+    );
   };
 
   return (
-    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink">
       <Header />
-      
-      <main className="mx-auto max-w-md px-4 pt-4 flex flex-col gap-5 relative">
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600">
-              Household Wealth
-            </span>
-            <h2 className="text-lg font-black text-ink dark:text-zinc-100 flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-emerald-600" />
-              <span className="font-black">Finance &amp; Shared Wealth</span>
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={() => setShowBalanceModal(true)}
-              className="h-9 w-9 bg-white/95 dark:bg-zinc-800 hover:bg-brand-50 border border-line text-muted-ink dark:text-zinc-300 rounded-full flex items-center justify-center transition-all active:scale-95 shadow-2xs"
-              title="Edit Account Balances"
-            >
-              <PenLine className="h-4 w-4" />
-            </button>
-            <button 
-              onClick={() => setShowAddModal(true)}
-              className="h-9 w-9 bg-mint hover:bg-mint-deep text-leaf rounded-full flex items-center justify-center shadow-md transition-all active:scale-95"
-              title="Add Transaction"
-            >
-              <Plus className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
+      <main className="mx-auto flex max-w-md flex-col gap-5 px-4 pt-4">
+        <h2 className="flex items-center gap-2 text-lg font-black"><Wallet className="h-5 w-5 text-emerald-600" /> Our Money</h2>
 
-        {/* Liquid Balances Card */}
-        <section className="relative overflow-hidden rounded-3xl bg-mint p-5 shadow-lg text-leaf flex flex-col gap-5">
-          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-black/10 blur-xl" />
-          
-          <div className="relative z-10 flex flex-col gap-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-leaf flex items-center gap-1.5"><Landmark className="h-3 w-3" /> Total Liquid Balance</span>
-            </div>
-            <h3 className="text-3xl font-black tracking-tight">{currency}{totalLiquid.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</h3>
-          </div>
+        <section className="grid grid-cols-2 gap-3">{(["WIFE", "HUSBAND"] as const).map(card)}</section>
 
-          <div className="relative z-10 grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-3 bg-white/60 rounded-2xl p-3 border border-white">
-              <div className="p-2 bg-white rounded-xl"><User className="h-4 w-4" /></div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-black text-leaf uppercase tracking-wider">His Acc</span>
-                <span className="text-xs font-black">{currency}{liquidBalances.husband.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 bg-white/60 rounded-2xl p-3 border border-white">
-              <div className="p-2 bg-white rounded-xl"><User className="h-4 w-4" /></div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-black text-leaf uppercase tracking-wider">Her Acc</span>
-                <span className="text-xs font-black">{currency}{liquidBalances.wife.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Ledger Summaries */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="glass-panel p-4 rounded-3xl border border-line shadow-sm flex flex-col gap-1">
-             <span className="text-[11px] font-bold uppercase text-muted-ink">Total Spent</span>
-             <span className="text-lg font-black text-brand-500">{currency}{totalSpent.toLocaleString()}</span>
-          </div>
-          <div className="glass-panel p-4 rounded-3xl border border-line shadow-sm flex flex-col gap-1">
-             <span className="text-[11px] font-bold uppercase text-muted-ink">Pending Bills</span>
-             <span className="text-lg font-black text-amber-500">{currency}{totalPending.toLocaleString()}</span>
-          </div>
+          {(me === "HUSBAND" ? ["SENT", "SPENT"] as const : ["SPENT", "SENT"] as const).map((type, i) => (
+            <button
+              key={type}
+              onClick={() => start(type)}
+              className={cn("flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition-transform active:scale-95", i === 0 ? "bg-brand-600 text-white" : "border border-line bg-white text-brand-700")}
+            >
+              {type === "SENT" ? <Send className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+              {type === "SENT" ? "I sent money" : "I spent money"}
+            </button>
+          ))}
         </div>
 
-        {/* Pending Bills */}
-        <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-black text-ink dark:text-zinc-100 flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-amber-500" />
-            <span className="font-black">Pending Bills</span>
-          </h3>
-          
-          {pendingBills.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-6 text-muted-ink glass-panel rounded-3xl border border-line shadow-sm">
-              <span className="text-xs font-bold">No pending bills! ✨</span>
+        <section className="glass-panel flex flex-col gap-4 rounded-3xl p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <button onClick={() => moveMonth(-1)} aria-label="Previous month" className="flex h-10 w-10 items-center justify-center rounded-full bg-sunk text-muted-ink"><ChevronLeft className="h-5 w-5" /></button>
+            <h3 className="text-base font-black">{format(parseISO(`${month}-01`), "MMMM yyyy")}</h3>
+            <button onClick={() => moveMonth(1)} disabled={month >= thisMonth} aria-label="Next month" className="flex h-10 w-10 items-center justify-center rounded-full bg-sunk text-muted-ink disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col">
+              <span className="text-xs font-bold text-muted-ink">{nameOf(sent.p)} sent</span>
+              <span className="break-words text-lg font-black text-emerald-700">{money(got, receiverCurrency)}</span>
+              {got > 0 && receiverCurrency !== currencies[accountOf(sent.p)] && (
+                <span className="text-xs font-semibold text-muted-ink">{money(sum(sent.list.map(t => t.amount)), currencies[accountOf(sent.p)])}</span>
+              )}
             </div>
-          ) : (
-            <div className="glass-panel rounded-3xl p-3 shadow-sm border border-line dark:border-zinc-850 flex flex-col gap-1.5">
-              {pendingBills.map((bill) => (
-                <div key={bill.id} className="flex items-center justify-between p-2.5 border-b border-line/60 dark:border-zinc-800/50 last:border-0 hover:bg-brand-50/40 dark:hover:bg-zinc-900/30 rounded-2xl transition-colors">
-                  <div className="flex flex-col flex-1 cursor-pointer" onClick={() => openEditModal(bill)}>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-ink dark:text-zinc-200">{bill.name}</span>
-                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", bill.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : bill.allocation === "HUSBAND" ? "bg-emerald-100 text-emerald-700" : "bg-brand-100 text-brand-700")}>
-                        {bill.allocation}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-muted-ink mt-0.5">Due: {bill.date}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-black text-xs text-ink dark:text-zinc-100">{currency}{bill.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                    <button 
-                      onClick={() => markAsPaid(bill.id)}
-                      className="text-[11px] font-black bg-mint hover:bg-mint-deep text-leaf px-3 py-1.5 rounded-xl transition-all shadow-xs active:scale-95"
-                    >
-                      Mark Paid
-                    </button>
-                  </div>
-                </div>
+            <div className="flex min-w-0 flex-col">
+              <span className="text-xs font-bold text-muted-ink">{nameOf(receiver)} spent</span>
+              <span className="break-words text-lg font-black text-rose-600">{money(used, receiverCurrency)}</span>
+            </div>
+          </div>
+
+          {got > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <div className="h-3 overflow-hidden rounded-full bg-mint">
+                <div className="h-full rounded-full bg-rose-400 transition-[width] duration-500" style={{ width: `${Math.min(100, (used / got) * 100)}%` }} />
+              </div>
+              <span className="text-xs font-semibold text-muted-ink">
+                {used <= got ? `${money(got - used, receiverCurrency)} left from this month's money` : `${money(used - got, receiverCurrency)} more than was sent this month`}
+              </span>
+            </div>
+          )}
+
+          {categories.length > 0 && (
+            <ul className="flex flex-col gap-2.5 border-t border-line pt-4">
+              {categories.map(c => (
+                <li key={c.name} className="flex items-center gap-2.5 text-sm font-bold">
+                  <span aria-hidden>{c.emoji}</span><span className="w-20">{c.name}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-sunk"><span className="block h-full rounded-full bg-brand-400" style={{ width: `${(c.total / categories[0].total) * 100}%` }} /></span>
+                  <span>{money(c.total, receiverCurrency)}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
 
-        {/* Recent Transactions (Spent) */}
-        <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-black text-ink dark:text-zinc-100 flex items-center gap-1.5">
-            <ArrowDownRight className="h-4 w-4 text-brand-500" />
-            <span className="font-black">Recent Outflow</span>
-          </h3>
-          
-          {spentTransactions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-6 text-muted-ink glass-panel rounded-3xl border border-line shadow-sm">
-              <span className="text-xs font-bold">No expenses logged yet!</span>
+        <section className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-black">Bills to pay</h3>
+            <button onClick={() => start("PENDING")} className="flex items-center gap-1 rounded-full bg-white px-3 py-2 text-xs font-bold text-brand-700"><Plus className="h-4 w-4" /> Add bill</button>
+          </div>
+          {bills.map(bill => (
+            <div key={bill.id} className="glass-panel flex items-center gap-3 rounded-2xl p-3">
+              <button onClick={() => setOpen({ sheet: "entry", type: "PENDING", entry: bill })} className="flex min-w-0 flex-1 flex-col text-left">
+                <span className="truncate text-sm font-black">{bill.name}</span>
+                <span className={cn("text-xs font-semibold", bill.date && bill.date < today ? "text-rose-600" : "text-muted-ink")}>
+                  {bill.date && `${bill.date < today ? "Was due" : "Due"} ${format(parseISO(bill.date), "d MMM")} · `}{bill.allocation === "SHARED" ? "Half each" : nameOf(bill.allocation)}
+                </span>
+              </button>
+              <span className="text-sm font-black">{amountOf(bill)}</span>
+              <button onClick={() => pay(bill)} className="rounded-xl bg-mint px-3 py-2 text-xs font-black text-leaf active:scale-95">Mark paid</button>
             </div>
-          ) : (
-            <div className="glass-panel rounded-3xl p-3 shadow-sm border border-line flex flex-col gap-1.5">
-              {spentTransactions.slice(0, 10).map((tx) => (
-                <div key={tx.id} className="flex items-center justify-between p-2.5 border-b border-line/60 last:border-0 hover:bg-brand-50/40 rounded-2xl transition-colors">
-                  <div className="flex flex-col flex-1 cursor-pointer" onClick={() => openEditModal(tx)}>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-ink">{tx.name}</span>
-                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider", tx.allocation === "SHARED" ? "bg-purple-100 text-purple-700" : tx.allocation === "HUSBAND" ? "bg-emerald-100 text-emerald-700" : "bg-brand-100 text-brand-700")}>
-                        {tx.allocation}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-muted-ink mt-0.5">{tx.date === format(new Date(), "yyyy-MM-dd") ? "Today" : tx.date}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-black text-xs text-rose-500">-{currency}{tx.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                    <button onClick={() => deleteTransaction(tx.id)} className="text-slate-300 hover:text-rose-500 p-1">
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          ))}
+          {!bills.length && <p className="text-xs font-semibold text-muted-ink">No bills waiting.</p>}
         </section>
 
+        <section className="flex flex-col gap-2.5">
+          <h3 className="text-sm font-black">Everything in {format(parseISO(`${month}-01`), "MMMM")}</h3>
+          {days.map(day => (
+            <div key={day} className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold text-muted-ink">{day === today ? "Today" : format(parseISO(day), "EEE d MMM")}</span>
+              <div className="glass-panel overflow-hidden rounded-2xl">
+                {entries.filter(t => t.date === day).map(t => {
+                  const gift = t.type === "SENT", sender = t.allocation as Person;
+                  return (
+                    <button key={t.id} onClick={() => setOpen({ sheet: "entry", type: t.type, entry: t })} className="flex w-full items-center gap-3 border-b border-line p-3 text-left last:border-0 active:bg-sunk">
+                      <span aria-hidden className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", gift ? "bg-mint" : "bg-sunk")}>{gift ? "💌" : emojiFor(t.category)}</span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-sm font-black">{gift ? `${nameOf(sender)} sent money` : t.name}</span>
+                        <span className="truncate text-xs font-semibold text-muted-ink">
+                          {gift ? t.name || `To ${nameOf(partnerOf(sender))}` : t.allocation === "SHARED" ? "Half each" : nameOf(t.allocation)}
+                        </span>
+                      </span>
+                      <span className={cn("flex shrink-0 flex-col items-end text-sm font-black", gift ? "text-emerald-700" : "text-ink")}>
+                        {gift ? `+${money(t.received ?? t.amount, currencies[accountOf(partnerOf(sender))])}` : amountOf(t)}
+                        {gift && currencies.husband !== currencies.wife && <span className="text-xs font-semibold text-muted-ink">{amountOf(t)}</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {!days.length && <p className="glass-panel rounded-2xl p-5 text-center text-sm font-semibold text-muted-ink">Nothing here yet 🌸</p>}
+        </section>
       </main>
 
-      {/* Add Transaction Modal */}
-      {mounted && showAddModal && typeof document !== "undefined" && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col gap-4 border border-line">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h3 className="text-sm font-black text-ink dark:text-zinc-100">{editingTxId ? "Edit Entry" : "Add Entry"}</h3>
-              <button onClick={() => { setShowAddModal(false); setEditingTxId(null); setNewTxName(""); setNewTxAmount(""); }} className="p-1.5 bg-slate-100 rounded-full text-slate-500 hover:bg-slate-200"><X className="h-4 w-4" /></button>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {/* Type Selector */}
-              <div className="flex bg-sunk p-1 rounded-2xl border border-line">
-                <button 
-                  onClick={() => setNewTxType("PENDING")}
-                  className={cn("flex-1 text-xs font-bold py-2 rounded-xl transition-all", newTxType === "PENDING" ? "bg-white shadow-sm text-ink font-black" : "text-slate-400")}
-                >
-                  Pending Bill
-                </button>
-                <button 
-                  onClick={() => setNewTxType("SPENT")}
-                  className={cn("flex-1 text-xs font-bold py-2 rounded-xl transition-all", newTxType === "SPENT" ? "bg-white shadow-sm text-ink font-black" : "text-slate-400")}
-                >
-                  Paid Expense
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-black text-muted-ink uppercase tracking-wider">{newTxType === "PENDING" ? "Bill Name" : "Expense Name"}</span>
-                <input 
-                  type="text" 
-                  placeholder={newTxType === "PENDING" ? "e.g. Electricity Bill" : "e.g. Groceries"}
-                  value={newTxName}
-                  onChange={(e) => setNewTxName(e.target.value)}
-                  className="w-full bg-sunk border border-line rounded-2xl px-3.5 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-black text-muted-ink uppercase tracking-wider">Amount</span>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-xs text-muted-ink">{currency}</span>
-                    <input 
-                      type="number" 
-                      placeholder="0.00"
-                      value={newTxAmount}
-                      onChange={(e) => setNewTxAmount(e.target.value)}
-                      className="w-full bg-sunk border border-line rounded-2xl pl-7 pr-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                </div>
-                
-                {newTxType === "PENDING" && (
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-black text-muted-ink uppercase tracking-wider">Due Date</span>
-                    <input 
-                      type="date" 
-                      value={newTxDate}
-                      onChange={(e) => setNewTxDate(e.target.value)}
-                      className="w-full bg-sunk border border-line rounded-2xl px-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-black text-muted-ink uppercase tracking-wider">Allocation</span>
-                <div className="grid grid-cols-3 gap-2">
-                  <button onClick={() => setNewTxAllocation("HUSBAND")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "HUSBAND" ? "bg-mint text-leaf border-emerald-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Husband</button>
-                  <button onClick={() => setNewTxAllocation("WIFE")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "WIFE" ? "bg-rose-500 text-white border-rose-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Wife</button>
-                  <button onClick={() => setNewTxAllocation("SHARED")} className={cn("py-2 rounded-xl text-xs font-bold border transition-all", newTxAllocation === "SHARED" ? "bg-purple-500 text-white border-purple-500 font-black shadow-xs" : "border-line bg-sunk text-muted-ink")}>Shared</button>
-                </div>
-              </div>
-
-              <button 
-                onClick={handleAddTransaction}
-                className="w-full bg-mint hover:bg-mint-deep text-leaf font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
-              >
-                {editingTxId ? "Save Changes" : (newTxType === "PENDING" ? "Add to Pending Bills" : "Log Expense")}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* Edit Balances Modal */}
-      {mounted && showBalanceModal && typeof document !== "undefined" && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col gap-4 border border-line">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h3 className="text-sm font-black text-ink dark:text-zinc-100">Update Balances</h3>
-              <button onClick={() => setShowBalanceModal(false)} className="p-1.5 bg-slate-100 rounded-full text-slate-500 hover:bg-slate-200"><X className="h-4 w-4" /></button>
-            </div>
-            <p className="text-[12px] font-medium text-muted-ink">Update your liquid account balances. Logged expenses auto-deduct from these totals.</p>
-
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider">His Account Balance</span>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-xs text-slate-400">{currency}</span>
-                  <input 
-                    type="number" 
-                    value={editHusbandBalance}
-                    onChange={(e) => setEditHusbandBalance(e.target.value)}
-                    className="w-full bg-sunk border border-line rounded-2xl pl-7 pr-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-black text-brand-700 uppercase tracking-wider">Her Account Balance</span>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-xs text-slate-400">{currency}</span>
-                  <input 
-                    type="number" 
-                    value={editWifeBalance}
-                    onChange={(e) => setEditWifeBalance(e.target.value)}
-                    className="w-full bg-sunk border border-line rounded-2xl pl-7 pr-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-rose-500"
-                  />
-                </div>
-              </div>
-
-              <button 
-                onClick={handleSaveBalances}
-                className="w-full bg-candy hover:bg-candy-deep text-cocoa font-black py-3 rounded-2xl shadow-md transition-all active:scale-95 mt-1 text-xs"
-              >
-                Save Balances
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
+      {open?.sheet === "entry" && <EntrySheet type={open.type} entry={open.entry} onClose={close} />}
+      {open?.sheet === "balance" && <BalanceSheet account={open.account} onClose={close} />}
+      {open?.sheet === "currency" && <CurrencySheet onClose={close} onDone={() => setOpen(open.then ? { sheet: "entry", type: open.then } : null)} />}
     </div>
   );
 }
