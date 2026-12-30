@@ -79,7 +79,7 @@ export default function JournalCalendar() {
       <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-sunk via-surface to-white p-5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-brand-500 flex items-center gap-1.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
               <span>🍒</span> A Shared Journal Just for Two
             </span>
             <h2 className="text-lg font-black text-ink leading-tight">
@@ -188,7 +188,7 @@ export default function JournalCalendar() {
                     entry
                       ? "bg-sky-100 text-sky-800 border border-sky-200"
                       : isCurrentDay
-                      ? "bg-candy text-cocoa shadow-2xs"
+                      ? "bg-candy text-white shadow-2xs"
                       : "text-muted-ink"
                   }`}>
                     {dayNumber}
@@ -251,7 +251,7 @@ export default function JournalCalendar() {
               >
                 <div className="flex items-center justify-between border-b border-line/60 pb-2">
                   <span className="text-xs font-black text-ink flex items-center gap-1.5">
-                    <CalendarIcon className="h-3.5 w-3.5 text-brand-500" />
+                    <CalendarIcon className="h-3.5 w-3.5 text-brand-600" />
                     {entry.date}
                   </span>
                   <div className="flex items-center gap-1">
@@ -276,7 +276,7 @@ export default function JournalCalendar() {
                   <div className="flex items-start gap-2.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-100">
                     <span className="text-lg">👦</span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] font-black text-emerald-700">{husbandName}</span>
+                      <span className="text-[11px] font-black text-orange-700">{husbandName}</span>
                       <p className="text-xs font-semibold text-ink line-clamp-2">{entry.husband?.text}</p>
                     </div>
                   </div>
@@ -291,7 +291,7 @@ export default function JournalCalendar() {
       <button
         onClick={() => openWriteToday()}
         title="Write Today's Diary Entry"
-        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-candy text-cocoa shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
+        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-candy text-white shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all ring-4 ring-white border-2 border-white/80 animate-in zoom-in"
       >
         <Pencil className="h-6 w-6 stroke-[2.5]" />
       </button>
@@ -413,7 +413,7 @@ function DayDetailModal({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xl">👦</span>
-              <span className="text-xs font-black text-emerald-700">{husbandName}&apos;s Note</span>
+              <span className="text-xs font-black text-orange-700">{husbandName}&apos;s Note</span>
             </div>
             {husbandMood && (
               <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
@@ -466,7 +466,7 @@ function DayDetailModal({
         {/* Write / Edit Button */}
         <button
           onClick={onWriteClick}
-          className="w-full py-3 rounded-2xl bg-candy text-cocoa text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-2xl bg-candy text-white text-xs font-black shadow-sm hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2"
         >
           <Pencil className="h-4 w-4" />
           {((isHusband && hasHusband) || (!isHusband && hasWife)) ? "Edit My Entry ✍️" : "Write My Entry ✍️"}

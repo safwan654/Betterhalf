@@ -93,10 +93,10 @@ export default function CoupleQuestionWidget() {
             {/* Answer Comparison Cards */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               {/* Husband Box */}
-              <div className="flex flex-col gap-1 p-3 rounded-2xl bg-white border border-emerald-200/70 shadow-2xs">
+              <div className="flex flex-col gap-1 p-3 rounded-2xl bg-white border border-orange-200 shadow-2xs">
                 <div className="flex items-center gap-1">
                   <span className="text-xs">👦</span>
-                  <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider">{husbandName}</span>
+                  <span className="text-[11px] font-black text-orange-700 uppercase tracking-wider">{husbandName}</span>
                 </div>
                 <span className="font-extrabold text-ink leading-snug">&ldquo;{currentEntry.husbandAnswer}&rdquo;</span>
               </div>

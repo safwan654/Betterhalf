@@ -224,7 +224,7 @@ export default function CycleTracker() {
                   <button
                     disabled={!customCareText.trim()}
                     onClick={() => handleDispatchCareNote(customCareText.trim())}
-                    className="px-3.5 py-2 rounded-xl bg-candy hover:bg-candy-deep disabled:opacity-40 text-cocoa font-bold text-xs transition-all active:scale-95"
+                    className="px-3.5 py-2 rounded-xl bg-candy disabled:opacity-40 text-white font-bold text-xs transition-all active:scale-95"
                   >
                     Send
                   </button>

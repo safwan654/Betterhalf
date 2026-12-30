@@ -9,7 +9,7 @@ import {
 } from "@/lib/account";
 
 const input = "w-full rounded-xl border border-line bg-sunk px-4 py-3 text-base font-medium text-ink placeholder:text-muted-ink focus:border-brand-500 focus:outline-none";
-const primary = "w-full rounded-xl bg-brand-600 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50";
+const primary = "w-full rounded-xl bg-candy py-3.5 text-sm font-bold text-white transition-colors disabled:opacity-50";
 const choice = (on: boolean) =>
   `rounded-xl border px-3 py-3 text-sm font-bold transition-colors ${on ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line text-muted-ink hover:border-brand-300"}`;
 
@@ -93,8 +93,8 @@ export default function Login() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="flex w-full max-w-sm flex-col gap-6 rounded-3xl border border-line bg-surface p-6">
         <div className="flex flex-col gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600">
-            <Heart className="h-6 w-6 fill-current text-white" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sunset">
+            <Heart className="h-7 w-7 fill-current text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">
             {uid ? "Set up your household" : creating ? "Create your account" : "Welcome back"}

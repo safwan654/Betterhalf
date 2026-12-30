@@ -1,29 +1,36 @@
 "use client";
 
 import { useRef } from "react";
-import Header from "@/components/layout/header";
-import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet, Scissors } from "lucide-react";
 import Link from "next/link";
+import Header from "@/components/layout/header";
+import { useGlobal } from "@/context/GlobalContext";
 import { money } from "@/lib/money";
 import { STUDIO_NAME } from "@/lib/studio";
-import { useGlobal } from "@/context/GlobalContext";
+import { cn } from "@/lib/utils";
+
+const GAMES = [["🎨", "Draw", "https://skribbl.io"], ["♟️", "Chess", "https://www.chess.com/play/online/friends"], ["🃏", "Cards", "https://playingcards.io/"], ["🕵️", "Words", "https://codenames.game/"]];
+
+function Tile({ href, emoji, name, count = 0 }: { href: string; emoji: string; name: string; count?: number }) {
+  return (
+    <Link href={href} className="glass-panel relative flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-3xl px-1 text-center shadow-sm transition-transform active:scale-95">
+      <span aria-hidden className="text-4xl leading-none">{emoji}</span>
+      <span className="text-[13px] font-bold leading-tight">{name}</span>
+      {count > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-[24px] items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-xs font-black text-white">{count > 99 ? "99+" : count}</span>}
+    </Link>
+  );
+}
+
+function WideTile({ href, emoji, name, text, look }: { href: string; emoji: string; name: string; text: string; look: string }) {
+  return (
+    <Link href={href} className={cn("col-span-2 flex min-h-[108px] flex-col justify-between rounded-3xl bg-gradient-to-br p-4 shadow-sm transition-transform active:scale-95", look)}>
+      <span aria-hidden className="text-3xl leading-none">{emoji}</span>
+      <span><span className="block text-[15px] font-black leading-tight">{name}</span><span className="text-xs font-bold">{text}</span></span>
+    </Link>
+  );
+}
 
 export default function MoreIndex() {
-  const { 
-    pantryItems, 
-    workoutsByDate, 
-    nutritionByDate, 
-    callsByDate, 
-    vaultRecords, 
-    tasks, 
-    globalSelectedDate, 
-    journalEntries,
-    liquidBalances,
-    currencies,
-    activeUser,
-    studioOn,
-    turnOnStudio
-  } = useGlobal();
+  const { pantryItems, callsByDate, tasks, globalSelectedDate, liquidBalances, currencies, activeUser, wifeName, studioOn, turnOnStudio } = useGlobal();
 
   // Tapping the heading five times shows the studio, for this home only
   const taps = useRef(0);
@@ -31,160 +38,49 @@ export default function MoreIndex() {
     if (!studioOn && ++taps.current === 5) turnOnStudio();
   };
 
-  const currentWorkouts = workoutsByDate[globalSelectedDate] || [];
-  const currentNutrition = nutritionByDate[globalSelectedDate] || { husband: { protein: 0, proteinGoal: 150 }, wife: { protein: 0, proteinGoal: 100 } };
-  
-  const hPercent = (currentNutrition.husband.protein / currentNutrition.husband.proteinGoal) * 100;
-  const wPercent = (currentNutrition.wife.protein / currentNutrition.wife.proteinGoal) * 100;
-  const avgFitness = Math.round((hPercent + wPercent) / 2) || 0;
-  
-  const currentCalls = callsByDate[globalSelectedDate] || [];
-  const dueCalls = currentCalls.filter(c => c.status === "Due").length;
-  const activeCalls = currentCalls.length;
-  
-  const uncheckedPantry = pantryItems.filter(i => !i.checked).length;
-  const activeTasks = tasks.filter(t => !t.completed);
-  const highPriorityActive = activeTasks.filter(t => t.urgency === "HIGH").length;
-  const taskStatus = 
-    activeTasks.length === 0 
-      ? (tasks.length > 0 ? "All completed ✅" : "0 active tasks")
-      : highPriorityActive > 0 
-        ? `${highPriorityActive} high priority` 
-        : `${activeTasks.length} active ${activeTasks.length === 1 ? "task" : "tasks"}`;
-
-  const totalDiaries = Object.keys(journalEntries || {}).length;
-
-  const modules = [
-    {
-      id: "finance",
-      title: "Our Money",
-      desc: "Money sent, spending, balances & bills.",
-      status: `${money(liquidBalances.wife, currencies.wife)} left`,
-      icon: Wallet,
-      color: "text-emerald-500",
-      bg: "bg-emerald-500/10",
-      tagColor: "text-emerald-600 bg-emerald-50 border-emerald-200",
-      href: "/finance"
-    },
-    {
-      id: "studio",
-      title: STUDIO_NAME,
-      desc: "Craft orders, work timer, supplies & customers.",
-      status: activeUser === "WIFE" ? "Your workspace" : "View only",
-      icon: Scissors,
-      color: "text-rose-500",
-      bg: "bg-rose-500/10",
-      tagColor: "text-rose-600 bg-rose-50 border-rose-200",
-      href: "/more/studio"
-    },
-    {
-      id: "journal",
-      title: "Shared Journal for Two 🍒",
-      desc: "Daily mood avatars, private diary notes & lock-reveal entries.",
-      status: `${totalDiaries} memories logged`,
-      icon: BookHeart,
-      color: "text-brand-500",
-      bg: "bg-brand-500/10",
-      tagColor: "text-brand-600 bg-brand-50 border-brand-200",
-      href: "/journal"
-    },
-    {
-      id: "tasks",
-      title: "Shared Tasks & Chores",
-      desc: "Track daily tasks, priorities and home chores.",
-      status: taskStatus,
-      icon: CheckSquare,
-      color: "text-emerald-500",
-      bg: "bg-emerald-500/10",
-      tagColor: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20",
-      href: "/tasks"
-    },
-    {
-      id: "pantry",
-      title: "Pantry & Grocery Sync",
-      desc: "Syncs a shared shopping list.",
-      status: `${uncheckedPantry} items left`,
-      icon: ShoppingCart,
-      color: "text-amber-500",
-      bg: "bg-amber-500/10",
-      tagColor: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20",
-      href: "/more/pantry"
-    },
-    {
-      id: "fitness",
-      title: "Fitness & Health Hub",
-      desc: "Track workouts, protein targets, and cycle care.",
-      status: `${currentWorkouts.length} workouts, ${avgFitness}% protein`,
-      icon: Activity,
-      color: "text-brand-500",
-      bg: "bg-brand-500/10",
-      tagColor: "text-brand-600 bg-brand-50 dark:bg-brand-500/10 dark:text-brand-400 border-brand-200 dark:border-brand-500/20",
-      href: "/health"
-    },
-    {
-      id: "network",
-      title: "Family & Network Log",
-      desc: "Reminder calendar for important parent outreach.",
-      status: dueCalls > 0 ? `${dueCalls} calls due` : `${activeCalls} scheduled`,
-      icon: PhoneCall,
-      color: "text-blue-500",
-      bg: "bg-blue-500/10",
-      tagColor: "text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400 border-blue-200 dark:border-blue-500/20",
-      href: "/more/network"
-    },
-    {
-      id: "vault",
-      title: "Secure Vault Index",
-      desc: "Lookup cabinet locations for physical contracts/IDs.",
-      status: `${vaultRecords.length} records indexed`,
-      icon: ShieldAlert,
-      color: "text-slate-700 dark:text-slate-300",
-      bg: "bg-slate-800/10 dark:bg-slate-700/20",
-      tagColor: "text-slate-600 bg-slate-100 dark:bg-zinc-800 dark:text-zinc-300 border-slate-200 dark:border-zinc-700",
-      href: "/more/vault"
-    },
-  ];
+  const her = activeUser === "WIFE";
+  const todo = <Tile href="/tasks" emoji="✅" name="Tasks" count={tasks.filter(t => !t.completed).length} />;
 
   return (
-    <div className="min-h-screen pb-36 text-ink dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen pb-36 text-ink">
       <Header />
-      
-      <main className="mx-auto max-w-md px-4 pt-4 flex flex-col gap-5">
-        
-        <div className="flex flex-col">
-          <span className="text-[11px] font-black uppercase tracking-wider text-brand-500">
-            Everything else
-          </span>
-          <h2 onClick={tapHeading} className="select-none text-lg font-black text-ink dark:text-zinc-100">
-            <span className="font-black">More for your home</span>
-          </h2>
-        </div>
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-4">
+        <h2 onClick={tapHeading} className="select-none text-lg font-black">More for your home</h2>
 
-        <section className="flex flex-col gap-3">
-          {modules.filter(mod => mod.id !== "studio" || studioOn).map(mod => (
-            <Link key={mod.id} href={mod.href} className="group relative glass-panel rounded-3xl p-4.5 shadow-sm border border-line dark:border-zinc-850 flex items-center justify-between overflow-hidden transition-all hover:border-brand-300 dark:hover:border-zinc-700 hover:shadow-md active:scale-98">
+        <section className="grid grid-cols-3 gap-3">
+          <Link href="/finance" className="col-span-3 flex items-center justify-between gap-3 rounded-3xl bg-sunset p-5 text-white shadow-lg transition-transform active:scale-95">
+            <span className="min-w-0">
+              <span className="block text-base font-black">Our Money</span>
+              <span className="block break-words text-3xl font-black leading-tight">{money(liquidBalances.wife, currencies.wife)}</span>
+              <span className="text-[15px] font-bold">{her ? "left to spend" : `${wifeName} has left`}</span>
+            </span>
+            <span aria-hidden className="text-5xl">💰</span>
+          </Link>
 
-              <div className="flex items-start gap-3.5">
-                <div className={`p-3 rounded-2xl ${mod.bg} ${mod.color} shrink-0`}>
-                  <mod.icon className="h-5 w-5" />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-xs font-black text-ink dark:text-zinc-200 group-hover:text-brand-600 transition-colors">{mod.title}</h3>
-                  <p className="text-[11px] font-semibold text-muted-ink dark:text-zinc-500 line-clamp-1">{mod.desc}</p>
-                  
-                  <span className={`self-start mt-1 text-[11px] font-black px-2.5 py-0.5 rounded-full border ${mod.tagColor}`}>
-                    {mod.status}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex-shrink-0 text-slate-300 group-hover:text-brand-500 transition-colors">
-                <ChevronRight className="h-5 w-5" />
-              </div>
-            </Link>
-          ))}
+          {studioOn
+            ? <>
+                <WideTile href="/more/studio" emoji="✂️" name={STUDIO_NAME} text={her ? "Your workspace" : "View only"} look="from-rose-100 to-blush text-berry" />
+                <Tile href="/journal" emoji="📖" name="Journal" />
+              </>
+            : <WideTile href="/journal" emoji="📖" name="Journal" text="Our memories" look="from-rose-100 to-blush text-berry" />}
+          {todo}
+          <Tile href="/more/pantry" emoji="🛒" name="Shopping" count={pantryItems.filter(i => !i.checked).length} />
+          <Tile href="/health" emoji="🌸" name="Health" />
+          <Tile href="/more/network" emoji="📞" name="Family calls" count={(callsByDate[globalSelectedDate] || []).filter(c => c.status === "Due").length} />
+          {studioOn
+            ? <Tile href="/more/vault" emoji="🗂️" name="Papers" />
+            : <WideTile href="/more/vault" emoji="🗂️" name="Papers" text="Where things are kept" look="from-orange-100 to-honey text-umber" />}
+          <Tile href="/settings" emoji="⚙️" name="Settings" />
         </section>
 
+        <section className="glass-panel flex flex-col gap-3 rounded-3xl p-4 shadow-sm">
+          <h3 className="text-sm font-black">Play together</h3>
+          <div className="grid grid-cols-4 gap-2">
+            {GAMES.map(([emoji, name, href]) => (
+              <a key={name} href={href} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1 rounded-2xl bg-sunk py-2.5 text-xs font-bold active:scale-95"><span aria-hidden className="text-2xl">{emoji}</span>{name}</a>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

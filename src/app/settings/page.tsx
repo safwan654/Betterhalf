@@ -175,7 +175,7 @@ export default function Settings() {
   const timezones = useMemo(() => {
     try {
       if (typeof Intl !== 'undefined' && Intl.supportedValuesOf) {
-        const list = Intl.supportedValuesOf('timeZone').map(tz => {
+        const list = Array.from(new Set([...Intl.supportedValuesOf('timeZone'), globalContext.husbandTimezone, globalContext.wifeTimezone].filter(Boolean))).map(tz => {
           const date = new Date();
           const formatter = new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'shortOffset' });
           const parts = formatter.formatToParts(date);
@@ -215,7 +215,7 @@ export default function Settings() {
       { id: "America/New_York", label: "America/New_York" },
       { id: "Asia/Dubai", label: "Asia/Dubai" }
     ];
-  }, []);
+  }, [globalContext.husbandTimezone, globalContext.wifeTimezone]);
 
   if (!mounted) return null;
 
@@ -258,9 +258,9 @@ export default function Settings() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* 1. Husband DP Card */}
-            <div className="glass-panel rounded-3xl p-4 shadow-sm border border-line flex items-center gap-3.5 bg-gradient-to-br from-emerald-50/50 via-white to-sunk">
+            <div className="glass-panel rounded-3xl p-4 shadow-sm border border-line flex items-center gap-3.5 bg-gradient-to-br from-orange-50/60 via-white to-sunk">
               <div className="relative group shrink-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden bg-mint flex items-center justify-center shadow-md text-2xl font-black text-leaf relative border-2 border-white dark:border-zinc-800">
+                <div className="h-16 w-16 rounded-full overflow-hidden bg-honey flex items-center justify-center shadow-md text-2xl font-black text-umber relative border-2 border-white dark:border-zinc-800">
                   {localHusbandPhoto ? (
                     <img src={localHusbandPhoto} alt="Husband DP" className="h-full w-full object-cover" />
                   ) : (
@@ -271,7 +271,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => husbandFileInputRef.current?.click()}
                   title="Upload / Change Husband Photo"
-                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-mint hover:bg-emerald-300 text-leaf rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
+                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-honey text-umber rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
                 >
                   <Camera className="h-3 w-3" />
                 </button>
@@ -286,7 +286,7 @@ export default function Settings() {
 
               <div className="flex flex-col flex-1 gap-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-extrabold text-orange-700 uppercase tracking-wider">
                     Husband
                   </span>
                   {localHusbandPhoto && (
@@ -323,7 +323,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => wifeFileInputRef.current?.click()}
                   title="Upload / Change Wife Photo"
-                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-candy hover:bg-candy-deep text-cocoa rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
+                  className="absolute -bottom-1 -right-1 h-6 w-6 bg-candy text-white rounded-full flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-900 transition-transform active:scale-95"
                 >
                   <Camera className="h-3 w-3" />
                 </button>
@@ -371,7 +371,7 @@ export default function Settings() {
             
             <div className="flex flex-col gap-2">
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
-                <HeartHandshake className="h-4 w-4 text-brand-500" /> Relationship Mode
+                <HeartHandshake className="h-4 w-4 text-brand-600" /> Relationship Mode
               </label>
               <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-zinc-900 p-1 rounded-xl border border-slate-100 dark:border-zinc-800">
                 <button
@@ -498,7 +498,7 @@ export default function Settings() {
                   type="button"
                   onClick={handleEnablePush}
                   disabled={isSubscribing}
-                  className="flex items-center justify-center gap-2 bg-candy active:scale-95 text-cocoa font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 bg-candy active:scale-95 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50"
                 >
                   <Bell className="h-4 w-4" />
                   {isSubscribing ? "Subscribing Phone..." : "1. Enable Push Notifications on this Phone"}
@@ -683,7 +683,7 @@ export default function Settings() {
           className={`w-full mt-2 flex items-center justify-center gap-2 font-bold text-sm py-4 rounded-2xl transition-all shadow-lg active:scale-95 ${
             isSaved 
               ? "bg-emerald-500 text-white" 
-              : "bg-brand-600 hover:bg-brand-700 text-white dark:bg-white dark:text-zinc-900"
+              : "bg-candy text-white dark:bg-white dark:text-zinc-900"
           }`}
         >
           {isSaving ? (

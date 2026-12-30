@@ -87,7 +87,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
         {/* 1. Mood Picker */}
         <div className="flex flex-col gap-2">
           <label className="text-[12px] font-black text-ink uppercase tracking-wider flex items-center gap-1.5">
-            <Smile className="h-3.5 w-3.5 text-brand-500" />
+            <Smile className="h-3.5 w-3.5 text-brand-600" />
             Pick Your Mood Avatar
           </label>
           <div className="grid grid-cols-5 gap-2">
@@ -145,7 +145,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
         <div className="flex flex-col gap-1.5">
           <label className="text-[12px] font-black text-ink uppercase tracking-wider flex items-center justify-between">
             <span>What&apos;s on your heart today?</span>
-            <span className="text-[11px] text-brand-500 font-bold lowercase">secret until both write 🔒</span>
+            <span className="text-[11px] text-brand-600 font-bold lowercase">secret until both write 🔒</span>
           </label>
           <textarea
             rows={4}
@@ -171,7 +171,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
                   onClick={() => toggleTag(tag)}
                   className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                     active
-                      ? "bg-candy text-cocoa border-brand-500 shadow-2xs"
+                      ? "bg-candy text-white border-brand-500 shadow-2xs"
                       : "bg-white text-muted-ink border-line hover:border-brand-300"
                   }`}
                 >
@@ -186,7 +186,7 @@ export default function WriteJournalModal({ isOpen, onClose, selectedDate }: Wri
         <button
           onClick={handleSave}
           disabled={!text.trim() || isSaving}
-          className="w-full py-3.5 rounded-2xl bg-candy text-cocoa text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
+          className="w-full py-3.5 rounded-2xl bg-candy text-white text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all disabled:opacity-50"
         >
           {isSaving ? (
             <Sparkles className="h-4 w-4 animate-spin" />

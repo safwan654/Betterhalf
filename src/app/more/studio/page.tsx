@@ -65,7 +65,7 @@ export default function Studio() {
   const order = open && "id" in open && ["order", "editOrder", "session"].includes(open.sheet) ? orders.find(o => o.id === open.id) : undefined;
 
   const addButton = (text: string, target: Open) => canEdit && (
-    <button onClick={() => setOpen(target)} className="flex items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3.5 text-sm font-black text-white active:scale-95"><Plus className="h-5 w-5" /> {text}</button>
+    <button onClick={() => setOpen(target)} className="flex items-center justify-center gap-2 rounded-2xl bg-candy py-3.5 text-sm font-black text-white active:scale-95"><Plus className="h-5 w-5" /> {text}</button>
   );
   const empty = (text: string) => <p className="glass-panel rounded-2xl p-5 text-center text-sm font-semibold text-muted-ink">{text}</p>;
 
@@ -174,7 +174,7 @@ export default function Studio() {
             <button onClick={() => setMonth(format(addMonths(parseISO(`${month}-01`), 1), "yyyy-MM"))} disabled={month >= thisMonth} aria-label="Next month" className="flex h-10 w-10 items-center justify-center rounded-full bg-white disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-            {([["Orders finished", String(totals.done.length), "bg-mint text-leaf"], ["Worked", duration(totals.time), "bg-candy text-cocoa"], ["Profit", money(totals.profit, currency), "bg-blush text-berry"]] as const).map(([name, value, color]) => (
+            {([["Orders finished", String(totals.done.length), "bg-mint text-leaf"], ["Worked", duration(totals.time), "bg-honey text-umber"], ["Profit", money(totals.profit, currency), "bg-blush text-berry"]] as const).map(([name, value, color]) => (
               <div key={name} className={cn("flex min-w-0 flex-col justify-center rounded-2xl px-1 py-3", color)}><span className="break-words text-lg font-black leading-tight">{value}</span>{name}</div>
             ))}
           </div>

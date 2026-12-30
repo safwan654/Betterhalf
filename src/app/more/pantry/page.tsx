@@ -54,7 +54,7 @@ export default function PantryPage() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <span className="text-sm font-black text-ink dark:text-zinc-100">
-            <span className="font-black">Pantry &amp; Grocery</span> Sync
+            Shopping
           </span>
         </div>
 
@@ -80,7 +80,7 @@ export default function PantryPage() {
             />
             <button
               type="submit"
-              className="p-3 bg-candy hover:bg-candy-deep text-cocoa font-bold rounded-2xl shadow-sm flex items-center justify-center active:scale-95 transition-all"
+              className="p-3 bg-candy text-white font-bold rounded-2xl shadow-sm flex items-center justify-center active:scale-95 transition-all"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -94,7 +94,7 @@ export default function PantryPage() {
                 className={cn(
                   "px-3 py-1.5 text-[11px] font-black rounded-xl uppercase tracking-wider border transition-all shadow-2xs active:scale-95",
                   newItemCat === cat 
-                    ? "bg-candy text-cocoa border-brand-500" 
+                    ? "bg-candy text-white border-brand-500" 
                     : "bg-sunk dark:bg-zinc-900 border-line text-muted-ink"
                 )}
               >
@@ -120,7 +120,7 @@ export default function PantryPage() {
                       onClick={() => toggleItemChecked(item.id)}
                       className="h-5.5 w-5.5 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center hover:border-slate-350"
                     >
-                      <span className="text-[11px] text-brand-500 opacity-0 hover:opacity-100">✓</span>
+                      <span className="text-[11px] text-brand-600 opacity-0 hover:opacity-100">✓</span>
                     </button>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">{item.name}</span>
@@ -156,7 +156,7 @@ export default function PantryPage() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => toggleItemChecked(item.id)}
-                      className="h-5.5 w-5.5 rounded-lg bg-brand-500/15 border-transparent flex items-center justify-center text-brand-500"
+                      className="h-5.5 w-5.5 rounded-lg bg-brand-500/15 border-transparent flex items-center justify-center text-brand-600"
                     >
                       <span className="text-[11px] font-black">✓</span>
                     </button>

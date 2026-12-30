@@ -59,7 +59,7 @@ export default function Finance() {
       <button
         key={person}
         onClick={() => setOpen(needsCurrency ? { sheet: "currency" } : { sheet: "balance", account })}
-        className={cn("flex min-w-0 flex-col gap-1 rounded-3xl p-4 text-left transition-transform active:scale-95", person === "WIFE" ? "bg-blush text-berry" : "bg-mint text-leaf")}
+        className={cn("flex min-w-0 flex-col gap-1 rounded-3xl p-4 text-left transition-transform active:scale-95", person === "WIFE" ? "bg-blush text-berry" : "bg-honey text-umber")}
       >
         <span className="flex items-center justify-between gap-2 text-xs font-bold">
           <span className="truncate">{nameOf(person)} has</span><Pencil aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -84,7 +84,7 @@ export default function Finance() {
             <button
               key={type}
               onClick={() => start(type)}
-              className={cn("flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition-transform active:scale-95", i === 0 ? "bg-brand-600 text-white" : "border border-line bg-white text-brand-700")}
+              className={cn("flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition-transform active:scale-95", i === 0 ? "bg-candy text-white" : "border border-line bg-white text-brand-700")}
             >
               {type === "SENT" ? <Send className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
               {type === "SENT" ? "I sent money" : "I spent money"}

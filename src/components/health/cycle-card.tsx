@@ -123,7 +123,7 @@ export default function CycleCard({ forecast }: { forecast: Forecast }) {
           </dl>
         )}
 
-        <button onClick={() => setOpen(periodActive ? "end" : "start")} className="rounded-2xl bg-blush py-3.5 text-base font-black text-berry transition-transform active:scale-95">
+        <button onClick={() => setOpen(periodActive ? "end" : "start")} className="rounded-2xl bg-candy py-3.5 text-base font-black text-white transition-transform active:scale-95">
           {periodActive ? "My period ended" : "My period started"}
         </button>
         {info && <p className="text-center text-xs font-semibold text-muted-ink">These dates are estimates. Please don&apos;t use them to avoid pregnancy.</p>}
@@ -134,7 +134,7 @@ export default function CycleCard({ forecast }: { forecast: Forecast }) {
           <span className="block text-sm font-black">{day === today ? "How do you feel today?" : `How you felt on ${format(parseISO(day), "d MMM")}`}</span>
           <span className="block break-words text-xs font-semibold text-muted-ink">{logged.length ? logged.join(" · ") : "Tap to add cramps, mood or notes"}</span>
         </span>
-        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-candy text-cocoa">{logged.length ? <ChevronRight className="h-5 w-5" /> : <Plus className="h-5 w-5" />}</span>
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-candy text-white">{logged.length ? <ChevronRight className="h-5 w-5" /> : <Plus className="h-5 w-5" />}</span>
       </button>
 
       {asks.length > 0 && (
@@ -150,7 +150,7 @@ export default function CycleCard({ forecast }: { forecast: Forecast }) {
       <Fold title="📊 My patterns">
         {recent.length >= 2 ? <>
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-            {([["Usual cycle", learned.cycleLength, "bg-blush text-berry"], ["Usual period", learned.periodLength, "bg-candy text-cocoa"], ["Changes by", longest - Math.min(...recent.map(c => c.length)), "bg-mint text-leaf"]] as const).map(([title, n, color]) => (
+            {([["Usual cycle", learned.cycleLength, "bg-blush text-berry"], ["Usual period", learned.periodLength, "bg-honey text-umber"], ["Changes by", longest - Math.min(...recent.map(c => c.length)), "bg-mint text-leaf"]] as const).map(([title, n, color]) => (
               <div key={title} className={cn("rounded-2xl px-1 py-3", color)}><span className="block text-lg font-black leading-tight">{n === null ? "–" : `${n} ${n === 1 ? "day" : "days"}`}</span>{title}</div>
             ))}
           </div>
@@ -222,7 +222,7 @@ export default function CycleCard({ forecast }: { forecast: Forecast }) {
         <Sheet title="Report for the doctor" onClose={close}>
           <p className="whitespace-pre-wrap rounded-2xl bg-sunk p-4 text-sm font-semibold">{report}</p>
           <p className="text-xs font-semibold text-muted-ink">Your private notes and intimacy are never included.</p>
-          <button onClick={share} className="rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white active:scale-95">Share</button>
+          <button onClick={share} className="rounded-2xl bg-candy py-3.5 text-base font-black text-white active:scale-95">Share</button>
           {shared && <p role="status" className="text-center text-sm font-bold">{shared}</p>}
         </Sheet>
       )}

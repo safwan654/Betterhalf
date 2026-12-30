@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Header from "@/components/layout/header";
+import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
 import { 
   CheckSquare, Plus, Clock, X, Tag, Trash2, Edit3, 
   Check, Calendar as CalendarIcon, User, Sparkles, CheckCircle2, RotateCcw 
@@ -177,7 +178,7 @@ export default function TasksEngine() {
               Household Chores
             </span>
             <h2 className="text-lg font-black text-ink dark:text-zinc-100 flex items-center gap-2">
-              <CheckSquare className="h-5 w-5 text-brand-500" />
+              <CheckSquare className="h-5 w-5 text-brand-600" />
               <span className="font-black">Shared To-Dos</span>
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-700 font-extrabold border border-brand-200">
                 {activeTasks.length} active
@@ -186,12 +187,14 @@ export default function TasksEngine() {
           </div>
           <button 
             onClick={openAddModal}
-            className="h-10 w-10 bg-candy hover:bg-candy-deep active:scale-95 text-cocoa rounded-2xl flex items-center justify-center shadow-md transition-all"
+            className="h-10 w-10 bg-candy active:scale-95 text-white rounded-2xl flex items-center justify-center shadow-md transition-all"
             aria-label="Add new task"
           >
             <Plus className="h-5 w-5 stroke-[2.5]" />
           </button>
         </div>
+
+        <section className="glass-panel rounded-3xl p-4 shadow-sm"><WeeklyTimeline /></section>
 
         {/* Filter Navigation Tabs */}
         <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-white/95 dark:bg-zinc-900 rounded-3xl border border-line shadow-2xs">
@@ -199,12 +202,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("ALL_ACTIVE")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "ALL_ACTIVE"
-                ? "bg-candy text-cocoa shadow-sm"
+                ? "bg-candy text-white shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>All Active</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "ALL_ACTIVE" ? "bg-white/70 text-cocoa" : "bg-brand-50 text-brand-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "ALL_ACTIVE" ? "bg-white/90 text-berry" : "bg-brand-50 text-brand-700"}`}>
               {activeTasks.length}
             </span>
           </button>
@@ -213,12 +216,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("TODAY")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "TODAY"
-                ? "bg-candy text-cocoa shadow-sm"
+                ? "bg-candy text-white shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>Date View</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "TODAY" ? "bg-white/70 text-cocoa" : "bg-brand-50 text-brand-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "TODAY" ? "bg-white/90 text-berry" : "bg-brand-50 text-brand-700"}`}>
               {selectedDateTasks.length}
             </span>
           </button>
@@ -227,12 +230,12 @@ export default function TasksEngine() {
             onClick={() => setActiveTab("COMPLETED")}
             className={`py-2 px-1 text-xs font-black rounded-2xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "COMPLETED"
-                ? "bg-candy text-cocoa shadow-sm"
+                ? "bg-candy text-white shadow-sm"
                 : "text-muted-ink hover:text-ink dark:text-zinc-400"
             }`}
           >
             <span>Done</span>
-            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "COMPLETED" ? "bg-white/70 text-cocoa" : "bg-emerald-50 text-emerald-700"}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === "COMPLETED" ? "bg-white/90 text-berry" : "bg-emerald-50 text-emerald-700"}`}>
               {completedTasks.length}
             </span>
           </button>
@@ -242,7 +245,7 @@ export default function TasksEngine() {
         {activeTab === "TODAY" && (
           <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-zinc-400 font-semibold">
             <span className="flex items-center gap-1">
-              <CalendarIcon className="h-3.5 w-3.5 text-brand-500" />
+              <CalendarIcon className="h-3.5 w-3.5 text-brand-600" />
               Showing tasks for {isSameDay(parseISO(globalSelectedDate), new Date()) ? "Today" : format(parseISO(globalSelectedDate), "EEEE, MMM d")}
             </span>
             {selectedDateTasks.length === 0 && activeTasks.length > 0 && (
@@ -269,7 +272,7 @@ export default function TasksEngine() {
               </>
             ) : activeTab === "TODAY" ? (
               <>
-                <CalendarIcon className="h-12 w-12 mb-3 text-brand-500/40 stroke-[1.5]" />
+                <CalendarIcon className="h-12 w-12 mb-3 text-brand-600/40 stroke-[1.5]" />
                 <h3 className="text-sm font-bold text-slate-700 dark:text-zinc-200">No tasks for this day</h3>
                 <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-[240px]">
                   {activeTasks.length > 0 
@@ -287,7 +290,7 @@ export default function TasksEngine() {
                   )}
                   <button 
                     onClick={openAddModal}
-                    className="text-xs font-bold px-3 py-1.5 rounded-xl bg-candy text-cocoa shadow-md"
+                    className="text-xs font-bold px-3 py-1.5 rounded-xl bg-candy text-white shadow-md"
                   >
                     + Add Task
                   </button>
@@ -295,14 +298,14 @@ export default function TasksEngine() {
               </>
             ) : (
               <>
-                <Sparkles className="h-12 w-12 mb-3 text-brand-500/40 stroke-[1.5]" />
+                <Sparkles className="h-12 w-12 mb-3 text-brand-600/40 stroke-[1.5]" />
                 <h3 className="text-sm font-bold text-slate-700 dark:text-zinc-200">All caught up!</h3>
                 <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-[240px]">
                   No active tasks in your household list. Tap the button below to add your first chore or reminder.
                 </p>
                 <button 
                   onClick={openAddModal}
-                  className="mt-4 text-xs font-bold px-4 py-2 rounded-xl bg-candy text-cocoa shadow-md active:scale-95 transition-all"
+                  className="mt-4 text-xs font-bold px-4 py-2 rounded-xl bg-candy text-white shadow-md active:scale-95 transition-all"
                 >
                   + Add New Task
                 </button>
@@ -376,7 +379,7 @@ export default function TasksEngine() {
                         task.urgency === "HIGH" 
                           ? "bg-rose-500/10 text-rose-500 border border-rose-500/20" 
                           : task.urgency === "MEDIUM" 
-                          ? "bg-brand-500/10 text-brand-500 border border-brand-500/20" 
+                          ? "bg-brand-500/10 text-brand-600 border border-brand-500/20" 
                           : "bg-slate-200/50 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700"
                       }`}>
                         {task.urgency}
@@ -432,7 +435,7 @@ export default function TasksEngine() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-brand-500/10 text-brand-500">
+                <div className="p-2 rounded-xl bg-brand-500/10 text-brand-600">
                   <CheckSquare className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-black text-slate-800 dark:text-zinc-100">
@@ -502,7 +505,7 @@ export default function TasksEngine() {
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                         newTask.category === cat && !customCategory
-                          ? "bg-candy text-cocoa border-brand-500 shadow-sm"
+                          ? "bg-candy text-white border-brand-500 shadow-sm"
                           : "bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:border-slate-300"
                       }`}
                     >
@@ -514,7 +517,7 @@ export default function TasksEngine() {
                     onClick={() => setCustomCategory(true)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                       customCategory
-                        ? "bg-candy text-cocoa border-brand-500 shadow-sm"
+                        ? "bg-candy text-white border-brand-500 shadow-sm"
                         : "bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400"
                     }`}
                   >
@@ -605,7 +608,7 @@ export default function TasksEngine() {
                   id="alertPartner"
                   checked={alertPartner}
                   onChange={(e) => setAlertPartner(e.target.checked)}
-                  className="w-4 h-4 rounded text-brand-500 focus:ring-amber-500 accent-amber-500"
+                  className="w-4 h-4 rounded text-brand-600 focus:ring-amber-500 accent-amber-500"
                 />
                 <label htmlFor="alertPartner" className="text-xs font-bold text-slate-700 dark:text-zinc-300 cursor-pointer">
                   Send notification alert to {partnerName}
@@ -616,7 +619,7 @@ export default function TasksEngine() {
               <button 
                 onClick={saveTask}
                 disabled={!newTask.title || !newTask.title.trim()}
-                className="w-full bg-candy hover:bg-candy-deep disabled:opacity-50 text-cocoa font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 mt-2"
+                className="w-full bg-candy disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 mt-2"
               >
                 {editingTaskId ? "Save Changes" : "Add to Shared List"}
               </button>

@@ -118,7 +118,7 @@ export default function EntryAnimation() {
         {/* Return the love button */}
         <button
           onClick={handleReturnLove}
-          className="w-full py-2.5 rounded-2xl bg-candy text-cocoa font-black text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-2xl bg-candy text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5"
         >
           <Heart className="h-3.5 w-3.5 fill-white" />
           {isHug ? "Blow a Kiss Back 😘" : "Send a Hug Back 🤗"}

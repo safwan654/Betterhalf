@@ -24,7 +24,7 @@ export function CurrencySheet({ onClose, onDone }: { onClose: () => void; onDone
         </label>
       ))}
       <p className="text-xs font-medium text-muted-ink">You can change this later in Settings. Amounts already saved aren&apos;t converted.</p>
-      <button onClick={() => { setAccountCurrency(picked); onDone(); }} className="rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white active:scale-95">Save currencies</button>
+      <button onClick={() => { setAccountCurrency(picked); onDone(); }} className="rounded-2xl bg-candy py-3.5 text-base font-black text-white active:scale-95">Save currencies</button>
     </Sheet>
   );
 }
@@ -45,7 +45,7 @@ export function BalanceSheet({ account, onClose }: { account: Account; onClose: 
           Type the full amount, including money already received or spent. From now on, new entries change it by themselves.
           {current !== 0 && ` It says ${money(current, currency)} now.`}
         </p>
-        <button disabled={!text} className="rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white active:scale-95 disabled:opacity-40">Save balance</button>
+        <button disabled={!text} className="rounded-2xl bg-candy py-3.5 text-base font-black text-white active:scale-95 disabled:opacity-40">Save balance</button>
       </form>
     </Sheet>
   );

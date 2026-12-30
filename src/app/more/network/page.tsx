@@ -73,7 +73,7 @@ export default function NetworkPage() {
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <span className="text-sm font-black text-ink dark:text-zinc-100">
-              <span className="font-black">Family &amp; Network</span> Log
+              Family calls
             </span>
           </div>
           <span className="text-[11px] font-extrabold text-muted-ink">
@@ -82,8 +82,8 @@ export default function NetworkPage() {
         </div>
 
         {/* Motivation outreach call */}
-        <section className="bg-candy text-cocoa rounded-3xl p-5 shadow-lg flex flex-col gap-2">
-          <span className="text-xs font-black uppercase tracking-wider text-cocoa flex items-center gap-1.5">
+        <section className="bg-candy text-white rounded-3xl p-5 shadow-lg flex flex-col gap-2">
+          <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
             <Heart className="h-4 w-4 fill-current" /> Family outreach Sync
           </span>
           <p className="text-xs font-medium leading-relaxed mt-1">
@@ -127,7 +127,7 @@ export default function NetworkPage() {
               </select>
               <button
                 type="submit"
-                className="py-2.5 px-5 bg-candy text-cocoa font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                className="py-2.5 px-5 bg-candy text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Plus className="h-4 w-4" /> Add Reminder
               </button>
@@ -154,7 +154,7 @@ export default function NetworkPage() {
                     <span className={cn(
                       "text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider",
                       outreach.status === "Due" 
-                        ? "bg-brand-500/10 text-brand-500 animate-pulse" 
+                        ? "bg-brand-500/10 text-brand-600 animate-pulse" 
                         : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
                     )}>
                       {outreach.status === "Due" ? "Call Due" : "Active"}

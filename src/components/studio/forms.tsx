@@ -49,7 +49,7 @@ export function OrderForm({ order, customers, ownItems, currency, onSave, onDele
           <div className="grid grid-cols-3 gap-2">
             {[...CRAFTS.slice(0, -1).map(([title]) => title), ...ownItems, OTHER].map(title => (
               <button key={title} type="button" aria-pressed={item === title} onClick={() => setItem(title)}
-                className={cn("flex flex-col items-center gap-0.5 rounded-2xl border px-1 py-2 text-center text-xs font-bold leading-tight", item === title ? "border-brand-400 bg-candy text-cocoa" : "border-line bg-sunk text-muted-ink")}>
+                className={cn("flex flex-col items-center gap-0.5 rounded-2xl border px-1 py-2 text-center text-xs font-bold leading-tight", item === title ? "border-brand-400 bg-candy text-white" : "border-line bg-sunk text-muted-ink")}>
                 <span aria-hidden className="text-lg">{emojiOf(title)}</span><span className="max-w-full break-words">{title}</span>
               </button>
             ))}

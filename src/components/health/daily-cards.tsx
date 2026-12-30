@@ -24,7 +24,7 @@ function Section({ title, onAdd, children }: { title: string; onAdd?: () => void
     <section className="glass-panel flex flex-col gap-3 rounded-3xl border border-line p-5 shadow-sm">
       <div className="flex min-h-[40px] items-center justify-between">
         <h3 className="text-sm font-black">{title}</h3>
-        {onAdd && <button onClick={onAdd} aria-label={`Add: ${title.slice(title.indexOf(" ") + 1)}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-candy text-cocoa active:scale-95"><Plus className="h-5 w-5" /></button>}
+        {onAdd && <button onClick={onAdd} aria-label={`Add: ${title.slice(title.indexOf(" ") + 1)}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-candy text-white active:scale-95"><Plus className="h-5 w-5" /></button>}
       </div>
       {children}
     </section>
@@ -138,7 +138,7 @@ export default function DailyCards() {
           return (
             <div key={who} className="flex flex-col gap-1.5">
               <div className="flex justify-between gap-3 text-sm font-bold"><span className="truncate">{nameOf(who)}</span><span className="shrink-0">{protein} of {proteinGoal} g</span></div>
-              <div className="h-3 overflow-hidden rounded-full bg-sunk"><div className={cn("h-full rounded-full", who === "Husband" ? "bg-mint-deep" : "bg-blush-deep")} style={{ width: `${Math.min(100, (protein / proteinGoal) * 100)}%` }} /></div>
+              <div className="h-3 overflow-hidden rounded-full bg-sunk"><div className={cn("h-full rounded-full", who === "Husband" ? "bg-honey-deep" : "bg-blush-deep")} style={{ width: `${Math.min(100, (protein / proteinGoal) * 100)}%` }} /></div>
             </div>
           );
         })}

@@ -30,7 +30,7 @@ export default function Checklist({ tasks, canEdit, onChange }: { tasks: Task[];
       {canEdit && (
         <form onSubmit={e => { e.preventDefault(); add(); }} className="flex items-center gap-2">
           <input aria-label="Add a step" value={text} onChange={e => setText(e.target.value)} maxLength={80} placeholder="Add a step" className={cn(field, "min-w-0 flex-1")} />
-          <button aria-label="Add step" disabled={!text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-candy text-cocoa disabled:opacity-40"><Plus className="h-5 w-5" /></button>
+          <button aria-label="Add step" disabled={!text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-candy text-white disabled:opacity-40"><Plus className="h-5 w-5" /></button>
         </form>
       )}
     </Card>

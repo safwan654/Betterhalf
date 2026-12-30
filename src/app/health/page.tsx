@@ -2,6 +2,7 @@
 
 import { format, parseISO } from "date-fns";
 import DailyCards from "@/components/health/daily-cards";
+import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
 import Header from "@/components/layout/header";
 import CycleTracker from "@/components/spiritual/CycleTracker";
 import { useGlobal } from "@/context/GlobalContext";
@@ -17,6 +18,7 @@ export default function HealthPage() {
           <span className="text-sm font-bold text-muted-ink">{format(parseISO(globalSelectedDate), "EEE d MMM")}</span>
         </div>
         <CycleTracker />
+        <section className="glass-panel rounded-3xl p-4 shadow-sm"><WeeklyTimeline /></section>
         <DailyCards />
       </main>
     </div>

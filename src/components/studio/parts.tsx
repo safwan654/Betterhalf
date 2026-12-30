@@ -6,9 +6,9 @@ import { Step } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
 export const STEP_COLORS: Record<Step, string> = {
-  BOOKED: "bg-amber-100 text-amber-700", MAKING: "bg-candy text-cocoa", READY: "bg-mint text-leaf", DELIVERED: "bg-blush text-berry",
+  BOOKED: "bg-amber-100 text-amber-700", MAKING: "bg-honey text-umber", READY: "bg-mint text-leaf", DELIVERED: "bg-blush text-berry",
 };
-export const primary = "rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white transition-transform active:scale-95 disabled:opacity-40";
+export const primary = "rounded-2xl bg-candy py-3.5 text-base font-black text-white transition-transform active:scale-95 disabled:opacity-40";
 
 /** The time now, ticking while something is running */
 export function useNow(fast: boolean) {

@@ -58,13 +58,13 @@ export default function VaultPage() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <span className="text-sm font-black text-ink dark:text-zinc-100">
-            <span className="font-black">Secure Vault</span> Physical Index
+            Papers
           </span>
         </div>
 
         {/* Info Box */}
         <section className="bg-sunk dark:bg-zinc-900/60 p-4.5 rounded-3xl border border-line flex gap-3 shadow-2xs">
-          <Key className="h-5 w-5 text-brand-500 flex-shrink-0 mt-0.5" />
+          <Key className="h-5 w-5 text-brand-600 flex-shrink-0 mt-0.5" />
           <div className="flex flex-col gap-0.5">
             <span className="text-[11px] font-black uppercase text-muted-ink tracking-wider">Privacy &amp; Security</span>
             <p className="text-[12px] text-muted-ink dark:text-zinc-400 font-semibold leading-relaxed">
@@ -92,14 +92,14 @@ export default function VaultPage() {
                 placeholder="Physical Location (e.g. Master Bedroom Safe #2)"
                 value={newLocation}
                 onChange={(e) => setNewLocation(e.target.value)}
-                className="flex-[2] text-xs font-bold px-3.5 py-2.5 bg-sunk dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-brand-400 text-ink"
+                className="min-w-0 flex-[2] text-xs font-bold px-3.5 py-2.5 bg-sunk dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-2xl focus:outline-none focus:border-brand-400 text-ink"
               />
               <input
                 type="text"
                 placeholder="Ref No."
                 value={newRef}
                 onChange={(e) => setNewRef(e.target.value)}
-                className="flex-1 text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="min-w-0 flex-1 text-xs font-medium px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
             <input
@@ -111,7 +111,7 @@ export default function VaultPage() {
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-candy text-cocoa font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full py-2.5 bg-candy text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="h-4 w-4" /> Index Document
             </button>

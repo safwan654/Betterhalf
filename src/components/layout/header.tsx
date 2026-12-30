@@ -55,7 +55,7 @@ export default function Header() {
         
         {/* Brand Logo & Cute Heart Icon */}
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-candy text-cocoa shadow-sm transition-transform group-hover:scale-105 active:scale-95">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sunset text-white shadow-sm transition-transform group-hover:scale-105 active:scale-95">
             <Heart className="h-4.5 w-4.5 fill-current" />
           </div>
           <div className="flex flex-col">
@@ -87,12 +87,12 @@ export default function Header() {
           <Link
             href="/settings"
             title={`Logged in as ${activeUser === "HUSBAND" ? husbandName : wifeName}`}
-            className="flex items-center gap-1.5 rounded-full border border-line bg-white/95 p-0.5 pr-2.5 text-[11px] font-black text-ink shadow-2xs transition-all hover:bg-rose-50/60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 active:scale-95"
+            className="flex items-center gap-1.5 rounded-full border border-line bg-white/95 p-0.5 min-[345px]:pr-2.5 text-[11px] font-black text-ink shadow-2xs transition-all hover:bg-rose-50/60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 active:scale-95"
           >
             <div className={cn(
               "h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-black transition-all overflow-hidden shrink-0 border border-white dark:border-zinc-700 shadow-xs",
               activeUser === "HUSBAND" 
-                ? "bg-mint text-leaf" 
+                ? "bg-honey text-umber" 
                 : "bg-blush text-berry"
             )}>
               {currentPhoto ? (
@@ -101,7 +101,7 @@ export default function Header() {
                 currentInitial.toUpperCase()
               )}
             </div>
-            <span className="truncate max-w-[44px] min-[380px]:max-w-[64px]">{activeUser === "HUSBAND" ? husbandName : wifeName}</span>
+            <span className="hidden truncate max-w-[44px] min-[345px]:block min-[380px]:max-w-[64px]">{activeUser === "HUSBAND" ? husbandName : wifeName}</span>
           </Link>
 
           {/* Settings Icon */}

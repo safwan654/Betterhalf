@@ -33,13 +33,13 @@ export default function InvitePartner() {
           <a
             href={`https://wa.me/?text=${encodeURIComponent(`Join me on BetterHalf: ${window.location.origin}\nInvite code: ${readable}`)}`}
             target="_blank" rel="noreferrer"
-            className="rounded-xl bg-brand-600 py-3 text-center text-xs font-bold text-white hover:bg-brand-700"
+            className="rounded-xl bg-candy py-3 text-center text-xs font-bold text-white"
           >
             Send on WhatsApp
           </a>
         </>
       ) : (
-        <button onClick={create} className="rounded-xl bg-brand-600 py-3 text-xs font-bold text-white hover:bg-brand-700">Create invite code</button>
+        <button onClick={create} className="rounded-xl bg-candy py-3 text-xs font-bold text-white">Create invite code</button>
       )}
       {message && <p role="alert" className="text-xs font-semibold text-rose-600">{message}</p>}
     </section>

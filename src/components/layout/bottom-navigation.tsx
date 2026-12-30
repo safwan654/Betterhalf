@@ -53,7 +53,7 @@ export default function BottomNavigation() {
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] transition-[color,transform] duration-200 active:scale-90",
-                isActive ? "font-bold text-brand-700" : "font-semibold text-ink"
+                isActive ? "font-bold text-white" : "font-semibold text-ink"
               )}
             >
               <span className="relative">

@@ -60,7 +60,7 @@ export default function OrderSheet({ household, order, customer, currency, canEd
         <span className="text-sm font-bold">Total on this order: {duration(worked(order.sessions, now))}</span>
         {canEdit && (session
           ? <button onClick={onStop} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 py-3.5 text-base font-black text-white active:scale-95"><Pause className="h-5 w-5" /> Stop work</button>
-          : order.status !== "DELIVERED" && <button onClick={onStart} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white active:scale-95"><Play className="h-5 w-5" /> Start work</button>)}
+          : order.status !== "DELIVERED" && <button onClick={onStart} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-candy py-3.5 text-base font-black text-white active:scale-95"><Play className="h-5 w-5" /> Start work</button>)}
       </Card>
 
       <Checklist tasks={order.tasks} canEdit={canEdit} onChange={onTasks} />

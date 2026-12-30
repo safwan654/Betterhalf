@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
 
 const config: Config = {
   content: [
@@ -44,30 +45,28 @@ const config: Config = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         // Named surfaces and text used across every page
-        ink: "#4A3226",
-        "muted-ink": "#846553",
-        line: "#FBE2D2",
-        sunk: "#FFF9F4",
+        ink: "#1F2937",
+        "muted-ink": "#6B7280",
+        line: "#F3E6E2",
+        sunk: "#FBF7F5",
         surface: "#FFFFFF",
-        // Pastel fills, always paired with the dark text next to them
-        candy: { DEFAULT: "#FFD3B3", deep: "#FFC398" },
-        cocoa: "#74390F",
-        blush: { DEFAULT: "#FFCBDA", deep: "#FFB5CC" },
-        berry: "#7D2349",
-        mint: { DEFAULT: "#BDEBD0", deep: "#A2DFBB" },
-        leaf: "#1F5A3C",
-        // Main accent: peach
-        brand: { 50: "#FFF8F2", 100: "#FFECDD", 200: "#FFDDC4", 300: "#FFC79F", 400: "#F7A56C", 500: "#D9772F", 600: "#A85417", 700: "#8A4412", 800: "#6B3510", 900: "#4E270C" },
-        // Him, and anything finished: mint green
-        emerald: { 50: "#F1FBF5", 100: "#E0F6E9", 200: "#C4EDD4", 300: "#9CDDB6", 400: "#62BC8B", 500: "#3E9A6B", 600: "#28774F", 700: "#1F6040", 800: "#1A4B33", 900: "#123524" },
-        // Her
-        rose: { 50: "#FFF3F7", 100: "#FFE4EC", 200: "#FFCDDC", 300: "#FFB0C8", 400: "#F587AA", 500: "#E0608B", 600: "#B83C69", 700: "#962E55", 800: "#742343", 900: "#531830", 950: "#330E1D" },
-        // Late and waiting: honey
-        amber: { 50: "#FFF9EC", 100: "#FFF0CF", 200: "#FFE2A3", 300: "#FBCF74", 400: "#EDB549", 500: "#CF922A", 600: "#966512", 700: "#77500F", 800: "#593C0D", 900: "#3E2A0A" },
-        // Cycle and fertility: lavender
-        purple: { 50: "#F9F6FE", 100: "#F0EAFB", 200: "#E0D5F6", 300: "#C9B7EC", 400: "#AB93DB", 500: "#8E73C4", 600: "#7053A6", 700: "#5A4287", 800: "#443266", 900: "#302349", 950: "#1F162F" },
-        // Neutrals with a hint of pink
-        slate: { 50: "#FFFAF6", 100: "#FCF0E7", 200: "#F7E3D5", 300: "#E3C9B7", 400: "#93725E", 500: "#846553", 600: "#6A4E3F", 700: "#573D30", 800: "#4A3226", 900: "#35231A" },
+        // Main buttons, always with white text. globals.css adds the fade to orange
+        candy: "#E11D48",
+        // Her: rose
+        blush: { DEFAULT: "#FFD9DF", deep: "#FDA4AF" },
+        berry: "#9F1239",
+        // Him: orange
+        honey: { DEFAULT: "#FFDDB8", deep: "#FDB565" },
+        umber: "#7C2D12",
+        // Anything finished: green
+        mint: { DEFAULT: "#CFF5E1", deep: "#6EE7B7" },
+        leaf: "#065F46",
+        // Main accent
+        brand: { 50: "#FFF1F2", 100: "#FFE4E6", 200: "#FECDD3", 300: "#FDA4AF", 400: "#FB7185", 500: "#F43F5E", 600: "#E11D48", 700: "#BE123C", 800: "#9F1239", 900: "#881337" },
+        // Tailwind's own shades, with the text steps dark enough to read
+        emerald: { ...colors.emerald, 600: "#047857", 700: "#065F46" },
+        amber: { ...colors.amber, 600: "#B45309", 700: "#92400E" },
+        slate: { ...colors.slate, 400: "#6B7688" },
       },
       borderRadius: {
         xl: "14px",
@@ -93,10 +92,14 @@ const config: Config = {
       scale: {
         "98": "0.98",
       },
+      // The old BetterHalf colour, the same as on the app icon
+      backgroundImage: {
+        sunset: "linear-gradient(45deg, #F43F5E, #F59E0B)",
+      },
       boxShadow: {
-        sm: "0 1px 2px rgb(168 84 23 / 0.05)",
-        md: "0 2px 6px rgb(168 84 23 / 0.08)",
-        lg: "0 6px 18px rgb(168 84 23 / 0.10)",
+        sm: "0 1px 2px rgb(190 60 50 / 0.05)",
+        md: "0 2px 6px rgb(190 60 50 / 0.08)",
+        lg: "0 6px 18px rgb(190 60 50 / 0.10)",
       },
     },
   },

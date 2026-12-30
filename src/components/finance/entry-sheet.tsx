@@ -107,7 +107,7 @@ export default function EntrySheet({ type, entry, onClose }: Props) {
                   type="button"
                   aria-pressed={category === title}
                   onClick={() => setCategory(category === title ? "" : title)}
-                  className={cn("flex flex-col items-center gap-0.5 rounded-2xl border py-2 text-xs font-bold", category === title ? "border-brand-400 bg-candy text-cocoa" : "border-line bg-sunk text-muted-ink")}
+                  className={cn("flex flex-col items-center gap-0.5 rounded-2xl border py-2 text-xs font-bold", category === title ? "border-brand-400 bg-candy text-white" : "border-line bg-sunk text-muted-ink")}
                 >
                   <span aria-hidden className="text-lg">{emoji}</span>{title}
                 </button>
@@ -138,7 +138,7 @@ export default function EntrySheet({ type, entry, onClose }: Props) {
                   aria-pressed={who === person}
                   onClick={() => setWho(person)}
                   className={cn("min-w-0 flex-1 truncate rounded-2xl border px-2 py-2.5 text-sm font-bold", who === person
-                    ? person === "WIFE" ? "border-blush-deep bg-blush text-berry" : person === "HUSBAND" ? "border-mint-deep bg-mint text-leaf" : "border-brand-300 bg-candy text-cocoa"
+                    ? person === "WIFE" ? "border-blush-deep bg-blush text-berry" : person === "HUSBAND" ? "border-honey-deep bg-honey text-umber" : "border-brand-300 bg-candy text-white"
                     : "border-line bg-sunk text-muted-ink")}
                 >
                   {person === "SHARED" ? "Half each" : nameOf(person)}
@@ -154,7 +154,7 @@ export default function EntrySheet({ type, entry, onClose }: Props) {
           </p>
         )}
 
-        <button disabled={!ready} className="rounded-2xl bg-brand-600 py-3.5 text-base font-black text-white transition-transform active:scale-95 disabled:opacity-40">
+        <button disabled={!ready} className="rounded-2xl bg-candy py-3.5 text-base font-black text-white transition-transform active:scale-95 disabled:opacity-40">
           {entry ? "Save changes" : type === "SENT" ? "Save money sent" : type === "SPENT" ? "Save spending" : "Save bill"}
         </button>
         {entry && (

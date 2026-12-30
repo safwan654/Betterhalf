@@ -156,7 +156,7 @@ export default function ChatPage() {
           <button onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full text-brand-600 active:bg-brand-50">
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold", isHusband ? "bg-blush text-berry" : "bg-mint text-leaf")}>
+          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold", isHusband ? "bg-blush text-berry" : "bg-honey text-umber")}>
             {partnerPhoto ? <img src={partnerPhoto} alt="" className="h-full w-full object-cover" /> : partnerName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 pl-1">
@@ -220,7 +220,7 @@ export default function ChatPage() {
                     aria-expanded={openId === message.id}
                     className={cn(
                       "chat-pop relative max-w-[80%] select-text rounded-3xl px-3.5 py-2 text-left text-[15px] leading-snug",
-                      message.sender === "HUSBAND" ? "bg-mint" : "bg-blush",
+                      message.sender === "HUSBAND" ? "bg-honey" : "bg-blush",
                       mine ? "rounded-br-lg" : "rounded-bl-lg",
                       big && "bg-transparent px-1",
                     )}
@@ -295,7 +295,7 @@ export default function ChatPage() {
               onPointerDown={e => e.preventDefault()}
               onClick={draft.trim() ? undefined : () => send("💗")}
               aria-label={draft.trim() ? "Send" : "Send a heart"}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-candy text-cocoa active:scale-90"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-candy text-white active:scale-90"
             >
               {draft.trim() ? <SendHorizontal className="h-5 w-5" /> : <Heart className="h-5 w-5 fill-current" />}
             </button>
