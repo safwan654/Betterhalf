@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useGlobal } from "@/context/GlobalContext";
-import { calculateCyclePhases, CyclePhaseInfo } from "@/lib/cycle-calculator";
+import { forecast } from "@/lib/cycle";
 import { format } from "date-fns";
 import { Moon as MoonIcon, Sparkles as SparklesIcon, X as XIcon, Heart as HeartIcon, Flower2 as Flower2Icon } from "lucide-react";
 import CycleCard from "@/components/health/cycle-card";
 
 export default function CycleTracker() {
-  const { activeUser, wifeName, periodActive, periodStartDate, periodCycles, cycleSettings, sharePeriodStatus, sendCareNote } = useGlobal();
+  const { activeUser, wifeName, periodActive, periodStartDate, periodCycles, cycleSettings, sharePeriodStatus, sendCareNote, ovulationLogs } = useGlobal();
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -19,18 +19,8 @@ export default function CycleTracker() {
   const [customCareText, setCustomCareText] = useState("");
   
   const hasLoggedCycles = periodCycles.length > 0;
-  // The history is what she can correct, so it decides once a period has ended
-  const latestStart = periodCycles.map(c => c.startDate).sort().at(-1);
-  const activeOrLatestStart = periodActive ? periodStartDate || latestStart : latestStart || periodStartDate;
-
-  // Calculate full cycle phase and ovulation info
-  const cycleInfo: CyclePhaseInfo | null = calculateCyclePhases({
-    startDateStr: activeOrLatestStart,
-    periodActive,
-    cycleLength: cycleSettings?.cycleLength || 28,
-    lutealLength: cycleSettings?.lutealLength || 14,
-    currentDate: new Date()
-  });
+  const result = forecast({ cycles: periodCycles, periodActive, periodStartDate, settings: cycleSettings, logs: ovulationLogs });
+  const cycleInfo = result.info;
 
   // Cycle Day & Stats
   const currentCycleDay = cycleInfo?.cycleDay || 1;
@@ -124,7 +114,7 @@ export default function CycleTracker() {
           {/* Quick Upcoming Forecast for Husband */}
           {cycleInfo && !periodActive && (
             <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-500 dark:text-zinc-400 border-t border-slate-100/60 dark:border-zinc-800/60">
-              <span>🌟 Next Ovulation: <strong>{cycleInfo.daysUntilOvulation > 0 ? `In ~${cycleInfo.daysUntilOvulation} days (${format(cycleInfo.ovulationDate, "MMM d")})` : "Today"}</strong></span>
+              <span>🌟 Next Ovulation: <strong>{cycleInfo.daysUntilOvulation < 0 ? "Passed" : cycleInfo.daysUntilOvulation > 0 ? `In ~${cycleInfo.daysUntilOvulation} days (${format(cycleInfo.ovulationDate, "MMM d")})` : "Today"}</strong></span>
               <span>•</span>
               <span>🌸 Next Period: <strong>{cycleInfo.daysUntilNextPeriod > 0 ? `In ~${cycleInfo.daysUntilNextPeriod} days` : "Due soon"}</strong></span>
             </div>
@@ -248,5 +238,5 @@ export default function CycleTracker() {
     );
   }
 
-  return <CycleCard info={cycleInfo} />;
+  return <CycleCard forecast={result} />;
 }

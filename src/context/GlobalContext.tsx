@@ -49,6 +49,8 @@ export interface CycleSettings {
   cycleLength: number; // default 28 (days)
   periodDuration: number; // default 5 (days)
   lutealLength: number; // default 14 (days)
+  /** Learn the lengths from her own dates; on unless she turns it off */
+  auto?: boolean;
 }
 
 export interface OvulationLog {
@@ -59,6 +61,8 @@ export interface OvulationLog {
   symptoms?: string[];
   intimacy?: boolean;
   notes?: string;
+  flow?: "SPOTTING" | "LIGHT" | "MEDIUM" | "HEAVY";
+  mood?: "HAPPY" | "CALM" | "SAD" | "ANGRY" | "WORRIED";
 }
 
 export interface CoupleDailyAnswer {
@@ -149,6 +153,9 @@ interface GlobalContextType {
   accountCurrency: AccountCurrency;
   /** The craft studio stays hidden until a home turns it on */
   studioOn: boolean;
+  /** Her correction to the counted fasts: minus one for each made up */
+  fastsAdjust: number;
+  setFastsAdjust: (n: number) => void;
   turnOnStudio: () => void;
   setAccountCurrency: (currency: AccountCurrency) => void;
   
@@ -256,6 +263,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [madhhab, setMadhhabState] = useState<"STANDARD" | "HANAFI">("STANDARD");
   const [currency, setCurrencyState] = useState<string>("$");
   const [studioOn, setStudioOnState] = useState(false);
+  const [fastsAdjust, setFastsAdjustState] = useState(0);
   const [accountCurrency, setAccountCurrencyState] = useState<AccountCurrency>({});
   const [balanceSetAt, setBalanceSetAtState] = useState<BalanceSetAt>({});
 
@@ -316,6 +324,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     }
     if (data.currency) setCurrencyState(data.currency);
     setStudioOnState(!!data.studioOn);
+    setFastsAdjustState(data.fastsAdjust ?? 0);
     if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
     if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
     if (data.reminderTone) setReminderToneState(data.reminderTone);
@@ -931,6 +940,11 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     sendInteraction("CARE_NOTE", message, "PARTNER");
   };
 
+  const setFastsAdjust = (n: number) => {
+    setFastsAdjustState(n);
+    updateFirebase({ fastsAdjust: n });
+  };
+
   const turnOnStudio = () => {
     setStudioOnState(true);
     updateFirebase({ studioOn: true });
@@ -1125,7 +1139,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       ovulationLogs, logDailyFertility, deleteDailyFertility,
       markPeriodStart, markPeriodEnd, updatePeriodCycle, deletePeriodCycle, addPastPeriodCycle, setSharePeriodStatus, sendCareNote,
       currencies: { husband: accountCurrency.husband ?? currency, wife: accountCurrency.wife ?? currency }, accountCurrency, setAccountCurrency,
-      studioOn, turnOnStudio,
+      studioOn, turnOnStudio, fastsAdjust, setFastsAdjust,
       householdId,
       globalSelectedDate, setGlobalSelectedDate,
       prayersByDate, setPrayersByDate,

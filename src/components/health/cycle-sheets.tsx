@@ -5,10 +5,11 @@ import { format } from "date-fns";
 import type { CycleSettings, OvulationLog } from "@/context/GlobalContext";
 import Sheet, { field, label } from "@/components/sheet";
 import { DeleteButton, primary } from "@/components/studio/parts";
+import { FLOWS, MOODS, SYMPTOMS } from "@/lib/cycle";
 import { cn } from "@/lib/utils";
 
 const dateField = cn(field, "h-[50px] appearance-none");
-const chip = (on: boolean) => cn("min-h-[40px] rounded-full border px-4 text-sm font-bold", on ? "border-transparent bg-blush text-berry" : "border-line bg-sunk text-muted-ink");
+export const chip = (on: boolean) => cn("min-h-[40px] rounded-full border px-3.5 text-sm font-bold", on ? "border-transparent bg-blush text-berry" : "border-line bg-sunk text-muted-ink");
 
 export interface Moment { date: string; time: string; }
 /** A saved "2026-12-12T09:30:00" as the two boxes she fills in */
@@ -54,18 +55,24 @@ export function PeriodSheet({ title, button, from, to, after, onSave, onDelete, 
   );
 }
 
-const LENGTHS: [keyof CycleSettings, string, number, number][] = [
+const LENGTHS: ["cycleLength" | "periodDuration" | "lutealLength", string, number, number][] = [
   ["cycleLength", "Days from one period to the next", 21, 40],
   ["periodDuration", "Days a period lasts", 3, 10],
   ["lutealLength", "Days from ovulation to next period", 10, 16],
 ];
 
-export function LengthSheet({ settings, onSave, onClose }: { settings: CycleSettings; onSave: (settings: CycleSettings) => void; onClose: () => void }) {
+export function LengthSheet({ settings, learned, onSave, onClose }: { settings: CycleSettings; learned: number | null; onSave: (settings: CycleSettings) => void; onClose: () => void }) {
   const [values, setValues] = useState(settings);
+  const auto = values.auto !== false;
   return (
     <Sheet title="Cycle length" onClose={onClose}>
       <form className="flex flex-col gap-5" onSubmit={e => { e.preventDefault(); onSave(values); }}>
-        {LENGTHS.map(([key, name, min, max]) => (
+        <label className="flex min-h-[44px] items-center justify-between gap-3 text-sm font-bold">
+          Work it out from my periods
+          <input type="checkbox" checked={auto} onChange={e => setValues({ ...values, auto: e.target.checked })} className="h-6 w-6 shrink-0 accent-rose-500" />
+        </label>
+        {auto && <p className="text-xs font-semibold text-muted-ink">{learned ? `Your periods come about ${learned} days apart, so your dates use that.` : "This starts once you have added 3 periods. Until then your dates use these:"}</p>}
+        {LENGTHS.filter(([key]) => !auto || !learned || key === "lutealLength").map(([key, name, min, max]) => (
           <label key={key} className="flex flex-col gap-2 text-sm font-bold">
             <span className="flex justify-between gap-3">{name}<span className="shrink-0 font-black">{values[key]} days</span></span>
             <input type="range" min={min} max={max} value={values[key]} onChange={e => setValues({ ...values, [key]: Number(e.target.value) })} className="h-8 w-full cursor-pointer accent-rose-500" />
@@ -78,10 +85,6 @@ export function LengthSheet({ settings, onSave, onClose }: { settings: CycleSett
   );
 }
 
-export const SYMPTOMS: [string, string][] = [
-  ["Mild Cramping", "Cramps"], ["Fatigue", "Tired"], ["Headache", "Headache"], ["Mood Shift", "Mood changes"], ["Bloating", "Bloating"],
-  ["High Energy", "Lots of energy"], ["Nausea", "Nausea"], ["Tender Breasts", "Tender breasts"], ["Acne / Skin Glow", "Skin changes"], ["Libido Spike", "Higher desire"],
-];
 export const TESTS: [NonNullable<OvulationLog["lhTest"]>, string][] = [["LOW", "Low"], ["HIGH", "High"], ["PEAK", "Peak"]];
 export const FLUIDS: [NonNullable<OvulationLog["cervicalMucus"]>, string][] = [["DRY", "Dry"], ["STICKY", "Sticky"], ["CREAMY", "Creamy"], ["WATERY", "Watery"], ["EGG_WHITE", "Egg white"]];
 
@@ -89,21 +92,29 @@ export function CheckInSheet({ title, log, onSave, onDelete, onClose }: {
   title: string; log?: OvulationLog; onSave: (log: Partial<OvulationLog>) => void; onDelete?: () => void; onClose: () => void;
 }) {
   const [symptoms, setSymptoms] = useState(log?.symptoms ?? []);
+  const [flow, setFlow] = useState(log?.flow);
+  const [mood, setMood] = useState(log?.mood);
   const [notes, setNotes] = useState(log?.notes ?? "");
   const [lhTest, setLhTest] = useState(log?.lhTest ?? "NOT_TESTED");
   const [cervicalMucus, setMucus] = useState(log?.cervicalMucus);
   const [bbt, setBbt] = useState(log?.bbt ?? "");
   const [intimacy, setIntimacy] = useState(!!log?.intimacy);
-  const empty = !symptoms.length && !notes.trim() && lhTest === "NOT_TESTED" && !cervicalMucus && !bbt.trim() && !intimacy;
+  const empty = !symptoms.length && !flow && !mood && !notes.trim() && lhTest === "NOT_TESTED" && !cervicalMucus && !bbt.trim() && !intimacy;
   return (
     <Sheet title={title} onClose={onClose}>
-      <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (!empty) onSave({ symptoms, notes: notes.trim() || undefined, lhTest, cervicalMucus, bbt: bbt.trim() || undefined, intimacy }); }}>
-        <div className="flex flex-wrap gap-2">
+      <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (!empty) onSave({ symptoms, flow, mood, notes: notes.trim() || undefined, lhTest, cervicalMucus, bbt: bbt.trim() || undefined, intimacy }); }}>
+        <fieldset><legend className="mb-1.5 text-xs font-bold text-muted-ink">Mood</legend>
+          <div className="flex flex-wrap gap-2">{MOODS.map(([key, name]) => <button key={key} type="button" aria-pressed={mood === key} onClick={() => setMood(mood === key ? undefined : key)} className={chip(mood === key)}>{name}</button>)}</div>
+        </fieldset>
+        <fieldset><legend className="mb-1.5 text-xs font-bold text-muted-ink">Bleeding</legend>
+          <div className="flex flex-wrap gap-2">{FLOWS.map(([key, name]) => <button key={key} type="button" aria-pressed={flow === key} onClick={() => setFlow(flow === key ? undefined : key)} className={chip(flow === key)}>{name}</button>)}</div>
+        </fieldset>
+        <fieldset><legend className="mb-1.5 text-xs font-bold text-muted-ink">Body</legend><div className="flex flex-wrap gap-2">
           {SYMPTOMS.map(([key, name]) => {
             const on = symptoms.includes(key);
             return <button key={key} type="button" aria-pressed={on} onClick={() => setSymptoms(on ? symptoms.filter(s => s !== key) : [...symptoms, key])} className={chip(on)}>{name}</button>;
           })}
-        </div>
+        </div></fieldset>
         <label className={label}>Notes<textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} maxLength={500} placeholder="optional" className={cn(field, "resize-none font-semibold")} /></label>
         <details open={!!log && (lhTest !== "NOT_TESTED" || !!cervicalMucus || !!bbt || intimacy)}>
           <summary className="min-h-[44px] cursor-pointer py-3 text-sm font-bold">Ovulation details</summary>

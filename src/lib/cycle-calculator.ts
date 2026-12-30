@@ -50,13 +50,16 @@ export function calculateCyclePhases({
   periodActive = false,
   cycleLength = 28,
   lutealLength = 14,
-  currentDate = new Date()
+  currentDate = new Date(),
+  ovulation
 }: {
   startDateStr?: string | null;
   periodActive?: boolean;
   cycleLength?: number;
   lutealLength?: number;
   currentDate?: Date;
+  /** Known from a test, instead of counted */
+  ovulation?: Date;
 }): CyclePhaseInfo | null {
   if (!startDateStr) return null;
 
@@ -71,7 +74,7 @@ export function calculateCyclePhases({
 
     // Ovulation occurs approximately (cycleLength - lutealLength) days after start
     const ovulationOffset = Math.max(1, cycleLength - lutealLength);
-    const ovulationDate = addDays(startDate, ovulationOffset);
+    const ovulationDate = ovulation ?? addDays(startDate, ovulationOffset);
     const ovulationDateStr = format(ovulationDate, "yyyy-MM-dd");
 
     // Fertile window: 5 days before ovulation up to ovulation day (6 days total)
@@ -80,7 +83,7 @@ export function calculateCyclePhases({
     const fertileWindowStr = `${format(fertileWindowStart, "MMM d")} – ${format(fertileWindowEnd, "MMM d")}`;
 
     // Next period estimation
-    const nextPeriodDate = addDays(startDate, cycleLength);
+    const nextPeriodDate = ovulation ? addDays(ovulation, lutealLength) : addDays(startDate, cycleLength);
     const nextPeriodDateStr = format(nextPeriodDate, "yyyy-MM-dd");
 
     const daysUntilOvulation = differenceInDays(ovulationDate, today);
