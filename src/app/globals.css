@@ -184,6 +184,9 @@
 }
 .pop { animation: pop 0.45s ease-out 0.5s backwards; }
 
+@keyframes studio-rise { 15% { opacity: 1; } to { transform: translateY(-90vh) rotate(25deg); opacity: 0; } }
+.studio-heart { opacity: 0; animation: studio-rise 2.2s ease-out forwards; }
+
 @keyframes grow-bar { from { width: 0; } }
 .grow-bar { animation: grow-bar 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
 

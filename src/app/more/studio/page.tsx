@@ -10,8 +10,8 @@ import { Card, Line, STEP_COLORS, useNow } from "@/components/studio/parts";
 import { useGlobal } from "@/context/GlobalContext";
 import { money } from "@/lib/money";
 import {
-  Customer, Order, STEPS, STEP_NAMES, STUDIO_NAME, Step, StudioItem, Supply, addItem, addOrder, changeItem, duration, emojiOf, monthTotals,
-  owed, reminders, removeItem, running, setStep, startWork, stopWork, watchStudio, worked,
+  Customer, Order, STEPS, STEP_NAMES, STUDIO_NAME, Step, StudioItem, Supply, addItem, addOrder, changeItem, duration, emojiOf, isListed, monthTotals,
+  owed, reminders, removeItem, removeOrder, running, setStep, startWork, stopWork, watchStudio, worked,
 } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +60,7 @@ export default function Studio() {
   const shown = step
     ? orders.filter(o => o.status === step).sort((a, b) => (step === "DELIVERED" ? (b.log.DELIVERED ?? 0) - (a.log.DELIVERED ?? 0) : 0))
     : orders.filter(o => o.status !== "DELIVERED");
+  const ownItems = Array.from(new Set(orders.map(o => o.item).filter(name => !isListed(name))));
   const low = supplies.filter(s => s.low);
   const order = open && "id" in open && ["order", "editOrder", "session"].includes(open.sheet) ? orders.find(o => o.id === open.id) : undefined;
 
@@ -83,7 +84,7 @@ export default function Studio() {
           ))}
         </div>
 
-        {problem && <p role="alert" className="rounded-2xl bg-ink px-4 py-3 text-center text-xs font-semibold text-white">{problem}</p>}
+        {problem && <p role="alert" onClick={() => setProblem("")} className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-[10001] mx-auto max-w-sm rounded-2xl bg-ink px-4 py-3 text-center text-xs font-semibold text-white">{problem}</p>}
         {failed && empty("The studio isn't open yet. Its new lock rules need to be published in Firebase first.")}
         {!failed && !items && empty("Opening the studio…")}
 
@@ -110,6 +111,12 @@ export default function Studio() {
                   <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-sm font-black">{o.item}</span><span className="truncate text-xs font-semibold text-muted-ink">{customerOf(o) ? `for ${customerOf(o)!.name}` : "No customer chosen"}</span></span>
                   <span className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-black", STEP_COLORS[o.status])}>{STEP_NAMES[o.status]}</span>
                 </span>
+                {o.status !== "DELIVERED" && o.tasks.length > 0 && (
+                  <span className="flex w-full items-center gap-2 text-xs font-bold text-muted-ink">
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-sunk"><span className="block h-full rounded-full bg-emerald-400" style={{ width: `${(o.tasks.filter(t => t.done).length / o.tasks.length) * 100}%` }} /></span>
+                    {o.tasks.filter(t => t.done).length} of {o.tasks.length}
+                  </span>
+                )}
                 <span className="flex w-full justify-between gap-2 text-xs font-semibold text-muted-ink">
                   <span>{o.due ? `Needed by ${format(parseISO(o.due), "EEE d MMM")}` : "No date yet"}</span>
                   <span className={cn(running(o) && "font-black text-rose-600")}>
@@ -175,21 +182,22 @@ export default function Studio() {
 
       {open?.sheet === "order" && order && (
         <OrderSheet
-          order={order} customer={customerOf(order)} currency={currency} canEdit={canEdit} onClose={close}
+          household={home} order={order} customer={customerOf(order)} currency={currency} canEdit={canEdit} onClose={close}
           onStart={() => save(startWork(home, order, orders), open)} onStop={() => save(stopWork(home, order), open)}
           onStep={s => save(setStep(home, order, s), open)}
+          onTasks={tasks => save(changeItem(home, order.id, { tasks }), open)} onProblem={setProblem}
           onEdit={() => setOpen({ sheet: "editOrder", id: order.id })} onSession={index => setOpen({ sheet: "session", id: order.id, index })}
         />
       )}
       {canEdit && open?.sheet === "editOrder" && (!open.id || order) && (
         <OrderForm
-          order={order} customers={customers} currency={currency} onClose={() => setOpen(order ? { sheet: "order", id: order.id } : null)}
+          order={order} customers={customers} ownItems={ownItems} currency={currency} onClose={() => setOpen(order ? { sheet: "order", id: order.id } : null)}
           onSave={({ status, sessions, log, ...values }, newCustomer) => {
             if (!order) return save(addOrder(home, { ...values, status, sessions, log }, newCustomer));
             if (!newCustomer) return save(changeItem(home, order.id, values), { sheet: "order", id: order.id });
             save(addItem(home, newCustomer).then(added => changeItem(home, order.id, { ...values, customerId: added.id })), { sheet: "order", id: order.id });
           }}
-          onDelete={order && (() => save(removeItem(home, order.id)))}
+          onDelete={order && (() => save(removeOrder(home, order.id)))}
         />
       )}
       {canEdit && open?.sheet === "session" && order && (() => {

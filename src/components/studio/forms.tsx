@@ -3,20 +3,22 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import Sheet, { AmountInput, field, label, readAmount } from "@/components/sheet";
-import { CRAFTS, Customer, Order, Session, Supply } from "@/lib/studio";
+import { CRAFTS, Customer, Order, Session, Supply, checklistFor, emojiOf } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 import { DeleteButton, primary } from "./parts";
 
 type Values<T> = Omit<T, "id">;
+const OTHER = "Something else";
 const amountText = (n?: number) => (n ? String(n) : "");
 const today = () => format(new Date(), "yyyy-MM-dd");
 const dateField = cn(field, "h-[50px] appearance-none");
 
-export function OrderForm({ order, customers, currency, onSave, onDelete, onClose }: {
-  order?: Order; customers: Customer[]; currency: string;
+export function OrderForm({ order, customers, ownItems, currency, onSave, onDelete, onClose }: {
+  order?: Order; customers: Customer[]; ownItems: string[]; currency: string;
   onSave: (order: Values<Order>, newCustomer?: Values<Customer>) => void; onDelete?: () => void; onClose: () => void;
 }) {
   const [item, setItem] = useState(order?.item ?? "");
+  const [ownName, setOwnName] = useState("");
   const [customerId, setCustomerId] = useState(order?.customerId ?? (customers.length ? "" : "new"));
   const [name, setName] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -25,13 +27,16 @@ export function OrderForm({ order, customers, currency, onSave, onDelete, onClos
   const [price, setPrice] = useState(amountText(order?.price));
   const [paid, setPaid] = useState(amountText(order?.paid));
   const [cost, setCost] = useState(amountText(order?.cost));
-  const ready = !!item && (customerId !== "new" || !!name.trim());
+  const other = item === OTHER, made = other ? ownName.trim() : item;
+  const ready = !!made && (customerId !== "new" || !!name.trim());
 
   const save = () => ready && onSave(
     {
-      kind: "order", item, details: details.trim(), customerId: customerId === "new" ? "" : customerId, due,
+      kind: "order", item: made, details: details.trim(), customerId: customerId === "new" ? "" : customerId, due,
       price: readAmount(price), paid: readAmount(paid), cost: readAmount(cost),
-      status: order?.status ?? "BOOKED", sessions: order?.sessions ?? [], log: order?.log ?? { BOOKED: Date.now() },
+      status: order?.status ?? "BOOKED", sessions: order?.sessions ?? [],
+      // A different item gets its own list, unless she has already ticked something
+      tasks: order && (order.item === made || order.tasks.some(t => t.done)) ? order.tasks : checklistFor(made), log: order?.log ?? { BOOKED: Date.now() },
     },
     customerId === "new" ? { kind: "customer", name: name.trim(), instagram: instagram.trim().replace(/^@/, ""), phone: "", address: "", notes: "" } : undefined,
   );
@@ -42,14 +47,15 @@ export function OrderForm({ order, customers, currency, onSave, onDelete, onClos
         <fieldset>
           <legend className="mb-1.5 text-xs font-bold text-muted-ink">What is it?</legend>
           <div className="grid grid-cols-3 gap-2">
-            {CRAFTS.map(([title, emoji]) => (
+            {[...CRAFTS.slice(0, -1).map(([title]) => title), ...ownItems, OTHER].map(title => (
               <button key={title} type="button" aria-pressed={item === title} onClick={() => setItem(title)}
                 className={cn("flex flex-col items-center gap-0.5 rounded-2xl border px-1 py-2 text-center text-xs font-bold leading-tight", item === title ? "border-brand-400 bg-candy text-cocoa" : "border-line bg-sunk text-muted-ink")}>
-                <span aria-hidden className="text-lg">{emoji}</span>{title}
+                <span aria-hidden className="text-lg">{emojiOf(title)}</span><span className="max-w-full break-words">{title}</span>
               </button>
             ))}
           </div>
         </fieldset>
+        {other && <label className={label}>Name of the item<input value={ownName} onChange={e => setOwnName(e.target.value)} maxLength={40} placeholder="e.g. Resin keychain" className={field} /></label>}
         <label className={label}>
           Who is it for?
           <select value={customerId} onChange={e => setCustomerId(e.target.value)} className={field}>

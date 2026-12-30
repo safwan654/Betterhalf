@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Step } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,19 @@ export function Line({ name, value, className }: { name: React.ReactNode; value:
     <div className={cn("flex items-baseline justify-between gap-3 text-sm font-semibold", className)}>
       <span className="min-w-0 break-words">{name}</span><span className="shrink-0 font-black">{value}</span>
     </div>
+  );
+}
+
+/** A little celebration when an order is finished */
+export function Hearts() {
+  // Outside the sheet, so it isn't cut off by it
+  return createPortal(
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[10000] overflow-hidden">
+      {["💗", "🎀", "✨", "💚", "🌸", "💗", "🎁", "✨", "💕"].map((heart, i) => (
+        <span key={i} className="studio-heart absolute -bottom-10 text-3xl" style={{ left: `${5 + i * 10.5}%`, animationDelay: `${(i * 5 % 9) * 70}ms` }}>{heart}</span>
+      ))}
+    </div>,
+    document.body,
   );
 }
 
