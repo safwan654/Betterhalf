@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { useGlobal } from "@/context/GlobalContext";
 import { FinanceTransaction, Person, accountOf, counts, money, partnerOf, round } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import Sheet, { AmountInput, field, label, readAmount } from "./sheet";
+import Sheet, { AmountInput, field, label, readAmount } from "@/components/sheet";
 
 export const CATEGORIES = [
   ["Food", "🛒"], ["Home", "🏠"], ["Travel", "🚕"], ["Shopping", "🛍️"], ["Health", "💊"], ["Family", "👨‍👩‍👧"], ["Bills", "🧾"], ["Other", "✨"],

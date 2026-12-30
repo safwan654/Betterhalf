@@ -49,6 +49,11 @@ service cloud.firestore {
       match /chat/{state} {
         allow read, write: if isMember(id);
       }
+      // Her craft studio: both can look, only she can change it
+      match /studio/{item} {
+        allow read: if isMember(id);
+        allow write: if isMember(id) && get(userDoc(request.auth.uid)).data.role == 'WIFE';
+      }
     }
 
     // Codes are long and random, and can be looked up but never listed

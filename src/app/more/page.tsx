@@ -1,9 +1,10 @@
 "use client";
 
 import Header from "@/components/layout/header";
-import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet } from "lucide-react";
+import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet, Scissors } from "lucide-react";
 import Link from "next/link";
 import { money } from "@/lib/money";
+import { STUDIO_NAME } from "@/lib/studio";
 import { useGlobal } from "@/context/GlobalContext";
 
 export default function MoreIndex() {
@@ -17,7 +18,8 @@ export default function MoreIndex() {
     globalSelectedDate, 
     journalEntries,
     liquidBalances,
-    currencies
+    currencies,
+    activeUser
   } = useGlobal();
 
   const currentWorkouts = workoutsByDate[globalSelectedDate] || [];
@@ -54,6 +56,17 @@ export default function MoreIndex() {
       bg: "bg-emerald-500/10",
       tagColor: "text-emerald-600 bg-emerald-50 border-emerald-200",
       href: "/finance"
+    },
+    {
+      id: "studio",
+      title: STUDIO_NAME,
+      desc: "Craft orders, work timer, supplies & customers.",
+      status: activeUser === "WIFE" ? "Your workspace" : "View only",
+      icon: Scissors,
+      color: "text-rose-500",
+      bg: "bg-rose-500/10",
+      tagColor: "text-rose-600 bg-rose-50 border-rose-200",
+      href: "/more/studio"
     },
     {
       id: "journal",

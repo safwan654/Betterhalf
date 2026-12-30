@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useGlobal } from "@/context/GlobalContext";
 import { Account, CURRENCIES, currencyFor, money } from "@/lib/money";
-import Sheet, { AmountInput, field, label, readAmount } from "./sheet";
+import Sheet, { AmountInput, field, label, readAmount } from "@/components/sheet";
 
 export function CurrencySheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { currencies, accountCurrency, setAccountCurrency, husbandName, wifeName, husbandLocation, wifeLocation } = useGlobal();

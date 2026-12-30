@@ -7,6 +7,7 @@ import Header from "@/components/layout/header";
 import WeeklyTimeline from "@/components/dashboard/weekly-timeline";
 import EntryAnimation from "@/components/animations/EntryAnimation";
 import CoupleLoveHero from "@/components/dashboard/CoupleLoveHero";
+import StudioReminders from "@/components/dashboard/StudioReminders";
 import NextPrayers from "@/components/dashboard/NextPrayers";
 import CoupleQuestionWidget from "@/components/dashboard/CoupleQuestionWidget";
 import CareCard from "@/components/spiritual/CareCard";
@@ -81,6 +82,8 @@ export default function Dashboard() {
         <CoupleLoveHero />
 
         <NextPrayers />
+
+        <StudioReminders />
 
         {/* 2. "Discover More About Each Other" Daily Couple Question */}
         <CoupleQuestionWidget />
