@@ -147,6 +147,9 @@ interface GlobalContextType {
   /** What each account is counted in */
   currencies: Record<Account, string>;
   accountCurrency: AccountCurrency;
+  /** The craft studio stays hidden until a home turns it on */
+  studioOn: boolean;
+  turnOnStudio: () => void;
   setAccountCurrency: (currency: AccountCurrency) => void;
   
   householdId: string | null;
@@ -252,6 +255,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [reminderTone, setReminderToneState] = useState<"GENTLE" | "DIRECT" | "PLAYFUL">("GENTLE");
   const [madhhab, setMadhhabState] = useState<"STANDARD" | "HANAFI">("STANDARD");
   const [currency, setCurrencyState] = useState<string>("$");
+  const [studioOn, setStudioOnState] = useState(false);
   const [accountCurrency, setAccountCurrencyState] = useState<AccountCurrency>({});
   const [balanceSetAt, setBalanceSetAtState] = useState<BalanceSetAt>({});
 
@@ -311,6 +315,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       if (data.wifePhoto) try { localStorage.setItem("bh_wife_photo", data.wifePhoto); } catch (e) {}
     }
     if (data.currency) setCurrencyState(data.currency);
+    setStudioOnState(!!data.studioOn);
     if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
     if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
     if (data.reminderTone) setReminderToneState(data.reminderTone);
@@ -926,6 +931,11 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     sendInteraction("CARE_NOTE", message, "PARTNER");
   };
 
+  const turnOnStudio = () => {
+    setStudioOnState(true);
+    updateFirebase({ studioOn: true });
+  };
+
   const setAccountCurrency = (c: AccountCurrency) => {
     setAccountCurrencyState({ ...accountCurrency, ...c });
     updateFirebase({ accountCurrency: c });
@@ -1115,6 +1125,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       ovulationLogs, logDailyFertility, deleteDailyFertility,
       markPeriodStart, markPeriodEnd, updatePeriodCycle, deletePeriodCycle, addPastPeriodCycle, setSharePeriodStatus, sendCareNote,
       currencies: { husband: accountCurrency.husband ?? currency, wife: accountCurrency.wife ?? currency }, accountCurrency, setAccountCurrency,
+      studioOn, turnOnStudio,
       householdId,
       globalSelectedDate, setGlobalSelectedDate,
       prayersByDate, setPrayersByDate,

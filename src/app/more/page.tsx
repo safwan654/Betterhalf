@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Header from "@/components/layout/header";
 import { ShoppingCart, Dumbbell, ShieldAlert, PhoneCall, ChevronRight, CheckSquare, Activity, BookHeart, Wallet, Scissors } from "lucide-react";
 import Link from "next/link";
@@ -19,8 +20,16 @@ export default function MoreIndex() {
     journalEntries,
     liquidBalances,
     currencies,
-    activeUser
+    activeUser,
+    studioOn,
+    turnOnStudio
   } = useGlobal();
+
+  // Tapping the heading five times shows the studio, for this home only
+  const taps = useRef(0);
+  const tapHeading = () => {
+    if (!studioOn && ++taps.current === 5) turnOnStudio();
+  };
 
   const currentWorkouts = workoutsByDate[globalSelectedDate] || [];
   const currentNutrition = nutritionByDate[globalSelectedDate] || { husband: { protein: 0, proteinGoal: 150 }, wife: { protein: 0, proteinGoal: 100 } };
@@ -146,13 +155,13 @@ export default function MoreIndex() {
           <span className="text-[11px] font-black uppercase tracking-wider text-brand-500">
             Everything else
           </span>
-          <h2 className="text-lg font-black text-ink dark:text-zinc-100">
+          <h2 onClick={tapHeading} className="select-none text-lg font-black text-ink dark:text-zinc-100">
             <span className="font-black">More for your home</span>
           </h2>
         </div>
 
         <section className="flex flex-col gap-3">
-          {modules.map(mod => (
+          {modules.filter(mod => mod.id !== "studio" || studioOn).map(mod => (
             <Link key={mod.id} href={mod.href} className="group relative glass-panel rounded-3xl p-4.5 shadow-sm border border-line dark:border-zinc-850 flex items-center justify-between overflow-hidden transition-all hover:border-brand-300 dark:hover:border-zinc-700 hover:shadow-md active:scale-98">
 
               <div className="flex items-start gap-3.5">

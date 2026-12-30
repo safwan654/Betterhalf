@@ -7,9 +7,9 @@ import { Order, reminders, watchOpenOrders } from "@/lib/studio";
 
 /** Her craft orders that need attention, on her own home page */
 export default function StudioReminders() {
-  const { householdId, activeUser } = useGlobal();
+  const { householdId, activeUser, studioOn } = useGlobal();
   const [orders, setOrders] = useState<Order[]>([]);
-  const mine = activeUser === "WIFE";
+  const mine = studioOn && activeUser === "WIFE";
 
   useEffect(() => {
     if (householdId && mine) return watchOpenOrders(householdId, setOrders);

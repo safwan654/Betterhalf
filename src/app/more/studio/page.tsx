@@ -21,7 +21,7 @@ type Open =
   | { sheet: "customer"; id?: string } | { sheet: "supply"; id?: string };
 
 export default function Studio() {
-  const { householdId, activeUser, currencies } = useGlobal();
+  const { householdId, activeUser, currencies, studioOn } = useGlobal();
   const [items, setItems] = useState<StudioItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState("");
@@ -32,9 +32,9 @@ export default function Studio() {
   const close = useCallback(() => setOpen(null), []);
 
   useEffect(() => {
-    if (!householdId) return;
+    if (!householdId || !studioOn) return;
     return watchStudio(householdId, list => { setItems(list); setFailed(false); }, () => setFailed(true));
-  }, [householdId]);
+  }, [householdId, studioOn]);
 
   const { orders, customers, supplies } = useMemo(() => {
     const of = <T extends StudioItem>(kind: T["kind"]) => (items ?? []).filter(i => i.kind === kind) as T[];
@@ -68,6 +68,15 @@ export default function Studio() {
     <button onClick={() => setOpen(target)} className="flex items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3.5 text-sm font-black text-white active:scale-95"><Plus className="h-5 w-5" /> {text}</button>
   );
   const empty = (text: string) => <p className="glass-panel rounded-2xl p-5 text-center text-sm font-semibold text-muted-ink">{text}</p>;
+
+  if (!studioOn) {
+    return (
+      <div className="min-h-screen pb-36 text-ink">
+        <Header />
+        <main className="mx-auto max-w-md px-4 pt-4">{empty("This page isn't available.")}</main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-36 text-ink">
