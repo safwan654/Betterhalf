@@ -49,14 +49,12 @@ export function calculateCyclePhases({
   startDateStr,
   periodActive = false,
   cycleLength = 28,
-  periodDuration = 5,
   lutealLength = 14,
   currentDate = new Date()
 }: {
   startDateStr?: string | null;
   periodActive?: boolean;
   cycleLength?: number;
-  periodDuration?: number;
   lutealLength?: number;
   currentDate?: Date;
 }): CyclePhaseInfo | null {
@@ -94,7 +92,7 @@ export function calculateCyclePhases({
     let phaseTitle = "Cycle Day " + cycleDay;
     let phaseSubtitle = "Tracking menstrual and hormonal rhythm";
 
-    if (periodActive || (cycleDay <= periodDuration && !isAfter(today, addDays(startDate, periodDuration)))) {
+    if (periodActive) {
       phase = "MENSTRUAL";
       fertilityChance = "LOW";
       phaseTitle = "🌸 Menstrual Phase";
