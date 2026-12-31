@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { format } from "date-fns";
 import { ChevronRight } from "lucide-react";
 import Sheet from "@/components/sheet";
 import CoupleQuestionWidget from "@/components/dashboard/CoupleQuestionWidget";
@@ -33,15 +34,13 @@ function Tile({ href, emoji, title, text, look }: { href: string; emoji: string;
   );
 }
 
-/** Today at a glance: prayer, partner, cycle or money, to-dos and the daily question */
+/** Today at a glance: prayer, partner, cycle or money, and to-dos */
 export default function TodayTiles() {
   const {
     activeUser, husbandName, wifeName, husbandLocation, wifeLocation, husbandTimezone, wifeTimezone, madhhab, tasks, journalEntries,
-    periodActive, periodStartDate, periodCycles, cycleSettings, ovulationLogs, liquidBalances, currencies, coupleDailyAnswers,
+    periodActive, periodStartDate, periodCycles, cycleSettings, ovulationLogs, liquidBalances, currencies,
   } = useGlobal();
   const [now, setNow] = useState(() => new Date());
-  const [asking, setAsking] = useState(false);
-  const close = useCallback(() => setAsking(false), []);
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
@@ -50,7 +49,7 @@ export default function TodayTiles() {
   const her = activeUser === "WIFE";
   const partnerName = her ? husbandName : wifeName;
   const prayer = nextPrayer(her ? wifeLocation : husbandLocation, madhhab, now);
-  const entry = journalEntries[now.toISOString().split("T")[0]];
+  const entry = journalEntries[format(now, "yyyy-MM-dd")];
   const mood = entry?.[her ? "husband" : "wife"]?.mood;
   const look = mood ? MOOD_CONFIGS[mood] : null;
   const todo = tasks.filter(t => !t.completed);
@@ -66,23 +65,32 @@ export default function TodayTiles() {
   };
   const [cycleTitle, cycleText] = her ? cycle() : ["", ""];
 
+  return (
+    <section aria-label="Today" className="grid grid-cols-2 gap-3">
+      {her && periodActive
+        ? <Tile href="/spiritual" emoji="🤍" title="Resting" text="Prayers are paused" look="from-orange-100 to-honey text-umber" />
+        : <Tile href="/spiritual" emoji="🕌" title={prayer?.name ?? "Prayers"} text={prayer ? `in ${timeLeft(prayer.date, now)}` : "Open"} look="from-orange-100 to-honey text-umber" />}
+      <Tile href="/journal" emoji={look?.emoji ?? (her ? "👦" : "👧")} title={look ? look.label.split(/ [&/] /)[0] : partnerName} text={`${look ? `${partnerName}, ` : ""}${clockIn(her ? husbandTimezone : wifeTimezone, now)}`} look="from-rose-100 to-blush text-berry" />
+      {her
+        ? <Tile href="/health" emoji="🌸" title={cycleTitle} text={cycleText} look="from-[#FFE9E3] to-[#FFC9BC] text-[#8A1F1F]" />
+        : <Tile href="/finance" emoji="💰" title={money(liquidBalances.wife, currencies.wife)} text={`${wifeName} has left`} look="from-[#FFE9E3] to-[#FFC9BC] text-[#8A1F1F]" />}
+      <Tile href="/tasks" emoji="✅" title={todo.length ? `${todo.length} to do` : "All done"} text={todo[0]?.title ?? "Nothing to do"} look="from-amber-100 to-amber-200 text-amber-900" />
+    </section>
+  );
+}
+
+/** The daily question for both, and a little idea */
+export function DailyQuestion() {
+  const { activeUser, husbandName, wifeName, coupleDailyAnswers } = useGlobal();
+  const [asking, setAsking] = useState(false);
+  const close = useCallback(() => setAsking(false), []);
+  const her = activeUser === "WIFE", partnerName = her ? husbandName : wifeName;
   const question = getTodayCoupleQuestion();
   const answers = coupleDailyAnswers[question.id] || {};
   const mine = her ? answers.wifeAnswer : answers.husbandAnswer, theirs = her ? answers.husbandAnswer : answers.wifeAnswer;
 
   return (
     <>
-      <section aria-label="Today" className="grid grid-cols-2 gap-3">
-        {her && periodActive
-          ? <Tile href="/spiritual" emoji="🤍" title="Resting" text="Prayers are paused" look="from-orange-100 to-honey text-umber" />
-          : <Tile href="/spiritual" emoji="🕌" title={prayer?.name ?? "Prayers"} text={prayer ? `in ${timeLeft(prayer.date, now)}` : "Open"} look="from-orange-100 to-honey text-umber" />}
-        <Tile href="/journal" emoji={look?.emoji ?? (her ? "👦" : "👧")} title={look ? look.label.split(/ [&/] /)[0] : partnerName} text={`${look ? `${partnerName}, ` : ""}${clockIn(her ? husbandTimezone : wifeTimezone, now)}`} look="from-rose-100 to-blush text-berry" />
-        {her
-          ? <Tile href="/health" emoji="🌸" title={cycleTitle} text={cycleText} look="from-[#FFE9E3] to-[#FFC9BC] text-[#8A1F1F]" />
-          : <Tile href="/finance" emoji="💰" title={money(liquidBalances.wife, currencies.wife)} text={`${wifeName} has left`} look="from-[#FFE9E3] to-[#FFC9BC] text-[#8A1F1F]" />}
-        <Tile href="/tasks" emoji="✅" title={todo.length ? `${todo.length} to do` : "All done"} text={todo[0]?.title ?? "Nothing to do"} look="from-amber-100 to-amber-200 text-amber-900" />
-      </section>
-
       <section className="glass-panel flex flex-col rounded-3xl px-4 shadow-sm">
         <button onClick={() => setAsking(true)} className="flex min-h-[72px] items-center gap-3 py-3 text-left">
           <span aria-hidden className="text-3xl">💭</span>

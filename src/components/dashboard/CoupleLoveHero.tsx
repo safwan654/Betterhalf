@@ -7,6 +7,7 @@ import Sheet, { field } from "@/components/sheet";
 import { useEmojiBurst } from "@/components/dashboard/emoji-burst";
 import { useChat } from "@/context/ChatContext";
 import { useGlobal } from "@/context/GlobalContext";
+import { unanswered } from "@/lib/love";
 import { cn } from "@/lib/utils";
 
 const MILESTONES = [100, 200, 365, 500, 600, 730, 1000, 1500, 2000];
@@ -33,12 +34,14 @@ function useCountUp(target: number) {
 
 /** Days together with both photos, then a kiss, a hug, a note or the chat */
 export default function CoupleLoveHero() {
-  const { activeUser, husbandName, wifeName, husbandPhoto, wifePhoto, relationshipStartDate, sendInteraction } = useGlobal();
+  const { activeUser, husbandName, wifeName, husbandPhoto, wifePhoto, relationshipStartDate, sendInteraction, loveLast } = useGlobal();
   const { unread } = useChat();
   const { burst, layer } = useEmojiBurst();
   const [sent, setSent] = useState("");
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState("");
+  const [reading, setReading] = useState<string | null>(null);
+  const closeNote = useCallback(() => setReading(null), []);
   const close = useCallback(() => setWriting(false), []);
 
   useEffect(() => {
@@ -58,6 +61,8 @@ export default function CoupleLoveHero() {
     setSent(what);
   };
   const kiss = () => send("Kiss", "💋", () => sendInteraction("KISS"));
+  const hug = () => send("Hug", "🫂", () => sendInteraction("HUG"));
+  const waiting = unanswered(loveLast, activeUser === "WIFE" ? "wife" : "husband", new Date());
   const sendNote = () => {
     if (!note.trim()) return;
     send("Note", "💌", () => sendInteraction("CARE_NOTE", note.trim(), "PARTNER"));
@@ -95,17 +100,28 @@ export default function CoupleLoveHero() {
             </button>
           </div>
         </div>
+        {waiting && (
+          <div className="pop relative mt-4 flex items-center gap-2.5 rounded-2xl bg-white py-2 pl-3 pr-2 text-ink">
+            <span aria-hidden className="text-2xl">{waiting.kind === "HUG" ? "🫂" : waiting.kind === "KISS" ? "💋" : "💌"}</span>
+            {waiting.kind === "CARE_NOTE" && waiting.note
+              ? <button onClick={() => setReading(waiting.note)} aria-label={`Read the note from ${partnerName}`} className="min-w-0 flex-1 text-left text-[15px] font-black leading-snug"><span className="line-clamp-3 break-words">{partnerName}: <span className="font-semibold">{waiting.note}</span></span></button>
+              : <p className="min-w-0 flex-1 text-[15px] font-black leading-snug">{partnerName} sent you a {waiting.kind === "HUG" ? "hug" : waiting.kind === "KISS" ? "kiss" : "note"}</p>}
+            <button onClick={waiting.kind === "HUG" ? hug : kiss} className="min-h-[40px] shrink-0 rounded-full bg-candy px-3.5 text-[13px] font-black text-white active:scale-95">{waiting.kind === "HUG" ? "Hug back" : "Kiss back"}</button>
+          </div>
+        )}
       </section>
 
       <div className="grid grid-cols-4 gap-3">
         <button onClick={kiss} className={button}><span aria-hidden className="text-3xl">💋</span>{sent === "Kiss" ? "Sent!" : "Kiss"}</button>
-        <button onClick={() => send("Hug", "🫂", () => sendInteraction("HUG"))} className={button}><span aria-hidden className="text-3xl">🫂</span>{sent === "Hug" ? "Sent!" : "Hug"}</button>
+        <button onClick={hug} className={button}><span aria-hidden className="text-3xl">🫂</span>{sent === "Hug" ? "Sent!" : "Hug"}</button>
         <button onClick={() => setWriting(true)} className={button}><span aria-hidden className="text-3xl">💌</span>{sent === "Note" ? "Sent!" : "Note"}</button>
         <Link href="/chat" className={button}>
           <span aria-hidden className="text-3xl">💬</span>Chat
           {unread > 0 && <span className="pop absolute -right-1 -top-1 flex h-6 min-w-[24px] items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-xs font-black text-white">{unread > 9 ? "9+" : unread}<span className="sr-only"> unread</span></span>}
         </Link>
       </div>
+
+      {reading && <Sheet title={`From ${partnerName} 💌`} onClose={closeNote}><p className="whitespace-pre-wrap break-words text-lg font-semibold leading-relaxed">{reading}</p></Sheet>}
 
       {writing && (
         <Sheet title={`A note for ${partnerName}`} onClose={close}>

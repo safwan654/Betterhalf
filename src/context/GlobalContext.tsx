@@ -1,5 +1,6 @@
 "use client";
 
+import { LoveDays, LoveLast, NextVisit, isLove } from "@/lib/love";
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { format } from "date-fns";
 import { db } from "@/lib/firebase";
@@ -157,6 +158,11 @@ interface GlobalContextType {
   fastsAdjust: number;
   setFastsAdjust: (n: number) => void;
   turnOnStudio: () => void;
+  loveLast: LoveLast;
+  loveDays: LoveDays;
+  /** The day they see each other again */
+  nextVisit: NextVisit | null;
+  setNextVisit: (visit: NextVisit | null) => void;
   setAccountCurrency: (currency: AccountCurrency) => void;
   
   householdId: string | null;
@@ -264,6 +270,9 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<string>("$");
   const [studioOn, setStudioOnState] = useState(false);
   const [fastsAdjust, setFastsAdjustState] = useState(0);
+  const [loveLast, setLoveLast] = useState<LoveLast>({});
+  const [loveDays, setLoveDays] = useState<LoveDays>({});
+  const [nextVisit, setNextVisitState] = useState<NextVisit | null>(null);
   const [accountCurrency, setAccountCurrencyState] = useState<AccountCurrency>({});
   const [balanceSetAt, setBalanceSetAtState] = useState<BalanceSetAt>({});
 
@@ -325,6 +334,9 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     if (data.currency) setCurrencyState(data.currency);
     setStudioOnState(!!data.studioOn);
     setFastsAdjustState(data.fastsAdjust ?? 0);
+    setLoveLast(data.loveLast ?? {});
+    setLoveDays(data.loveDays ?? {});
+    setNextVisitState(data.nextVisit ?? null);
     if (data.accountCurrency) setAccountCurrencyState(data.accountCurrency);
     if (data.balanceSetAt) setBalanceSetAtState(data.balanceSetAt);
     if (data.reminderTone) setReminderToneState(data.reminderTone);
@@ -673,13 +685,20 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     payload?: string,
     target: "PARTNER" | "BOTH" = "PARTNER"
   ) => {
+    const now = Date.now();
+    const me = activeUser === "WIFE" ? "wife" : "husband", partnerKey = me === "wife" ? "husband" : "wife";
     updateFirebase({ 
       lastInteraction: {
         type,
         sender: activeUser,
-        timestamp: Date.now(),
+        timestamp: now,
         payload: payload || null
-      }
+      },
+      // An answer always counts as later, even when the partner's phone clock runs ahead
+      ...(isLove(type) ? {
+        loveLast: { [me]: { kind: type, at: Math.max(now, (loveLast[partnerKey]?.at ?? 0) + 1), note: payload || null } },
+        loveDays: { [format(now, "yyyy-MM-dd")]: { [me]: true } }
+      } : {})
     });
 
     if (householdId) {
@@ -945,6 +964,11 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
     updateFirebase({ fastsAdjust: n });
   };
 
+  const setNextVisit = (visit: NextVisit | null) => {
+    setNextVisitState(visit);
+    updateFirebase({ nextVisit: visit });
+  };
+
   const turnOnStudio = () => {
     setStudioOnState(true);
     updateFirebase({ studioOn: true });
@@ -1140,6 +1164,7 @@ export function GlobalProvider({ children }: { children: React.ReactNode }) {
       markPeriodStart, markPeriodEnd, updatePeriodCycle, deletePeriodCycle, addPastPeriodCycle, setSharePeriodStatus, sendCareNote,
       currencies: { husband: accountCurrency.husband ?? currency, wife: accountCurrency.wife ?? currency }, accountCurrency, setAccountCurrency,
       studioOn, turnOnStudio, fastsAdjust, setFastsAdjust,
+      loveLast, loveDays, nextVisit, setNextVisit,
       householdId,
       globalSelectedDate, setGlobalSelectedDate,
       prayersByDate, setPrayersByDate,
